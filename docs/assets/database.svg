@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="100%" role="img" aria-labelledby="db-title db-desc">
+  <title id="db-title">HeritageSetu SQLModel Entity-Relationship Diagram</title>
+  <desc id="db-desc">Entity-relationship diagram showing all 8 SQLModel tables: consumers, artisans, craft_designs, product_offers, orders, order_items, guide_conversations, and guide_messages, including internal integer PK/FK keys, UUID4 public_ids, and public_provenance_id.</desc>
+
+  <defs>
+    <style>
+      .bg { fill: #0b1120; }
+      .tbl { fill: #121c30; stroke: #334155; stroke-width: 1.5; rx: 10; }
+      .tbl-hdr { fill: #1e293b; rx: 10; }
+      .tbl-hdr-uuid { fill: #162e36; rx: 10; }
+      .tbl-hdr-rag { fill: #241b3a; rx: 10; }
+      .title { font: 700 22px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #f8fafc; }
+      .subtitle { font: 500 13px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #94a3b8; }
+      .tname { font: 700 13px ui-monospace, Consolas, monospace; fill: #f8fafc; }
+      .col { font: 400 11.5px ui-monospace, Consolas, monospace; fill: #cbd5e1; }
+      .pk { font: 700 11px ui-monospace, Consolas, monospace; fill: #38bdf8; }
+      .fk { font: 700 11px ui-monospace, Consolas, monospace; fill: #fbbf24; }
+      .uuid { font: 700 11px ui-monospace, Consolas, monospace; fill: #34d399; }
+      .rel { fill: none; stroke: #475569; stroke-width: 1.8; }
+      .rel-anim { fill: none; stroke: #38bdf8; stroke-width: 1.6; stroke-dasharray: 5 5; animation: dash 3s linear infinite; }
+      .rel-rag { fill: none; stroke: #a78bfa; stroke-width: 1.8; stroke-dasharray: 5 5; animation: dash 3s linear infinite; }
+      @keyframes dash { to { stroke-dashoffset: -20; } }
+    </style>
+    <marker id="fk-dot" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="6" markerHeight="6">
+      <circle cx="4" cy="4" r="3" fill="#38bdf8"/>
+    </marker>
+    <marker id="fk-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="620" class="bg"/>
+  <text x="36" y="42" class="title">SQLModel Database Schema &amp; Relationships</text>
+  <text x="36" y="64" class="subtitle">SQLite + aiosqlite (PRAGMA foreign_keys=ON) · Internal integer joins vs. UUID4 public_ids &amp; provenance IDs</text>
+
+  <!-- Legend -->
+  <text x="720" y="42" class="pk">PK = Internal Integer Key</text>
+  <text x="910" y="42" class="uuid">UUID = Public UUID4</text>
+  <text x="720" y="62" class="fk">FK = Foreign Key</text>
+  <text x="910" y="62" class="col" fill="#a78bfa">UQ = Unique Index</text>
+
+  <!-- Table 1: consumers -->
+  <rect x="36" y="92" width="248" height="122" class="tbl"/>
+  <rect x="36" y="92" width="248" height="30" class="tbl-hdr-uuid"/>
+  <text x="50" y="112" class="tname">consumers</text>
+  <text x="50" y="140" class="pk">PK  consumer_id : int</text>
+  <text x="50" y="160" class="uuid">UUID public_id : str(36) UQ</text>
+  <text x="50" y="180" class="col">    name, email UQ</text>
+  <text x="50" y="200" class="col">    password_hash</text>
+
+  <!-- Table 2: orders -->
+  <rect x="36" y="264" width="248" height="140" class="tbl"/>
+  <rect x="36" y="264" width="248" height="30" class="tbl-hdr"/>
+  <text x="50" y="284" class="tname">orders</text>
+  <text x="50" y="312" class="pk">PK  order_id : int</text>
+  <text x="50" y="332" class="fk">FK  consumer_id → consumers</text>
+  <text x="50" y="352" class="col">    total_inr : int (INR)</text>
+  <text x="50" y="372" class="col">    status : placed|cancelled</text>
+  <text x="50" y="392" class="col">    created_at : datetime UTC</text>
+
+  <!-- Table 3: order_items -->
+  <rect x="36" y="454" width="248" height="136" class="tbl"/>
+  <rect x="36" y="454" width="248" height="30" class="tbl-hdr"/>
+  <text x="50" y="474" class="tname">order_items</text>
+  <text x="50" y="502" class="pk">PK  item_id : int</text>
+  <text x="50" y="522" class="fk">FK  order_id → orders</text>
+  <text x="50" y="542" class="fk">FK  offer_id → product_offers</text>
+  <text x="50" y="562" class="col">    quantity : int (&gt; 0)</text>
+  <text x="50" y="580" class="col">    unit_price_inr : int</text>
+
+  <!-- Table 4: artisans -->
+  <rect x="356" y="92" width="320" height="180" class="tbl"/>
+  <rect x="356" y="92" width="320" height="30" class="tbl-hdr-uuid"/>
+  <text x="370" y="112" class="tname">artisans</text>
+  <text x="370" y="140" class="pk">PK  artisan_id : int</text>
+  <text x="370" y="160" class="uuid">UUID public_id : str(36) UQ</text>
+  <text x="370" y="180" class="col">    name, email UQ, password_hash</text>
+  <text x="370" y="200" class="col">    district, craft, personal_story</text>
+  <text x="370" y="220" class="col">    credential_summary</text>
+  <text x="370" y="240" class="col">    verification_status : enum</text>
+  <text x="370" y="260" class="col">    reviewed_at, reviewer_id, review_reason</text>
+
+  <!-- Table 5: product_offers -->
+  <rect x="356" y="324" width="320" height="224" class="tbl"/>
+  <rect x="356" y="324" width="320" height="30" class="tbl-hdr"/>
+  <text x="370" y="344" class="tname">product_offers</text>
+  <text x="370" y="372" class="pk">PK  offer_id : int</text>
+  <text x="370" y="392" class="fk">FK  artisan_id → artisans</text>
+  <text x="370" y="412" class="fk">FK  design_id → craft_designs</text>
+  <text x="370" y="432" class="uuid">UQ  public_provenance_id : str</text>
+  <text x="370" y="452" class="col">    title, material, image_url</text>
+  <text x="370" y="472" class="col">    price_inr : int (&gt; 0), stock (&gt;= 0)</text>
+  <text x="370" y="492" class="col">    evidence_summary</text>
+  <text x="370" y="512" class="col">    product_evidence_status : enum</text>
+  <text x="370" y="532" class="col">    reviewed_at, reviewer_id, review_reason</text>
+
+  <!-- Table 6: craft_designs -->
+  <rect x="748" y="92" width="336" height="148" class="tbl"/>
+  <rect x="748" y="92" width="336" height="30" class="tbl-hdr"/>
+  <text x="762" y="112" class="tname">craft_designs</text>
+  <text x="762" y="140" class="pk">PK  design_id : int</text>
+  <text x="762" y="160" class="col">    craft_name, district</text>
+  <text x="762" y="180" class="col">    description</text>
+  <text x="762" y="200" class="col">    cultural_story</text>
+  <text x="762" y="220" class="col">    source_references : JSON[]</text>
+
+  <!-- Table 7: guide_conversations -->
+  <rect x="748" y="286" width="336" height="128" class="tbl"/>
+  <rect x="748" y="286" width="336" height="30" class="tbl-hdr-rag"/>
+  <text x="762" y="306" class="tname">guide_conversations</text>
+  <text x="762" y="334" class="pk" fill="#c4b5fd">PK  conversation_id : str(64)</text>
+  <text x="762" y="354" class="col">    owner_key : str (actor-bound)</text>
+  <text x="762" y="374" class="col">    summary : str</text>
+  <text x="762" y="394" class="col">    created_at, updated_at : UTC</text>
+
+  <!-- Table 8: guide_messages -->
+  <rect x="748" y="454" width="336" height="136" class="tbl"/>
+  <rect x="748" y="454" width="336" height="30" class="tbl-hdr-rag"/>
+  <text x="762" y="474" class="tname">guide_messages</text>
+  <text x="762" y="502" class="pk" fill="#c4b5fd">PK  message_id : int</text>
+  <text x="762" y="522" class="fk">FK  conversation_id → guide_conversations</text>
+  <text x="762" y="542" class="col">    role : user|assistant</text>
+  <text x="762" y="562" class="col">    original_text, standalone_query</text>
+  <text x="762" y="580" class="col">    created_at : UTC</text>
+
+  <!-- Relationship Edges -->
+  <!-- consumers -> orders -->
+  <path d="M 160 214 L 160 264" class="rel-anim" marker-start="url(#fk-dot)" marker-end="url(#fk-arrow)"/>
+  <!-- orders -> order_items -->
+  <path d="M 160 404 L 160 454" class="rel-anim" marker-start="url(#fk-dot)" marker-end="url(#fk-arrow)"/>
+  <!-- artisans -> product_offers -->
+  <path d="M 516 272 L 516 324" class="rel-anim" marker-start="url(#fk-dot)" marker-end="url(#fk-arrow)"/>
+  <!-- craft_designs -> product_offers -->
+  <path d="M 748 166 L 712 166 L 712 412 L 676 412" class="rel-anim" marker-start="url(#fk-dot)" marker-end="url(#fk-arrow)"/>
+  <!-- product_offers -> order_items -->
+  <path d="M 356 542 L 284 542" class="rel-anim" marker-start="url(#fk-dot)" marker-end="url(#fk-arrow)"/>
+  <!-- guide_conversations -> guide_messages -->
+  <path d="M 916 414 L 916 454" class="rel-rag" marker-start="url(#fk-dot)" marker-end="url(#fk-arrow)"/>
+</svg>
