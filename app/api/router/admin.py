@@ -1,5 +1,3 @@
-"""Admin verification routes for sellers and product offer evidence."""
-
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
@@ -14,58 +12,53 @@ from app.schemas.admin import (
     AdminSellerVerifyRequest,
     AdminSellerVerifyResponse,
 )
-from app.services.admin_service import (
-    get_seller_detail_or_404,
-    list_pending_sellers,
-    verify_offer,
-    verify_seller,
-)
+from app.services import admin_service
 
 router = APIRouter(tags=["Admin"])
 
 
 @router.get("/admin/sellers/pending", response_model=list[AdminSellerSummary])
-async def get_pending_sellers(
+async def list_pending_sellers_route(
     _admin: Annotated[AdminIdentity, Depends(require_admin)],
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> list[AdminSellerSummary]:
-    """List all sellers currently pending admin verification."""
-    return await list_pending_sellers(session)
+    """List all sellers awaiting admin verification."""
+    return await admin_service.list_pending_sellers(session)
 
 
 @router.get("/admin/sellers/{artisan_id}", response_model=AdminSellerDetail)
-async def get_admin_seller_detail(
+async def get_admin_seller_detail_route(
     artisan_id: int,
     _admin: Annotated[AdminIdentity, Depends(require_admin)],
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> AdminSellerDetail:
     """Inspect a single seller's verification record."""
-    return await get_seller_detail_or_404(session, artisan_id)
+    return await admin_service.get_seller_detail_or_404(session, artisan_id)
 
 
 @router.patch(
     "/admin/sellers/{artisan_id}/verify",
     response_model=AdminSellerVerifyResponse,
 )
-async def patch_verify_seller(
+async def verify_seller_route(
     artisan_id: int,
     payload: AdminSellerVerifyRequest,
     admin: Annotated[AdminIdentity, Depends(require_admin)],
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> AdminSellerVerifyResponse:
-    """Approve or reject a seller account (does not auto-verify offers)."""
-    return await verify_seller(session, admin, artisan_id, payload)
+    """Approve or reject a seller account without auto-verifying product offers."""
+    return await admin_service.verify_seller(session, admin, artisan_id, payload)
 
 
 @router.patch(
     "/admin/offers/{offer_id}/verify",
     response_model=AdminOfferVerifyResponse,
 )
-async def patch_verify_offer(
+async def verify_offer_route(
     offer_id: int,
     payload: AdminOfferVerifyRequest,
     admin: Annotated[AdminIdentity, Depends(require_admin)],
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> AdminOfferVerifyResponse:
-    """Review or reject an individual product offer's synthetic demo evidence."""
-    return await verify_offer(session, admin, offer_id, payload)
+    """Review or reject an individual offer's synthetic demo evidence."""
+    return await admin_service.verify_offer(session, admin, offer_id, payload)

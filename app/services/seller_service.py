@@ -1,5 +1,3 @@
-"""Business logic for authenticated seller profile, offers, and order items."""
-
 from uuid import uuid4
 
 from fastapi import HTTPException, status
@@ -22,24 +20,17 @@ from app.schemas.seller import (
 )
 
 
+def _normalize_evidence_summary(value: str | None) -> str:
+    return (value or "").strip() or "Not yet reviewed"
+
+
 def build_seller_profile_response(artisan: Artisan) -> SellerProfileResponse:
-    """Map an Artisan model to the safe seller profile response."""
-    return SellerProfileResponse(
-        artisan_id=artisan.artisan_id,
-        name=artisan.name,
-        email=artisan.email,
-        district=artisan.district,
-        craft=artisan.craft,
-        personal_story=artisan.personal_story,
-        credential_summary=artisan.credential_summary,
-        verification_status=artisan.verification_status,
-        reviewed_at=artisan.reviewed_at,
-        review_reason=artisan.review_reason,
-    )
+    """Serialize an Artisan record into a safe seller profile response."""
+    return SellerProfileResponse.model_validate(artisan)
 
 
 def build_seller_offer_response(offer: ProductOffer) -> SellerOfferResponse:
-    """Map a ProductOffer model to the seller offer response."""
+    """Serialize a ProductOffer record with provenance display metadata."""
     return SellerOfferResponse(
         offer_id=offer.offer_id,
         artisan_id=offer.artisan_id,
@@ -49,7 +40,7 @@ def build_seller_offer_response(offer: ProductOffer) -> SellerOfferResponse:
         price_inr=offer.price_inr,
         stock=offer.stock,
         image_url=offer.image_url,
-        evidence_summary=offer.evidence_summary,
+        evidence_summary=_normalize_evidence_summary(offer.evidence_summary),
         product_evidence_status=offer.product_evidence_status,
         evidence_label=format_evidence_label(offer.product_evidence_status),
         public_provenance_id=offer.public_provenance_id,
@@ -64,14 +55,20 @@ async def update_seller_profile(
     artisan: Artisan,
     payload: SellerProfileUpdate,
 ) -> SellerProfileResponse:
-    """Update allowed self-editable fields on the authenticated artisan."""
-    updates = payload.model_dump(exclude_unset=True)
+    """Apply self-editable profile updates within the active request transaction."""
+    updates = {
+        key: value
+        for key, value in payload.model_dump(exclude_unset=True).items()
+        if value is not None
+    }
+    if not updates:
+        return build_seller_profile_response(artisan)
+
     for field_name, value in updates.items():
-        if value is not None:
-            setattr(artisan, field_name, value)
+        setattr(artisan, field_name, value)
 
     session.add(artisan)
-    await session.commit()
+    await session.flush()
     await session.refresh(artisan)
     return build_seller_profile_response(artisan)
 
@@ -81,7 +78,7 @@ async def create_seller_offer(
     artisan: Artisan,
     payload: SellerOfferCreate,
 ) -> SellerOfferResponse:
-    """Create a new product offer for an approved seller."""
+    """Create a pending-evidence product offer for an approved seller."""
     if artisan.verification_status != SellerVerificationStatus.APPROVED:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -103,12 +100,12 @@ async def create_seller_offer(
         price_inr=payload.price_inr,
         stock=payload.stock,
         image_url=payload.image_url,
-        evidence_summary=(payload.evidence_summary or "").strip() or "Not yet reviewed",
+        evidence_summary=_normalize_evidence_summary(payload.evidence_summary),
         product_evidence_status=ProductEvidenceStatus.PENDING,
         public_provenance_id=f"offer-{uuid4().hex[:12]}",
     )
     session.add(offer)
-    await session.commit()
+    await session.flush()
     await session.refresh(offer)
     return build_seller_offer_response(offer)
 
@@ -132,15 +129,21 @@ async def update_seller_offer(
             detail="You do not own this offer.",
         )
 
-    updates = payload.model_dump(exclude_unset=True)
+    updates = {
+        key: value
+        for key, value in payload.model_dump(exclude_unset=True).items()
+        if value is not None
+    }
+    if not updates:
+        return build_seller_offer_response(offer)
+
     for field_name, value in updates.items():
-        if value is not None:
-            if field_name == "evidence_summary":
-                value = value.strip() or "Not yet reviewed"
-            setattr(offer, field_name, value)
+        if field_name == "evidence_summary":
+            value = _normalize_evidence_summary(value)
+        setattr(offer, field_name, value)
 
     session.add(offer)
-    await session.commit()
+    await session.flush()
     await session.refresh(offer)
     return build_seller_offer_response(offer)
 
@@ -149,16 +152,15 @@ async def list_seller_orders(
     session: AsyncSession,
     artisan: Artisan,
 ) -> SellerOrdersResponse:
-    """Return order items for the authenticated seller without consumer PII."""
-    statement = (
+    """List order line items for the authenticated seller without consumer PII."""
+    stmt = (
         select(OrderItem, Order, ProductOffer)
         .join(Order, OrderItem.order_id == Order.order_id)
         .join(ProductOffer, OrderItem.offer_id == ProductOffer.offer_id)
         .where(ProductOffer.artisan_id == artisan.artisan_id)
         .order_by(Order.created_at.desc(), OrderItem.item_id.desc())
     )
-    result = await session.exec(statement)
-    rows = result.all()
+    rows = (await session.exec(stmt)).all()
 
     items = [
         SellerOrderItemResponse(

@@ -46,7 +46,7 @@ class _FakeSellerSession:
             self._next_offer_id += 1
             self.offers[obj.offer_id] = obj
 
-    async def commit(self) -> None:
+    async def flush(self) -> None:
         return None
 
     async def refresh(self, obj) -> None:

@@ -1,5 +1,3 @@
-"""Pydantic schemas for admin seller/offer verification endpoints."""
-
 from datetime import datetime
 from typing import Literal
 
@@ -8,15 +6,17 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from app.models.artisan import SellerVerificationStatus
 
 
-def _validate_reason(value: str) -> str:
+def _validate_non_blank_reason(value: str) -> str:
     cleaned = value.strip()
     if not cleaned:
-        raise ValueError("Review reason cannot be blank")
+        raise ValueError("Review reason cannot be blank.")
     return cleaned
 
 
 class AdminSellerSummary(BaseModel):
-    """Seller summary returned in pending verification queues."""
+    """Pending-queue seller summary without password credentials."""
+
+    model_config = ConfigDict(from_attributes=True)
 
     artisan_id: int
     name: str
@@ -28,7 +28,7 @@ class AdminSellerSummary(BaseModel):
 
 
 class AdminSellerDetail(AdminSellerSummary):
-    """Detailed seller view for admin review (never exposes password_hash)."""
+    """Detailed seller verification record for admin review."""
 
     email: str
     reviewed_at: datetime | None = None
@@ -37,7 +37,7 @@ class AdminSellerDetail(AdminSellerSummary):
 
 
 class AdminSellerVerifyRequest(BaseModel):
-    """Payload for PATCH /admin/sellers/{id}/verify."""
+    """Request body for PATCH /admin/sellers/{artisan_id}/verify."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -46,12 +46,12 @@ class AdminSellerVerifyRequest(BaseModel):
 
     @field_validator("reason")
     @classmethod
-    def validate_reason(cls, value: str) -> str:
-        return _validate_reason(value)
+    def _validate_reason(cls, value: str) -> str:
+        return _validate_non_blank_reason(value)
 
 
 class AdminSellerVerifyResponse(BaseModel):
-    """Outcome of an admin seller verification decision."""
+    """Result of an admin seller verification decision."""
 
     artisan_id: int
     verification_status: Literal["approved", "rejected"]
@@ -61,7 +61,7 @@ class AdminSellerVerifyResponse(BaseModel):
 
 
 class AdminOfferVerifyRequest(BaseModel):
-    """Payload for PATCH /admin/offers/{id}/verify."""
+    """Request body for PATCH /admin/offers/{offer_id}/verify."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -70,17 +70,17 @@ class AdminOfferVerifyRequest(BaseModel):
 
     @field_validator("reason")
     @classmethod
-    def validate_reason(cls, value: str) -> str:
-        return _validate_reason(value)
+    def _validate_reason(cls, value: str) -> str:
+        return _validate_non_blank_reason(value)
 
 
 class AdminOfferVerifyResponse(BaseModel):
-    """Outcome of an admin offer evidence review decision."""
+    """Result of an admin offer evidence review decision."""
 
     offer_id: int
     artisan_id: int
     product_evidence_status: Literal["reviewed", "rejected"]
-    evidence_label: Literal["demo-reviewed", "rejected"]
+    evidence_label: str
     reviewed_at: datetime
     reviewer_id: str
     review_reason: str

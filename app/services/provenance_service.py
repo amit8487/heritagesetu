@@ -1,5 +1,3 @@
-"""Business logic for public offer provenance lookup and Segno QR generation."""
-
 import io
 import os
 
@@ -16,27 +14,35 @@ from app.schemas.provenance import ProvenanceRecordResponse, format_evidence_lab
 DEFAULT_PUBLIC_BASE_URL = "http://localhost:8000"
 
 
-def get_public_base_url() -> str:
-    """Return the configured public base URL for QR target links."""
-    return (
-        os.getenv("PUBLIC_BASE_URL", DEFAULT_PUBLIC_BASE_URL).strip().rstrip("/")
-        or DEFAULT_PUBLIC_BASE_URL
+def resolve_public_base_url(request_base_url: str | None = None) -> str:
+    """Resolve the base URL for QR links from PUBLIC_BASE_URL or request origin."""
+    configured = os.getenv("PUBLIC_BASE_URL", "").strip().rstrip("/")
+    if configured:
+        return configured
+    if request_base_url and request_base_url.strip():
+        return request_base_url.strip().rstrip("/")
+    return DEFAULT_PUBLIC_BASE_URL
+
+
+def build_provenance_url(
+    public_id: str,
+    *,
+    base_url: str | None = None,
+    request_base_url: str | None = None,
+) -> str:
+    """Build the full verification URL encoded inside an offer's QR code."""
+    origin = (
+        base_url.strip().rstrip("/")
+        if base_url and base_url.strip()
+        else resolve_public_base_url(request_base_url)
     )
-
-
-def build_provenance_url(public_id: str, base_url: str | None = None) -> str:
-    """Build the canonical verification URL encoded inside an offer's QR code."""
-    resolved_base = (
-        base_url if base_url is not None else get_public_base_url()
-    ).strip().rstrip("/")
-    return f"{resolved_base}/verify/{public_id}"
+    return f"{origin}/verify/{public_id}"
 
 
 def generate_qr_png(target_url: str, *, scale: int = 6) -> bytes:
-    """Render a PNG QR code for the given provenance URL using Segno."""
+    """Render a PNG QR code for the given URL."""
     buffer = io.BytesIO()
-    qr = segno.make(target_url)
-    qr.save(buffer, kind="png", scale=scale)
+    segno.make(target_url).save(buffer, kind="png", scale=scale, border=2)
     return buffer.getvalue()
 
 
@@ -44,7 +50,7 @@ async def get_provenance_or_404(
     session: AsyncSession,
     public_id: str,
 ) -> ProvenanceRecordResponse:
-    """Return a public provenance record by public_provenance_id or raise 404."""
+    """Fetch public provenance details by public_provenance_id or raise 404."""
     cleaned_id = public_id.strip()
     if not cleaned_id:
         raise HTTPException(
@@ -52,21 +58,20 @@ async def get_provenance_or_404(
             detail="Provenance record not found.",
         )
 
-    statement = (
+    stmt = (
         select(ProductOffer, Artisan, CraftDesign)
         .join(Artisan, ProductOffer.artisan_id == Artisan.artisan_id)
         .join(CraftDesign, ProductOffer.design_id == CraftDesign.design_id)
         .where(ProductOffer.public_provenance_id == cleaned_id)
     )
-    result = await session.exec(statement)
-    record = result.first()
-    if record is None:
+    row = (await session.exec(stmt)).first()
+    if row is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Provenance record not found.",
         )
 
-    offer, artisan, design = record
+    offer, artisan, design = row
     summary = (offer.evidence_summary or "").strip() or "Not yet reviewed"
     return ProvenanceRecordResponse(
         offer_id=offer.offer_id,
@@ -91,8 +96,13 @@ async def get_provenance_qr_png(
     public_id: str,
     *,
     base_url: str | None = None,
+    request_base_url: str | None = None,
 ) -> bytes:
-    """Validate that the provenance record exists and return its PNG QR code bytes."""
+    """Verify the provenance record exists and return its PNG QR bytes."""
     record = await get_provenance_or_404(session, public_id)
-    target_url = build_provenance_url(record.public_provenance_id, base_url=base_url)
+    target_url = build_provenance_url(
+        record.public_provenance_id,
+        base_url=base_url,
+        request_base_url=request_base_url,
+    )
     return generate_qr_png(target_url)

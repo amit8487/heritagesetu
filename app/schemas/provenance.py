@@ -1,22 +1,22 @@
-"""Pydantic schemas for public provenance verification and QR endpoints."""
-
 from datetime import datetime
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 from app.models.artisan import SellerVerificationStatus
 from app.models.product_offer import ProductEvidenceStatus
 
 
 def format_evidence_label(status: ProductEvidenceStatus) -> str:
-    """Map persisted product evidence status to the UI display label."""
+    """Map stored evidence status to the public UI label."""
     if status == ProductEvidenceStatus.REVIEWED:
         return "demo-reviewed"
     return status.value
 
 
 class ProvenanceRecordResponse(BaseModel):
-    """Public provenance payload returned by GET /verify/{public_id}."""
+    """Public provenance record returned by GET /verify/{public_id}."""
+
+    model_config = ConfigDict(from_attributes=True)
 
     offer_id: int
     public_provenance_id: str

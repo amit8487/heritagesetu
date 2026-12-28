@@ -1,5 +1,3 @@
-"""Pydantic schemas for authenticated seller self-service endpoints."""
-
 from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -9,17 +7,19 @@ from app.models.order import OrderStatus
 from app.models.product_offer import ProductEvidenceStatus
 
 
-def _strip_optional_text(value: str | None, *, allow_empty: bool = False) -> str | None:
+def _clean_text(value: str | None, *, allow_empty: bool) -> str | None:
     if value is None:
         return None
     cleaned = value.strip()
     if not cleaned and not allow_empty:
-        raise ValueError("Field cannot be blank")
+        raise ValueError("Field cannot be blank.")
     return cleaned
 
 
 class SellerProfileResponse(BaseModel):
-    """Authenticated artisan profile view (never exposes password_hash)."""
+    """Authenticated artisan profile without password credentials."""
+
+    model_config = ConfigDict(from_attributes=True)
 
     artisan_id: int
     name: str
@@ -34,7 +34,7 @@ class SellerProfileResponse(BaseModel):
 
 
 class SellerProfileUpdate(BaseModel):
-    """Allowed self-editable artisan profile fields."""
+    """Self-editable artisan profile fields."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -46,44 +46,44 @@ class SellerProfileUpdate(BaseModel):
 
     @field_validator("name", "district", "craft")
     @classmethod
-    def validate_required_if_present(cls, value: str | None) -> str | None:
-        return _strip_optional_text(value, allow_empty=False)
+    def _validate_required_strings(cls, value: str | None) -> str | None:
+        return _clean_text(value, allow_empty=False)
 
     @field_validator("personal_story", "credential_summary")
     @classmethod
-    def validate_optional_story(cls, value: str | None) -> str | None:
-        return _strip_optional_text(value, allow_empty=True)
+    def _validate_optional_strings(cls, value: str | None) -> str | None:
+        return _clean_text(value, allow_empty=True)
 
 
 class SellerOfferCreate(BaseModel):
-    """Payload for POST /seller/offers."""
+    """Request body for POST /seller/offers."""
 
     model_config = ConfigDict(extra="forbid")
 
     design_id: int = Field(gt=0)
     title: str = Field(min_length=1, max_length=200)
     material: str = Field(min_length=1, max_length=120)
-    price_inr: int = Field(gt=0, description="Whole integer INR")
-    stock: int = Field(ge=0, description="Nonnegative stock count")
+    price_inr: int = Field(gt=0)
+    stock: int = Field(ge=0)
     image_url: str | None = Field(default=None, max_length=500)
     evidence_summary: str | None = Field(default=None, max_length=2000)
 
     @field_validator("title", "material")
     @classmethod
-    def validate_non_blank(cls, value: str) -> str:
+    def _validate_non_blank(cls, value: str) -> str:
         cleaned = value.strip()
         if not cleaned:
-            raise ValueError("Field cannot be blank")
+            raise ValueError("Field cannot be blank.")
         return cleaned
 
     @field_validator("image_url", "evidence_summary")
     @classmethod
-    def validate_optional_fields(cls, value: str | None) -> str | None:
-        return _strip_optional_text(value, allow_empty=True)
+    def _validate_optional(cls, value: str | None) -> str | None:
+        return _clean_text(value, allow_empty=True)
 
 
 class SellerOfferUpdate(BaseModel):
-    """Payload for PATCH /seller/offers/{id}."""
+    """Request body for PATCH /seller/offers/{offer_id}."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -96,17 +96,19 @@ class SellerOfferUpdate(BaseModel):
 
     @field_validator("title", "material")
     @classmethod
-    def validate_non_blank_if_present(cls, value: str | None) -> str | None:
-        return _strip_optional_text(value, allow_empty=False)
+    def _validate_non_blank_if_set(cls, value: str | None) -> str | None:
+        return _clean_text(value, allow_empty=False)
 
     @field_validator("image_url", "evidence_summary")
     @classmethod
-    def validate_optional_fields(cls, value: str | None) -> str | None:
-        return _strip_optional_text(value, allow_empty=True)
+    def _validate_optional(cls, value: str | None) -> str | None:
+        return _clean_text(value, allow_empty=True)
 
 
 class SellerOfferResponse(BaseModel):
-    """Seller-owned product offer representation."""
+    """Seller-owned product offer view."""
+
+    model_config = ConfigDict(from_attributes=True)
 
     offer_id: int
     artisan_id: int
@@ -126,7 +128,7 @@ class SellerOfferResponse(BaseModel):
 
 
 class SellerOrderItemResponse(BaseModel):
-    """Single order item belonging to the authenticated seller without consumer PII."""
+    """Seller-scoped order line item without consumer PII."""
 
     item_id: int
     order_id: int
@@ -140,7 +142,7 @@ class SellerOrderItemResponse(BaseModel):
 
 
 class SellerOrdersResponse(BaseModel):
-    """List of order items scoped to the authenticated seller."""
+    """Order line items belonging to the authenticated seller."""
 
     artisan_id: int
     items: list[SellerOrderItemResponse]
