@@ -9,6 +9,7 @@ dependencies = [
     "aiofiles>=25.1.0",
     "aiosqlite>=0.22.1",
     "bcrypt>=5.1.0",
+    "chromadb>=1.5.9",
     "fastapi[standard]>=0.169.1",
     "langchain>=1.7.1",
     "langchain-text-splitters>=1.2.0",

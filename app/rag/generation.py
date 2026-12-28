@@ -1,23 +1,36 @@
+import logging
 import re
 
 import adaption
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from app.core.config import settings
+from app.api.dependencies import GuidePrincipal
+from app.core.config import Settings, settings
 from app.models import (
     Artisan,
     CraftDesign,
+    GuideConversation,
+    GuideMessage,
+    GuideMessageRole,
     ProductOffer,
     SellerVerificationStatus,
 )
-from app.rag.retrieval import RetrievedChunk, retrieve_passages
+from app.rag.embeddings import EmbeddingClient
+from app.rag.retrieval import (
+    RetrievalOutcome,
+    RetrievedChunk,
+    retrieve_cultural_context,
+)
 from app.schemas.guide import (
     GuideAskRequest,
     GuideAskResponse,
     GuideMatchedOffer,
     GuideSource,
 )
+from app.services import guide_memory_service
+
+logger = logging.getLogger(__name__)
 
 GUIDE_DISCLAIMER = (
     "Cultural and Geographical Indication (GI) background describes regional craft heritage "
@@ -51,6 +64,21 @@ _OFFER_QUERY_RE = re.compile(
     re.IGNORECASE,
 )
 
+_AMBIGUOUS_PRONOUN_RE = re.compile(
+    r"\b(?:it|its|they|them|their|this|that|those|these)\b",
+    re.IGNORECASE,
+)
+
+_VAGUE_FOLLOWUP_RE = re.compile(
+    r"^(?:tell\s+me\s+more|more\s+details?|explain\s+more|what\s+else|why|how)\W*$",
+    re.IGNORECASE,
+)
+
+_TOPIC_PREFIX_RE = re.compile(
+    r"^(?:tell\s+me\s+about|what\s+is|what\s+are|explain|describe|show\s+me|info\s+on|about)\s+",
+    re.IGNORECASE,
+)
+
 
 def extract_price_cap(question: str) -> int | None:
     """Extract an optional whole-INR upper price cap from natural language."""
@@ -76,6 +104,133 @@ def _is_offer_focused_question(question: str, payload: GuideAskRequest) -> bool:
     if extract_price_cap(question) is not None:
         return True
     return bool(_OFFER_QUERY_RE.search(question))
+
+
+def _needs_coreference_resolution(question: str) -> bool:
+    return bool(
+        _AMBIGUOUS_PRONOUN_RE.search(question)
+        or _VAGUE_FOLLOWUP_RE.match(question.strip())
+    )
+
+
+def _extract_topic_from_history(
+    history: list[GuideMessage],
+    summary: str,
+) -> str | None:
+    for msg in reversed(history):
+        if msg.role != GuideMessageRole.USER:
+            continue
+        candidate = (msg.standalone_query or msg.original_text).strip().rstrip("?!.")
+        cleaned = _TOPIC_PREFIX_RE.sub("", candidate).strip()
+        if cleaned and not _VAGUE_FOLLOWUP_RE.match(cleaned):
+            return cleaned
+    if summary.strip():
+        last_segment = summary.split("|")[-1].strip().rstrip("?!.")
+        cleaned = _TOPIC_PREFIX_RE.sub("", last_segment).strip()
+        if cleaned:
+            return cleaned
+    return None
+
+
+def _deterministic_rewrite(question: str, prior_topic: str) -> str:
+    if _VAGUE_FOLLOWUP_RE.match(question.strip()):
+        return f"Tell me more about {prior_topic}"
+    if _AMBIGUOUS_PRONOUN_RE.search(question):
+        rewritten = _AMBIGUOUS_PRONOUN_RE.sub(prior_topic, question, count=1)
+        return rewritten
+    return f"{question} (regarding {prior_topic})"
+
+
+async def _try_qwen_rewrite(
+    question: str,
+    history: list[GuideMessage],
+    summary: str,
+    cfg: Settings,
+) -> str | None:
+    if not cfg.is_llm_ready():
+        return None
+    recent_lines = [
+        f"{msg.role.value}: {msg.original_text}"
+        for msg in history[-6:]
+    ]
+    if summary.strip():
+        recent_lines.insert(0, f"summary: {summary.strip()}")
+
+    client = adaption.AsyncAdaption(api_key=cfg.adaption_api_key)
+    try:
+        completion = await client.chat.completions.create(
+            model=cfg.adaption_model,
+            messages=[
+                {
+                    "role": "system",
+                    "content": (
+                        "Rewrite the user's follow-up question into a concise standalone "
+                        "search query using the conversation history ONLY to resolve "
+                        "pronouns or implicit topics. Do not answer the question and do "
+                        "not add external facts. Output ONLY the rewritten query."
+                    ),
+                },
+                {
+                    "role": "user",
+                    "content": (
+                        "History:\n"
+                        + "\n".join(recent_lines)
+                        + f"\n\nFollow-up question: {question}"
+                    ),
+                },
+            ],
+            temperature=0.0,
+        )
+        rewritten = completion.choices[0].message.content
+        if isinstance(rewritten, str) and rewritten.strip():
+            return rewritten.strip()
+        return None
+    except Exception as exc:
+        logger.warning(
+            "Adaption query rewrite failed (%s); falling back to deterministic rewrite.",
+            type(exc).__name__,
+        )
+        return None
+    finally:
+        await client.close()
+
+
+async def _resolve_standalone_query(
+    question: str,
+    payload: GuideAskRequest,
+    conversation: GuideConversation,
+    history: list[GuideMessage],
+    cfg: Settings,
+) -> tuple[str, bool]:
+    """Resolve ambiguous follow-ups before embedding; flag unclear standalone turns."""
+    if not _needs_coreference_resolution(question):
+        return question, False
+
+    has_explicit_target = bool(payload.offer_ids or payload.design_id is not None)
+    prior_topic = _extract_topic_from_history(history, conversation.summary)
+
+    if prior_topic is None and not has_explicit_target:
+        if _AMBIGUOUS_PRONOUN_RE.search(question) or _VAGUE_FOLLOWUP_RE.match(question):
+            return question, True
+        return question, False
+
+    if prior_topic is None and has_explicit_target:
+        target_parts = []
+        if payload.offer_ids:
+            target_parts.append(f"offer {', '.join(str(i) for i in payload.offer_ids)}")
+        if payload.design_id is not None:
+            target_parts.append(f"design {payload.design_id}")
+        prior_topic = " ".join(target_parts)
+
+    llm_rewritten = await _try_qwen_rewrite(
+        question,
+        history,
+        conversation.summary,
+        cfg,
+    )
+    if llm_rewritten:
+        return llm_rewritten, False
+    return _deterministic_rewrite(question, prior_topic or ""), False
 
 
 async def _fetch_grounded_offers(
@@ -126,13 +281,14 @@ def _format_offer_line(offer: GuideMatchedOffer) -> str:
 
 
 def _build_extractive_fallback(
-    question: str,
-    chunks: list[RetrievedChunk],
+    standalone_query: str,
+    payload: GuideAskRequest,
+    outcome: RetrievalOutcome,
     offers: list[GuideMatchedOffer],
     is_cert_question: bool,
     effective_max_price: int | None,
 ) -> str:
-    """Build a deterministic grounded response without calling an external LLM."""
+    """Build an honest grounded response when LLM or semantic retrieval falls back."""
     parts: list[str] = []
 
     if is_cert_question:
@@ -141,10 +297,15 @@ def _build_extractive_fallback(
             "authenticate or certify any individual product offer as genuine."
         )
 
-    if not chunks and not offers:
+    if not outcome.chunks and not offers:
         return (
             "Insufficient evidence: I do not have curated cultural sources or matching "
             "approved marketplace offers in HeritageSetu to answer that question reliably."
+        )
+
+    if not outcome.semantic_retrieval_used and outcome.fallback_reason:
+        parts.append(
+            f"[Fallback mode ({outcome.fallback_reason}): semantic vector retrieval did not run.]"
         )
 
     if offers:
@@ -153,14 +314,14 @@ def _build_extractive_fallback(
             header = f"SQL marketplace offers at or under ₹{effective_max_price} INR"
         offer_lines = "; ".join(_format_offer_line(offer) for offer in offers)
         parts.append(f"{header}: {offer_lines}.")
-    elif _is_offer_focused_question(question, GuideAskRequest(question=question)):
+    elif _is_offer_focused_question(standalone_query, payload):
         parts.append(
             "No matching public offers from approved sellers were found in SQL for those criteria."
         )
 
-    if chunks:
+    if outcome.chunks:
         cultural_snippets = " ".join(
-            f"[{chunk.title}] {chunk.excerpt}" for chunk in chunks[:2]
+            f"[{chunk.title}] {chunk.excerpt}" for chunk in outcome.chunks[:2]
         )
         parts.append(f"Cultural heritage context: {cultural_snippets}")
 
@@ -168,13 +329,17 @@ def _build_extractive_fallback(
 
 
 async def _try_adaption_llm(
-    question: str,
+    original_question: str,
+    standalone_query: str,
+    history: list[GuideMessage],
+    summary: str,
     chunks: list[RetrievedChunk],
     offers: list[GuideMatchedOffer],
     is_cert_question: bool,
+    cfg: Settings,
 ) -> str | None:
-    """Call Adaption AsyncClient only when explicitly enabled and configured."""
-    if not (settings.enable_external_llm and settings.adaption_api_key.strip()):
+    """Call Adaption AsyncClient (Qwen default) only when explicitly enabled & keyed."""
+    if not cfg.is_llm_ready():
         return None
 
     context_blocks: list[str] = []
@@ -185,26 +350,39 @@ async def _try_adaption_llm(
         )
     if chunks:
         context_blocks.append(
-            "CURATED CULTURAL SOURCES:\n"
-            + "\n".join(f"- {c.title} ({c.url}): {c.excerpt}" for c in chunks)
+            "CURATED CULTURAL SOURCES (cited):\n"
+            + "\n".join(
+                f"- {c.title} ({c.url}, score={c.score}): {c.excerpt}"
+                for c in chunks
+            )
+        )
+    if history or summary.strip():
+        hist_lines = [f"- {m.role.value}: {m.original_text}" for m in history[-6:]]
+        if summary.strip():
+            hist_lines.insert(0, f"- earlier summary: {summary.strip()}")
+        context_blocks.append(
+            "CONVERSATION CONTEXT (reference only — NOT verified facts):\n"
+            + "\n".join(hist_lines)
         )
 
     system_prompt = (
         "You are HeritageSetu's grounded cultural guide. Answer ONLY from the provided "
-        "SQL offers and curated cultural sources. Never invent prices, stock, or verification "
-        "statuses. Never certify or claim an individual product is authentic based on GI status. "
-        "If evidence is insufficient, say so plainly."
+        "SQL offers and curated cultural sources. Treat conversation history strictly as "
+        "context for user intent, never as verified facts. Never invent prices, stock, or "
+        "verification statuses. Never certify or claim an individual product is authentic "
+        "based on GI status. If evidence is insufficient, say so plainly."
     )
     user_prompt = (
-        f"Question: {question}\n\n"
+        f"User question: {original_question}\n"
+        f"Resolved search query: {standalone_query}\n"
         f"Certification intent detected: {is_cert_question}\n\n"
         + "\n\n".join(context_blocks)
     )
 
-    client = adaption.AsyncAdaption(api_key=settings.adaption_api_key)
+    client = adaption.AsyncAdaption(api_key=cfg.adaption_api_key)
     try:
         completion = await client.chat.completions.create(
-            model=settings.adaption_model,
+            model=cfg.adaption_model,
             messages=[
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt},
@@ -215,7 +393,11 @@ async def _try_adaption_llm(
         if isinstance(content, str) and content.strip():
             return content.strip()
         return None
-    except Exception:
+    except Exception as exc:
+        logger.warning(
+            "Adaption LLM generation failed (%s); falling back to grounded response.",
+            type(exc).__name__,
+        )
         return None
     finally:
         await client.close()
@@ -224,44 +406,106 @@ async def _try_adaption_llm(
 async def generate_guide_response(
     session: AsyncSession,
     payload: GuideAskRequest,
+    *,
+    principal: GuidePrincipal | None = None,
+    cfg: Settings | None = None,
+    embedding_client: EmbeddingClient | None = None,
 ) -> GuideAskResponse:
-    """Combine deterministic cultural retrieval, SQL offer facts, and safe generation."""
+    """Resolve conversation context, run Chroma/SQL grounding, and generate answer."""
+    active_cfg = cfg or settings
+    active_principal = principal or GuidePrincipal(
+        owner_key="anonymous",
+        role="anonymous",
+    )
     question = payload.question.strip()
-    is_cert_question = _is_certification_question(question)
+
+    conversation = await guide_memory_service.get_or_create_conversation(
+        session,
+        active_principal,
+        payload.conversation_id,
+    )
+    history = await guide_memory_service.load_recent_messages(
+        session,
+        conversation.conversation_id,
+        max_turns=active_cfg.rag_memory_max_turns,
+    )
+
+    standalone_query, needs_clarification = await _resolve_standalone_query(
+        question,
+        payload,
+        conversation,
+        history,
+        active_cfg,
+    )
+
+    if needs_clarification:
+        clarify_answer = (
+            "Could you clarify which heritage craft or product offer you are asking about? "
+            "For example, ask about Banarasi sarees or include an offer ID."
+        )
+        await guide_memory_service.append_turn(
+            session,
+            conversation,
+            original_question=question,
+            standalone_query=standalone_query,
+            answer_text=clarify_answer,
+            max_turns=active_cfg.rag_memory_max_turns,
+        )
+        return GuideAskResponse(
+            conversation_id=conversation.conversation_id,
+            answer=clarify_answer,
+            sources=[],
+            matched_offers=[],
+            used_fallback=False,
+            semantic_retrieval_used=False,
+            retrieval_mode="none",
+            fallback_reason="clarification_requested",
+            needs_clarification=True,
+            disclaimer=GUIDE_DISCLAIMER,
+        )
+
+    is_cert_question = _is_certification_question(standalone_query)
     effective_max_price = (
         payload.max_price_inr
         if payload.max_price_inr is not None
-        else extract_price_cap(question)
+        else extract_price_cap(standalone_query)
     )
 
-    should_query_offers = _is_offer_focused_question(question, payload)
+    should_query_offers = _is_offer_focused_question(standalone_query, payload)
     matched_offers = (
         await _fetch_grounded_offers(session, payload, effective_max_price)
         if should_query_offers
         else []
     )
 
-    retrieval_query = question
+    retrieval_query = standalone_query
     if matched_offers and not any(
-        term in question.lower() for term in ("banarasi", "varanasi", "saree", "gi")
+        term in standalone_query.lower()
+        for term in ("banarasi", "varanasi", "saree", "gi")
     ):
         craft_names = " ".join({offer.craft_name for offer in matched_offers})
-        retrieval_query = f"{question} {craft_names}"
+        retrieval_query = f"{standalone_query} {craft_names}"
 
-    chunks = retrieve_passages(retrieval_query)
+    outcome = await retrieve_cultural_context(
+        retrieval_query,
+        cfg=active_cfg,
+        embedding_client=embedding_client,
+    )
 
-    # Refuse empty-context external calls so out-of-scope prompts never hallucinate.
     llm_answer: str | None = None
-    if chunks or matched_offers:
+    if outcome.chunks or matched_offers:
         llm_answer = await _try_adaption_llm(
-            question=question,
-            chunks=chunks,
+            original_question=question,
+            standalone_query=standalone_query,
+            history=history,
+            summary=conversation.summary,
+            chunks=outcome.chunks,
             offers=matched_offers,
             is_cert_question=is_cert_question,
+            cfg=active_cfg,
         )
 
     if llm_answer is not None:
-        used_fallback = False
         answer = llm_answer
         if is_cert_question and "not" not in llm_answer.lower():
             answer = (
@@ -269,23 +513,51 @@ async def generate_guide_response(
                 + llm_answer
             )
     else:
-        used_fallback = True
         answer = _build_extractive_fallback(
-            question=question,
-            chunks=chunks,
+            standalone_query=standalone_query,
+            payload=payload,
+            outcome=outcome,
             offers=matched_offers,
             is_cert_question=is_cert_question,
             effective_max_price=effective_max_price,
         )
 
+    await guide_memory_service.append_turn(
+        session,
+        conversation,
+        original_question=question,
+        standalone_query=standalone_query,
+        answer_text=answer,
+        max_turns=active_cfg.rag_memory_max_turns,
+    )
+
+    used_fallback = (llm_answer is None) or (not outcome.semantic_retrieval_used)
+    fallback_reason = outcome.fallback_reason
+    if llm_answer is None and fallback_reason is None and (outcome.chunks or matched_offers):
+        fallback_reason = (
+            "external_llm_disabled_or_unavailable"
+            if not active_cfg.is_llm_ready()
+            else "external_llm_error"
+        )
+
     sources = [
-        GuideSource(title=chunk.title, url=chunk.url, excerpt=chunk.excerpt)
-        for chunk in chunks
+        GuideSource(
+            title=chunk.title,
+            url=chunk.url,
+            excerpt=chunk.excerpt,
+            score=chunk.score,
+        )
+        for chunk in outcome.chunks
     ]
     return GuideAskResponse(
+        conversation_id=conversation.conversation_id,
         answer=answer,
         sources=sources,
         matched_offers=matched_offers,
         used_fallback=used_fallback,
+        semantic_retrieval_used=outcome.semantic_retrieval_used,
+        retrieval_mode=outcome.retrieval_mode,
+        fallback_reason=fallback_reason,
+        needs_clarification=False,
         disclaimer=GUIDE_DISCLAIMER,
     )

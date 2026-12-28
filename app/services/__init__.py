@@ -10,6 +10,11 @@ from app.services.consumer_service import (
     list_design_offers,
     list_designs,
 )
+from app.services.guide_memory_service import (
+    append_turn,
+    get_or_create_conversation,
+    load_recent_messages,
+)
 from app.services.order_service import (
     create_order,
     get_consumer_order,

@@ -37,6 +37,16 @@ class Phase4GuideTests(unittest.IsolatedAsyncioTestCase):
         )
         self.orig_engine = db_module.engine
         self.orig_factory = db_module.async_session_factory
+        self.orig_flags = (
+            settings.adaption_enabled,
+            settings.enable_external_llm,
+            settings.enable_external_embeddings,
+            settings.chroma_persist_dir,
+        )
+        settings.adaption_enabled = False
+        settings.enable_external_llm = False
+        settings.enable_external_embeddings = False
+        settings.chroma_persist_dir = os.path.join(self.temp_dir.name, "rag_index")
         db_module.engine = self.test_engine
         db_module.async_session_factory = self.test_session_factory
 
@@ -53,6 +63,12 @@ class Phase4GuideTests(unittest.IsolatedAsyncioTestCase):
 
     async def asyncTearDown(self) -> None:
         await self.client.aclose()
+        (
+            settings.adaption_enabled,
+            settings.enable_external_llm,
+            settings.enable_external_embeddings,
+            settings.chroma_persist_dir,
+        ) = self.orig_flags
         db_module.engine = self.orig_engine
         db_module.async_session_factory = self.orig_factory
         await self.test_engine.dispose()
@@ -141,6 +157,7 @@ class Phase4GuideTests(unittest.IsolatedAsyncioTestCase):
         mock_client.close = AsyncMock()
 
         with (
+            patch.object(settings, "adaption_enabled", True),
             patch.object(settings, "enable_external_llm", True),
             patch.object(settings, "adaption_api_key", "synthetic-test-key"),
             patch("app.rag.generation.adaption.AsyncAdaption", return_value=mock_client),
@@ -156,6 +173,7 @@ class Phase4GuideTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(res.status_code, 200)
         body = res.json()
         self.assertTrue(body["used_fallback"])
+        self.assertFalse(body["semantic_retrieval_used"])
         self.assertEqual(body["matched_offers"][0]["offer_id"], 101)
         self.assertGreaterEqual(len(body["sources"]), 1)
         mock_client.chat.completions.create.assert_awaited_once()

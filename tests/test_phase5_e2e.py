@@ -36,6 +36,16 @@ class Phase5EndToEndTests(unittest.IsolatedAsyncioTestCase):
         )
         self.orig_engine = db_module.engine
         self.orig_factory = db_module.async_session_factory
+        self.orig_flags = (
+            settings.adaption_enabled,
+            settings.enable_external_llm,
+            settings.enable_external_embeddings,
+            settings.chroma_persist_dir,
+        )
+        settings.adaption_enabled = False
+        settings.enable_external_llm = False
+        settings.enable_external_embeddings = False
+        settings.chroma_persist_dir = os.path.join(self.temp_dir.name, "rag_index")
         db_module.engine = self.test_engine
         db_module.async_session_factory = self.test_session_factory
 
@@ -54,6 +64,12 @@ class Phase5EndToEndTests(unittest.IsolatedAsyncioTestCase):
 
     async def asyncTearDown(self) -> None:
         await self.client.aclose()
+        (
+            settings.adaption_enabled,
+            settings.enable_external_llm,
+            settings.enable_external_embeddings,
+            settings.chroma_persist_dir,
+        ) = self.orig_flags
         db_module.engine = self.orig_engine
         db_module.async_session_factory = self.orig_factory
         await self.test_engine.dispose()
