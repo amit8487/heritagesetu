@@ -1,0 +1,97 @@
+:root {
+  /* Core HeritageSetu brand palette */
+  --hs-color-ivory: #f8f3e8;
+  --hs-color-surface: #fffdf8;
+  --hs-color-surface-alt: #f2ece0;
+  --hs-color-terracotta: #7d3528;
+  --hs-color-terracotta-hover: #662a1f;
+  --hs-color-forest: #234638;
+  --hs-color-forest-hover: #1b372c;
+  --hs-color-gold: #bb9655;
+  --hs-color-gold-soft: #f6eedc;
+  --hs-color-gold-ink: #5b4115;
+  --hs-color-charcoal: #29231f;
+  --hs-color-muted: #5c534a;
+  --hs-color-on-dark: #fffdf8;
+
+  /* Semantic status tokens (WCAG AA+ ink on subtle tinted backgrounds) */
+  --hs-status-approved-bg: #e7f0ec;
+  --hs-status-approved-border: #8fb0a1;
+  --hs-status-approved-ink: #1a382c;
+
+  --hs-status-reviewed-bg: #f6eedc;
+  --hs-status-reviewed-border: #bb9655;
+  --hs-status-reviewed-ink: #5b4115;
+
+  --hs-status-pending-bg: #f2ece0;
+  --hs-status-pending-border: #c5b49a;
+  --hs-status-pending-ink: #4e4234;
+
+  --hs-status-rejected-bg: #f9e8e5;
+  --hs-status-rejected-border: #c97a6e;
+  --hs-status-rejected-ink: #6e2419;
+
+  --hs-status-info-bg: #eaeff2;
+  --hs-status-info-border: #9db0bc;
+  --hs-status-info-ink: #243b4a;
+
+  /* Typography */
+  --hs-font-serif: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+  --hs-font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --hs-font-mono: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
+
+  --hs-text-xs: 0.75rem;
+  --hs-text-sm: 0.875rem;
+  --hs-text-md: 1rem;
+  --hs-text-lg: 1.125rem;
+  --hs-text-xl: 1.375rem;
+  --hs-text-2xl: 1.75rem;
+  --hs-text-3xl: 2.25rem;
+
+  --hs-leading-tight: 1.25;
+  --hs-leading-normal: 1.55;
+  --hs-leading-relaxed: 1.7;
+
+  /* Spacing scale */
+  --hs-space-1: 0.25rem;
+  --hs-space-2: 0.5rem;
+  --hs-space-3: 0.75rem;
+  --hs-space-4: 1rem;
+  --hs-space-5: 1.25rem;
+  --hs-space-6: 1.5rem;
+  --hs-space-8: 2rem;
+  --hs-space-10: 2.5rem;
+  --hs-space-12: 3rem;
+
+  /* Border radius */
+  --hs-radius-sm: 0.25rem;
+  --hs-radius-md: 0.5rem;
+  --hs-radius-lg: 0.75rem;
+  --hs-radius-pill: 9999px;
+
+  /* Borders, shadows & focus */
+  --hs-border-color: #dfd6c6;
+  --hs-border-strong: #bb9655;
+  --hs-border-hairline: 1px solid var(--hs-border-color);
+  --hs-shadow-sm: 0 1px 2px rgba(41, 35, 31, 0.06);
+  --hs-shadow-md: 0 6px 18px rgba(41, 35, 31, 0.08);
+  --hs-focus-ring: 2px solid #7d3528;
+
+  /* Transitions */
+  --hs-transition-fast: 140ms;
+  --hs-transition-base: 220ms;
+  --hs-ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Responsive container widths */
+  --hs-container-narrow: 720px;
+  --hs-container-max: 1120px;
+  --hs-gutter: 1.5rem;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --hs-gutter: 1rem;
+    --hs-text-3xl: 1.875rem;
+    --hs-text-2xl: 1.5rem;
+  }
+}

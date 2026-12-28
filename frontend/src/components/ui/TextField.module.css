@@ -1,0 +1,109 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hs-space-2);
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--hs-space-1);
+  font-size: var(--hs-text-sm);
+  font-weight: 600;
+  color: var(--hs-color-charcoal);
+}
+
+.requiredMark {
+  color: var(--hs-color-terracotta);
+}
+
+.control {
+  width: 100%;
+  min-height: 2.875rem;
+  font-family: var(--hs-font-sans);
+  font-size: var(--hs-text-md);
+  line-height: var(--hs-leading-normal);
+  color: var(--hs-color-charcoal);
+  background-color: var(--hs-color-surface);
+  border: 1px solid var(--hs-border-color);
+  border-radius: var(--hs-radius-md);
+  padding: var(--hs-space-3) var(--hs-space-4);
+  transition:
+    border-color var(--hs-transition-fast) var(--hs-ease-standard),
+    box-shadow var(--hs-transition-fast) var(--hs-ease-standard),
+    background-color var(--hs-transition-fast) var(--hs-ease-standard);
+}
+
+.control::placeholder {
+  color: var(--hs-color-muted);
+  opacity: 0.85;
+}
+
+.control:hover:not(:disabled):not(:read-only) {
+  border-color: var(--hs-color-gold);
+}
+
+.control:focus {
+  border-color: var(--hs-color-terracotta);
+  box-shadow: 0 0 0 3px rgba(125, 53, 40, 0.14);
+}
+
+.control:disabled {
+  background-color: var(--hs-color-surface-alt);
+  color: var(--hs-color-muted);
+  cursor: not-allowed;
+}
+
+.control:read-only {
+  background-color: var(--hs-color-surface-alt);
+}
+
+.inputWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.withEndAdornment {
+  padding-right: 5.25rem;
+}
+
+.endAdornment {
+  position: absolute;
+  right: var(--hs-space-2);
+  display: inline-flex;
+  align-items: center;
+}
+
+.textarea {
+  resize: vertical;
+  min-height: 6.5rem;
+}
+
+.hasError {
+  border-color: var(--hs-status-rejected-border);
+}
+
+.hasError:focus {
+  border-color: var(--hs-status-rejected-ink);
+  box-shadow: 0 0 0 3px rgba(110, 36, 25, 0.14);
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--hs-text-xs);
+  color: var(--hs-color-muted);
+}
+
+.error {
+  margin: 0;
+  font-size: var(--hs-text-xs);
+  font-weight: 600;
+  color: var(--hs-status-rejected-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .control {
+    transition: none;
+  }
+}

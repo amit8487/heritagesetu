@@ -1,0 +1,61 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--hs-space-3);
+  padding: var(--hs-space-5) var(--hs-space-6);
+  background-color: var(--hs-status-rejected-bg);
+  border: 1px solid var(--hs-status-rejected-border);
+  border-left: 4px solid var(--hs-color-terracotta);
+  border-radius: var(--hs-radius-md);
+}
+
+.compact {
+  padding: var(--hs-space-4);
+  gap: var(--hs-space-2);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--hs-space-2);
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--hs-radius-pill);
+  background-color: var(--hs-color-terracotta);
+  color: var(--hs-color-on-dark);
+  font-size: var(--hs-text-xs);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--hs-font-serif);
+  font-size: var(--hs-text-lg);
+  color: var(--hs-status-rejected-ink);
+}
+
+.message {
+  margin: 0;
+  font-size: var(--hs-text-sm);
+  color: var(--hs-color-charcoal);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hs-space-3);
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding: var(--hs-space-4);
+  }
+}

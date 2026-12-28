@@ -1,0 +1,116 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--hs-space-2);
+  font-family: var(--hs-font-sans);
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  border-radius: var(--hs-radius-md);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition:
+    background-color var(--hs-transition-fast) var(--hs-ease-standard),
+    border-color var(--hs-transition-fast) var(--hs-ease-standard),
+    color var(--hs-transition-fast) var(--hs-ease-standard),
+    box-shadow var(--hs-transition-fast) var(--hs-ease-standard);
+}
+
+.button:disabled,
+.button[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.62;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+.sm {
+  min-height: 2.5rem;
+  padding: var(--hs-space-2) var(--hs-space-3);
+  font-size: var(--hs-text-sm);
+}
+
+.md {
+  min-height: 2.75rem;
+  padding: var(--hs-space-3) var(--hs-space-5);
+  font-size: var(--hs-text-md);
+}
+
+@media (max-width: 768px) {
+  .sm {
+    min-height: 2.75rem;
+  }
+}
+
+.lg {
+  min-height: 3rem;
+  padding: var(--hs-space-3) var(--hs-space-6);
+  font-size: var(--hs-text-lg);
+}
+
+.primary {
+  background-color: var(--hs-color-terracotta);
+  border-color: var(--hs-color-terracotta);
+  color: var(--hs-color-on-dark);
+  box-shadow: var(--hs-shadow-sm);
+}
+
+.primary:hover:not(:disabled) {
+  background-color: var(--hs-color-terracotta-hover);
+  border-color: var(--hs-color-terracotta-hover);
+}
+
+.secondary {
+  background-color: var(--hs-color-forest);
+  border-color: var(--hs-color-forest);
+  color: var(--hs-color-on-dark);
+  box-shadow: var(--hs-shadow-sm);
+}
+
+.secondary:hover:not(:disabled) {
+  background-color: var(--hs-color-forest-hover);
+  border-color: var(--hs-color-forest-hover);
+}
+
+.outline {
+  background-color: var(--hs-color-surface);
+  border-color: var(--hs-color-terracotta);
+  color: var(--hs-color-terracotta);
+}
+
+.outline:hover:not(:disabled) {
+  background-color: var(--hs-color-gold-soft);
+  border-color: var(--hs-color-terracotta-hover);
+  color: var(--hs-color-terracotta-hover);
+}
+
+.fullWidth {
+  width: 100%;
+}
+
+.spinner {
+  width: 0.95em;
+  height: 0.95em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: var(--hs-radius-pill);
+  animation: hs-button-spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes hs-button-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+
+  .spinner {
+    animation: none;
+  }
+}
