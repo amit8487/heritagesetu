@@ -1,3 +1,9 @@
 .venv/
 .env
 backendcontract.md
+*.db
+*.sqlite
+*.sqlite3
+private_evidence/
+__pycache__/
+*.py[cod]
