@@ -14,3 +14,4 @@ SQLAlchemy
 bcrypt
 aiosqlite
 aiofiles
+fastapi[standard]
