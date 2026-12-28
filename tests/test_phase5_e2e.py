@@ -97,7 +97,8 @@ class Phase5EndToEndTests(unittest.IsolatedAsyncioTestCase):
             },
         )
         self.assertEqual(reg.status_code, 201)
-        artisan_id = reg.json()["artisan_id"]
+        artisan_public_id = reg.json()["public_id"]
+        self.assertNotIn("artisan_id", reg.json())
         self.assertEqual(reg.json()["verification_status"], "pending")
 
         admin_token = await self._login(
@@ -106,7 +107,7 @@ class Phase5EndToEndTests(unittest.IsolatedAsyncioTestCase):
             "admin",
         )
         verify_seller = await self.client.patch(
-            f"/admin/sellers/{artisan_id}/verify",
+            f"/admin/sellers/{artisan_public_id}/verify",
             headers={"Authorization": f"Bearer {admin_token}"},
             json={"status": "approved", "reason": "Synthetic demo credentials reviewed"},
         )
@@ -164,7 +165,11 @@ class Phase5EndToEndTests(unittest.IsolatedAsyncioTestCase):
         order_id = order["order_id"]
         self.assertEqual(order["total_inr"], 2000)
         self.assertEqual(order["items"][0]["offer_id"], 101)
-        self.assertEqual(order["items"][0]["artisan_id"], 1)
+        self.assertEqual(
+            order["items"][0]["artisan_public_id"],
+            "11111111-1111-4111-8111-111111111101",
+        )
+        self.assertNotIn("artisan_id", order["items"][0])
         self.assertEqual(order["items"][0]["unit_price_inr"], 2000)
 
         ravi_token = await self._login(
@@ -284,7 +289,7 @@ class Phase5EndToEndTests(unittest.IsolatedAsyncioTestCase):
             "/designs/{design_id}",
             "/designs/{design_id}/offers",
             "/offers/{offer_id}",
-            "/artisans/{artisan_id}",
+            "/artisans/{artisan_public_id}",
             "/orders",
             "/orders/me",
             "/orders/{order_id}",
@@ -294,8 +299,8 @@ class Phase5EndToEndTests(unittest.IsolatedAsyncioTestCase):
             "/seller/offers/{offer_id}",
             "/seller/orders",
             "/admin/sellers/pending",
-            "/admin/sellers/{artisan_id}",
-            "/admin/sellers/{artisan_id}/verify",
+            "/admin/sellers/{seller_public_id}",
+            "/admin/sellers/{seller_public_id}/verify",
             "/admin/offers/{offer_id}/verify",
             "/verify/{public_id}",
             "/verify/{public_id}/qr",

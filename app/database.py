@@ -36,11 +36,13 @@ async def get_session() -> AsyncGenerator[AsyncSession, None]:
 
 
 async def init_db() -> None:
-    """Register all SQLModel tables and create missing database schema."""
+    """Register all SQLModel tables and ensure additive schema columns exist."""
     import app.models  # noqa: F401
+    from app.migrations.migrate_public_ids import ensure_public_id_columns_sync
 
     async with engine.begin() as conn:
         await conn.run_sync(SQLModel.metadata.create_all)
+        await conn.run_sync(ensure_public_id_columns_sync)
 
 
 async def close_db() -> None:

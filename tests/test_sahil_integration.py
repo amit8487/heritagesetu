@@ -141,17 +141,19 @@ class SahilIntegrationTests(unittest.IsolatedAsyncioTestCase):
             headers={"Authorization": f"Bearer {admin_token}"},
         )
         self.assertEqual(pending_list.status_code, 200)
-        self.assertEqual([s["artisan_id"] for s in pending_list.json()], [3])
+        kashi_uid = "33333333-3333-4333-8333-333333333303"
+        self.assertEqual([s["public_id"] for s in pending_list.json()], [kashi_uid])
 
         detail_res = await self.client.get(
-            "/admin/sellers/3",
+            f"/admin/sellers/{kashi_uid}",
             headers={"Authorization": f"Bearer {admin_token}"},
         )
         self.assertEqual(detail_res.status_code, 200)
         self.assertNotIn("password_hash", detail_res.json())
+        self.assertNotIn("artisan_id", detail_res.json())
 
         approve_res = await self.client.patch(
-            "/admin/sellers/3/verify",
+            f"/admin/sellers/{kashi_uid}/verify",
             headers={"Authorization": f"Bearer {admin_token}"},
             json={
                 "status": "approved",
@@ -183,7 +185,8 @@ class SahilIntegrationTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(create_res.status_code, 201)
         created_offer = create_res.json()
-        self.assertEqual(created_offer["artisan_id"], 3)
+        self.assertEqual(created_offer["artisan_public_id"], kashi_uid)
+        self.assertNotIn("artisan_id", created_offer)
         self.assertEqual(created_offer["product_evidence_status"], "pending")
         new_offer_id = created_offer["offer_id"]
 
@@ -216,7 +219,9 @@ class SahilIntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(order_res.status_code, 201, order_res.text)
         order_data = order_res.json()
         self.assertEqual(order_data["total_inr"], 4000)
-        self.assertEqual(order_data["items"][0]["artisan_id"], 1)
+        ravi_uid = "11111111-1111-4111-8111-111111111101"
+        self.assertEqual(order_data["items"][0]["artisan_public_id"], ravi_uid)
+        self.assertNotIn("artisan_id", order_data["items"][0])
 
         seller_orders_res = await self.client.get(
             "/seller/orders",
@@ -224,7 +229,8 @@ class SahilIntegrationTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(seller_orders_res.status_code, 200)
         seller_orders = seller_orders_res.json()
-        self.assertEqual(seller_orders["artisan_id"], 1)
+        self.assertEqual(seller_orders["artisan_public_id"], ravi_uid)
+        self.assertNotIn("artisan_id", seller_orders)
         self.assertEqual(len(seller_orders["items"]), 1)
         line_item = seller_orders["items"][0]
         self.assertEqual(line_item["offer_id"], 101)

@@ -1,4 +1,5 @@
 from typing import Annotated
+from uuid import UUID
 
 from fastapi import APIRouter, Depends
 from sqlmodel.ext.asyncio.session import AsyncSession
@@ -26,28 +27,28 @@ async def list_pending_sellers_route(
     return await admin_service.list_pending_sellers(session)
 
 
-@router.get("/admin/sellers/{artisan_id}", response_model=AdminSellerDetail)
+@router.get("/admin/sellers/{seller_public_id}", response_model=AdminSellerDetail)
 async def get_admin_seller_detail_route(
-    artisan_id: int,
+    seller_public_id: UUID,
     _admin: Annotated[AdminIdentity, Depends(require_admin)],
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> AdminSellerDetail:
-    """Inspect a single seller's verification record."""
-    return await admin_service.get_seller_detail_or_404(session, artisan_id)
+    """Inspect a single seller's verification record by UUID4 public_id."""
+    return await admin_service.get_seller_detail_or_404(session, seller_public_id)
 
 
 @router.patch(
-    "/admin/sellers/{artisan_id}/verify",
+    "/admin/sellers/{seller_public_id}/verify",
     response_model=AdminSellerVerifyResponse,
 )
 async def verify_seller_route(
-    artisan_id: int,
+    seller_public_id: UUID,
     payload: AdminSellerVerifyRequest,
     admin: Annotated[AdminIdentity, Depends(require_admin)],
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> AdminSellerVerifyResponse:
     """Approve or reject a seller account without auto-verifying product offers."""
-    return await admin_service.verify_seller(session, admin, artisan_id, payload)
+    return await admin_service.verify_seller(session, admin, seller_public_id, payload)
 
 
 @router.patch(

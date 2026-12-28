@@ -28,8 +28,9 @@ async def _build_order_response(
     order: Order,
 ) -> OrderResponse:
     stmt = (
-        select(OrderItem, ProductOffer.artisan_id)
+        select(OrderItem, Artisan.public_id)
         .join(ProductOffer, OrderItem.offer_id == ProductOffer.offer_id)
+        .join(Artisan, ProductOffer.artisan_id == Artisan.artisan_id)
         .where(OrderItem.order_id == order.order_id)
         .order_by(OrderItem.item_id)
     )
@@ -38,11 +39,11 @@ async def _build_order_response(
         OrderItemResponse(
             item_id=item.item_id,
             offer_id=item.offer_id,
-            artisan_id=artisan_id,
+            artisan_public_id=artisan_public_id,
             quantity=item.quantity,
             unit_price_inr=item.unit_price_inr,
         )
-        for item, artisan_id in rows
+        for item, artisan_public_id in rows
     ]
     return OrderResponse(
         order_id=order.order_id,

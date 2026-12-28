@@ -1,4 +1,5 @@
 from datetime import datetime
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -23,11 +24,11 @@ class OrderCreateRequest(BaseModel):
 
 
 class OrderItemResponse(BaseModel):
-    """Persisted order item with server-derived unit price and artisan ID."""
+    """Persisted order item with server-derived unit price and artisan public UUID."""
 
     item_id: int
     offer_id: int
-    artisan_id: int
+    artisan_public_id: UUID
     quantity: int
     unit_price_inr: int
 

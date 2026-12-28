@@ -1,4 +1,5 @@
 from datetime import datetime
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -17,11 +18,11 @@ def _clean_text(value: str | None, *, allow_empty: bool) -> str | None:
 
 
 class SellerProfileResponse(BaseModel):
-    """Authenticated artisan profile without password credentials."""
+    """Authenticated artisan profile without password credentials or internal ID."""
 
     model_config = ConfigDict(from_attributes=True)
 
-    artisan_id: int
+    public_id: UUID
     name: str
     email: str
     district: str
@@ -111,7 +112,7 @@ class SellerOfferResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     offer_id: int
-    artisan_id: int
+    artisan_public_id: UUID
     design_id: int
     title: str
     material: str
@@ -144,5 +145,5 @@ class SellerOrderItemResponse(BaseModel):
 class SellerOrdersResponse(BaseModel):
     """Order line items belonging to the authenticated seller."""
 
-    artisan_id: int
+    artisan_public_id: UUID
     items: list[SellerOrderItemResponse]

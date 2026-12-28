@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from pydantic import BaseModel, ConfigDict
 
 from app.models.artisan import SellerVerificationStatus
@@ -54,7 +56,7 @@ class OfferDetail(BaseModel):
     offer_id: int
     design_id: int
     craft_name: str
-    artisan_id: int
+    artisan_public_id: UUID
     artisan_name: str
     title: str
     material: str
@@ -68,11 +70,11 @@ class OfferDetail(BaseModel):
 
 
 class ArtisanPublicProfile(BaseModel):
-    """Public artisan profile without private email or credentials."""
+    """Public artisan profile without private email, credentials, or internal ID."""
 
     model_config = ConfigDict(from_attributes=True)
 
-    artisan_id: int
+    public_id: UUID
     name: str
     district: str
     craft: str

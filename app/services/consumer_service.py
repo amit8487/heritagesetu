@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from fastapi import HTTPException, status
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
@@ -136,7 +138,7 @@ async def get_public_offer_detail(
         offer_id=offer.offer_id,
         design_id=design.design_id,
         craft_name=design.craft_name,
-        artisan_id=artisan.artisan_id,
+        artisan_public_id=artisan.public_id,
         artisan_name=artisan.name,
         title=offer.title,
         material=offer.material,
@@ -152,10 +154,14 @@ async def get_public_offer_detail(
 
 async def get_artisan_public_profile(
     session: AsyncSession,
-    artisan_id: int,
+    artisan_public_id: UUID,
 ) -> ArtisanPublicProfile:
-    """Return an artisan's public profile without email or credentials."""
-    artisan = await session.get(Artisan, artisan_id)
+    """Return an artisan's public profile looked up by immutable UUID4 public_id."""
+    artisan = (
+        await session.exec(
+            select(Artisan).where(Artisan.public_id == str(artisan_public_id))
+        )
+    ).first()
     if artisan is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

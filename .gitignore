@@ -2,6 +2,7 @@
 .env
 backendcontract.md
 *.db
+*.db.bak.*
 *.sqlite
 *.sqlite3
 private_evidence/

@@ -63,10 +63,12 @@ class TestSellerEndpoints(unittest.TestCase):
         self,
         *,
         artisan_id: int = 1,
+        public_id: str = "11111111-1111-4111-8111-111111111101",
         status: SellerVerificationStatus = SellerVerificationStatus.APPROVED,
     ):
         return SimpleNamespace(
             artisan_id=artisan_id,
+            public_id=public_id,
             name="Ravi Weavers",
             email="ravi@example.com",
             password_hash="secret-hash",
@@ -97,7 +99,8 @@ class TestSellerEndpoints(unittest.TestCase):
         res = client.get("/seller/me")
         self.assertEqual(res.status_code, 200)
         data = res.json()
-        self.assertEqual(data["artisan_id"], 1)
+        self.assertEqual(data["public_id"], "11111111-1111-4111-8111-111111111101")
+        self.assertNotIn("artisan_id", data)
         self.assertEqual(data["verification_status"], "pending")
         self.assertNotIn("password_hash", data)
 
@@ -142,7 +145,11 @@ class TestSellerEndpoints(unittest.TestCase):
             res_ok = approved_client.post("/seller/offers", json=payload)
         self.assertEqual(res_ok.status_code, 201)
         created = res_ok.json()
-        self.assertEqual(created["artisan_id"], 1)
+        self.assertEqual(
+            created["artisan_public_id"],
+            "11111111-1111-4111-8111-111111111101",
+        )
+        self.assertNotIn("artisan_id", created)
         self.assertEqual(created["product_evidence_status"], "pending")
         self.assertEqual(created["evidence_label"], "pending")
         self.assertTrue(created["public_provenance_id"].startswith("offer-"))
@@ -230,7 +237,11 @@ class TestSellerEndpoints(unittest.TestCase):
         res = client.get("/seller/orders")
         self.assertEqual(res.status_code, 200)
         data = res.json()
-        self.assertEqual(data["artisan_id"], 1)
+        self.assertEqual(
+            data["artisan_public_id"],
+            "11111111-1111-4111-8111-111111111101",
+        )
+        self.assertNotIn("artisan_id", data)
         self.assertEqual(len(data["items"]), 1)
         item = data["items"][0]
         self.assertEqual(item["line_total_inr"], 4000)

@@ -1,5 +1,6 @@
 from datetime import datetime
 from typing import Literal
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -14,11 +15,11 @@ def _validate_non_blank_reason(value: str) -> str:
 
 
 class AdminSellerSummary(BaseModel):
-    """Pending-queue seller summary without password credentials."""
+    """Pending-queue seller summary without password credentials or internal ID."""
 
     model_config = ConfigDict(from_attributes=True)
 
-    artisan_id: int
+    public_id: UUID
     name: str
     district: str
     craft: str
@@ -53,7 +54,7 @@ class AdminSellerVerifyRequest(BaseModel):
 class AdminSellerVerifyResponse(BaseModel):
     """Result of an admin seller verification decision."""
 
-    artisan_id: int
+    public_id: UUID
     verification_status: Literal["approved", "rejected"]
     reviewed_at: datetime
     reviewer_id: str
@@ -78,7 +79,7 @@ class AdminOfferVerifyResponse(BaseModel):
     """Result of an admin offer evidence review decision."""
 
     offer_id: int
-    artisan_id: int
+    artisan_public_id: UUID
     product_evidence_status: Literal["reviewed", "rejected"]
     evidence_label: str
     reviewed_at: datetime

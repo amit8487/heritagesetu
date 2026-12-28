@@ -1,4 +1,5 @@
 from typing import Literal
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
@@ -43,21 +44,21 @@ class LoginRequest(BaseModel):
 
 
 class ConsumerPublic(BaseModel):
-    """Consumer registration response without credentials."""
+    """Consumer registration response without credentials or internal numeric ID."""
 
     model_config = ConfigDict(from_attributes=True)
 
-    consumer_id: int
+    public_id: UUID
     name: str
     email: str
 
 
 class ArtisanPublic(BaseModel):
-    """Artisan registration response without credentials."""
+    """Artisan registration response without credentials or internal numeric ID."""
 
     model_config = ConfigDict(from_attributes=True)
 
-    artisan_id: int
+    public_id: UUID
     name: str
     email: str
     district: str

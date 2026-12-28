@@ -1,4 +1,4 @@
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from fastapi import HTTPException, status
 from sqlmodel import select
@@ -29,11 +29,14 @@ def build_seller_profile_response(artisan: Artisan) -> SellerProfileResponse:
     return SellerProfileResponse.model_validate(artisan)
 
 
-def build_seller_offer_response(offer: ProductOffer) -> SellerOfferResponse:
+def build_seller_offer_response(
+    offer: ProductOffer,
+    artisan_public_id: str | UUID,
+) -> SellerOfferResponse:
     """Serialize a ProductOffer record with provenance display metadata."""
     return SellerOfferResponse(
         offer_id=offer.offer_id,
-        artisan_id=offer.artisan_id,
+        artisan_public_id=artisan_public_id,
         design_id=offer.design_id,
         title=offer.title,
         material=offer.material,
@@ -107,7 +110,7 @@ async def create_seller_offer(
     session.add(offer)
     await session.flush()
     await session.refresh(offer)
-    return build_seller_offer_response(offer)
+    return build_seller_offer_response(offer, artisan.public_id)
 
 
 async def update_seller_offer(
@@ -135,7 +138,7 @@ async def update_seller_offer(
         if value is not None
     }
     if not updates:
-        return build_seller_offer_response(offer)
+        return build_seller_offer_response(offer, artisan.public_id)
 
     for field_name, value in updates.items():
         if field_name == "evidence_summary":
@@ -145,7 +148,7 @@ async def update_seller_offer(
     session.add(offer)
     await session.flush()
     await session.refresh(offer)
-    return build_seller_offer_response(offer)
+    return build_seller_offer_response(offer, artisan.public_id)
 
 
 async def list_seller_orders(
@@ -176,4 +179,4 @@ async def list_seller_orders(
         )
         for order_item, order, offer in rows
     ]
-    return SellerOrdersResponse(artisan_id=artisan.artisan_id, items=items)
+    return SellerOrdersResponse(artisan_public_id=artisan.public_id, items=items)
