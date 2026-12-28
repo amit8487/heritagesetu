@@ -1,13 +1,15 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Query, status
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from app.api.dependencies import get_current_artisan, get_session
 from app.models import Artisan
+from app.models.product_offer import ProductEvidenceStatus
 from app.schemas.seller import (
     SellerOfferCreate,
     SellerOfferResponse,
+    SellerOffersListResponse,
     SellerOfferUpdate,
     SellerOrdersResponse,
     SellerProfileResponse,
@@ -32,8 +34,26 @@ async def patch_seller_me_route(
     artisan: Annotated[Artisan, Depends(get_current_artisan)],
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> SellerProfileResponse:
-    """Update allowed profile fields for the authenticated seller."""
+    """Update allowed profile fields; material identity/credential edits trigger re-verification."""
     return await seller_service.update_seller_profile(session, artisan, payload)
+
+
+@router.get("/seller/offers", response_model=SellerOffersListResponse)
+async def list_seller_offers_route(
+    artisan: Annotated[Artisan, Depends(get_current_artisan)],
+    session: Annotated[AsyncSession, Depends(get_session)],
+    limit: int = Query(default=20, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    status_filter: ProductEvidenceStatus | None = Query(default=None, alias="status"),
+) -> SellerOffersListResponse:
+    """List the authenticated seller's own offers with pagination and optional status filter."""
+    return await seller_service.list_seller_offers(
+        session,
+        artisan,
+        limit=limit,
+        offset=offset,
+        evidence_status=status_filter,
+    )
 
 
 @router.post(
@@ -57,7 +77,7 @@ async def update_seller_offer_route(
     artisan: Annotated[Artisan, Depends(get_current_artisan)],
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> SellerOfferResponse:
-    """Update an existing offer owned by the authenticated seller."""
+    """Update an owned offer; proof-bearing changes reset evidence review to pending."""
     return await seller_service.update_seller_offer(
         session, artisan, offer_id, payload
     )

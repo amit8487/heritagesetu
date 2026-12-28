@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Request, Response
+from fastapi import APIRouter, Depends, Response
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from app.api.dependencies import get_session
@@ -28,15 +28,10 @@ async def verify_provenance_route(
 )
 async def verify_provenance_qr_route(
     public_id: str,
-    request: Request,
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> Response:
-    """Return a PNG QR code linking to the offer's provenance endpoint."""
-    png_bytes = await provenance_service.get_provenance_qr_png(
-        session,
-        public_id,
-        request_base_url=str(request.base_url),
-    )
+    """Return a PNG QR code linking to the offer's trusted provenance URL."""
+    png_bytes = await provenance_service.get_provenance_qr_png(session, public_id)
     return Response(
         content=png_bytes,
         media_type="image/png",

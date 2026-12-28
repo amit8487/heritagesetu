@@ -1,13 +1,15 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 from app.api.dependencies import AdminIdentity, get_session, require_admin
 from app.schemas.admin import (
+    AdminOfferDetail,
     AdminOfferVerifyRequest,
     AdminOfferVerifyResponse,
+    AdminPendingOffersResponse,
     AdminSellerDetail,
     AdminSellerSummary,
     AdminSellerVerifyRequest,
@@ -49,6 +51,29 @@ async def verify_seller_route(
 ) -> AdminSellerVerifyResponse:
     """Approve or reject a seller account without auto-verifying product offers."""
     return await admin_service.verify_seller(session, admin, seller_public_id, payload)
+
+
+@router.get("/admin/offers/pending", response_model=AdminPendingOffersResponse)
+async def list_pending_offers_route(
+    _admin: Annotated[AdminIdentity, Depends(require_admin)],
+    session: Annotated[AsyncSession, Depends(get_session)],
+    limit: int = Query(default=20, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+) -> AdminPendingOffersResponse:
+    """List paginated offers awaiting product evidence review."""
+    return await admin_service.list_pending_offers(
+        session, limit=limit, offset=offset
+    )
+
+
+@router.get("/admin/offers/{offer_id}", response_model=AdminOfferDetail)
+async def get_admin_offer_detail_route(
+    offer_id: int,
+    _admin: Annotated[AdminIdentity, Depends(require_admin)],
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> AdminOfferDetail:
+    """Inspect a single product offer's evidence review record."""
+    return await admin_service.get_offer_detail_or_404(session, offer_id)
 
 
 @router.patch(

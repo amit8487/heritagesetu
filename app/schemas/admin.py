@@ -5,6 +5,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.models.artisan import SellerVerificationStatus
+from app.models.product_offer import ProductEvidenceStatus
 
 
 def _validate_non_blank_reason(value: str) -> str:
@@ -35,6 +36,45 @@ class AdminSellerDetail(AdminSellerSummary):
     reviewed_at: datetime | None = None
     reviewer_id: str | None = None
     review_reason: str | None = None
+
+
+class AdminPendingOfferItem(BaseModel):
+    """Pending product offer item for the admin review queue (no credentials)."""
+
+    offer_id: int
+    artisan_public_id: UUID
+    artisan_name: str
+    design_id: int
+    craft_name: str
+    district: str
+    title: str
+    material: str
+    price_inr: int
+    stock: int
+    image_url: str | None = None
+    evidence_summary: str
+    seller_verification_status: SellerVerificationStatus
+    product_evidence_status: ProductEvidenceStatus
+    evidence_label: str
+    public_provenance_id: str
+
+
+class AdminPendingOffersResponse(BaseModel):
+    """Paginated queue of offers awaiting product evidence review."""
+
+    total: int
+    limit: int
+    offset: int
+    items: list[AdminPendingOfferItem]
+
+
+class AdminOfferDetail(AdminPendingOfferItem):
+    """Detailed product offer record for authorized admin inspection."""
+
+    reviewed_at: datetime | None = None
+    reviewer_id: str | None = None
+    review_reason: str | None = None
+    is_demo: bool = True
 
 
 class AdminSellerVerifyRequest(BaseModel):

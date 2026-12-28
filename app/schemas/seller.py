@@ -128,6 +128,16 @@ class SellerOfferResponse(BaseModel):
     review_reason: str | None = None
 
 
+class SellerOffersListResponse(BaseModel):
+    """Paginated list of offers owned by the authenticated seller."""
+
+    artisan_public_id: UUID
+    total: int
+    limit: int
+    offset: int
+    items: list[SellerOfferResponse]
+
+
 class SellerOrderItemResponse(BaseModel):
     """Seller-scoped order line item without consumer PII."""
 
