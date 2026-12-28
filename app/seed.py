@@ -68,6 +68,7 @@ async def seed_demo_data(session: AsyncSession) -> None:
         1,
         Artisan(
             artisan_id=1,
+            public_id="11111111-1111-4111-8111-111111111101",
             name="Ravi Weavers",
             email="ravi.weavers.demo@example.com",
             password_hash=demo_hash,
@@ -88,6 +89,7 @@ async def seed_demo_data(session: AsyncSession) -> None:
         2,
         Artisan(
             artisan_id=2,
+            public_id="22222222-2222-4222-8222-222222222202",
             name="Sharma Handloom",
             email="sharma.handloom.demo@example.com",
             password_hash=demo_hash,
@@ -108,6 +110,7 @@ async def seed_demo_data(session: AsyncSession) -> None:
         3,
         Artisan(
             artisan_id=3,
+            public_id="33333333-3333-4333-8333-333333333303",
             name="Kashi Loom Collective",
             email="kashi.pending.demo@example.com",
             password_hash=demo_hash,
@@ -187,6 +190,7 @@ async def seed_demo_data(session: AsyncSession) -> None:
         1,
         Consumer(
             consumer_id=1,
+            public_id="aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1",
             name="Asha Demo Buyer",
             email="asha.buyer.demo@example.com",
             password_hash=demo_hash,

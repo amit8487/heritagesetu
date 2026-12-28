@@ -1,4 +1,5 @@
 from typing import Annotated
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, status
 from sqlmodel.ext.asyncio.session import AsyncSession
@@ -62,13 +63,13 @@ async def get_offer_detail_route(
     return await consumer_service.get_public_offer_detail(session, offer_id)
 
 
-@router.get("/artisans/{artisan_id}", response_model=ArtisanPublicProfile)
+@router.get("/artisans/{artisan_public_id}", response_model=ArtisanPublicProfile)
 async def get_artisan_profile_route(
-    artisan_id: int,
+    artisan_public_id: UUID,
     session: Annotated[AsyncSession, Depends(get_session)],
 ) -> ArtisanPublicProfile:
-    """Get public artisan profile without private contact or credential fields."""
-    return await consumer_service.get_artisan_public_profile(session, artisan_id)
+    """Get public artisan profile by UUID4 without private contact or internal IDs."""
+    return await consumer_service.get_artisan_public_profile(session, artisan_public_id)
 
 
 @router.post(

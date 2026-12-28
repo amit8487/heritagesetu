@@ -1,4 +1,4 @@
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from fastapi import HTTPException, status
 from sqlalchemy import func
@@ -38,11 +38,14 @@ def build_seller_profile_response(artisan: Artisan) -> SellerProfileResponse:
     return SellerProfileResponse.model_validate(artisan)
 
 
-def build_seller_offer_response(offer: ProductOffer) -> SellerOfferResponse:
+def build_seller_offer_response(
+    offer: ProductOffer,
+    artisan_public_id: str | UUID,
+) -> SellerOfferResponse:
     """Serialize a ProductOffer record with provenance display metadata."""
     return SellerOfferResponse(
         offer_id=offer.offer_id,
-        artisan_id=offer.artisan_id,
+        artisan_public_id=artisan_public_id,
         design_id=offer.design_id,
         title=offer.title,
         material=offer.material,
@@ -122,11 +125,11 @@ async def list_seller_offers(
     )
     offers = (await session.exec(items_stmt)).all()
     return SellerOffersListResponse(
-        artisan_id=artisan.artisan_id,
+        artisan_public_id=artisan.public_id,
         total=total,
         limit=limit,
         offset=offset,
-        items=[build_seller_offer_response(offer) for offer in offers],
+        items=[build_seller_offer_response(offer, artisan.public_id) for offer in offers],
     )
 
 
@@ -164,7 +167,7 @@ async def create_seller_offer(
     session.add(offer)
     await session.flush()
     await session.refresh(offer)
-    return build_seller_offer_response(offer)
+    return build_seller_offer_response(offer, artisan.public_id)
 
 
 async def update_seller_offer(
@@ -192,7 +195,7 @@ async def update_seller_offer(
         if value is not None
     }
     if not updates:
-        return build_seller_offer_response(offer)
+        return build_seller_offer_response(offer, artisan.public_id)
 
     dirty = False
     requires_reverification = False
@@ -206,7 +209,7 @@ async def update_seller_offer(
                 requires_reverification = True
 
     if not dirty:
-        return build_seller_offer_response(offer)
+        return build_seller_offer_response(offer, artisan.public_id)
 
     if requires_reverification:
         offer.product_evidence_status = ProductEvidenceStatus.PENDING
@@ -217,7 +220,7 @@ async def update_seller_offer(
     session.add(offer)
     await session.flush()
     await session.refresh(offer)
-    return build_seller_offer_response(offer)
+    return build_seller_offer_response(offer, artisan.public_id)
 
 
 async def list_seller_orders(
@@ -248,4 +251,4 @@ async def list_seller_orders(
         )
         for order_item, order, offer in rows
     ]
-    return SellerOrdersResponse(artisan_id=artisan.artisan_id, items=items)
+    return SellerOrdersResponse(artisan_public_id=artisan.public_id, items=items)

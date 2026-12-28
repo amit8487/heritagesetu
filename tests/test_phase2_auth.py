@@ -1,6 +1,7 @@
 import os
 import tempfile
 import unittest
+import uuid
 from datetime import timedelta
 from typing import Annotated
 
@@ -31,14 +32,14 @@ probe_router = APIRouter(prefix="/_test_probe")
 async def _probe_consumer(
     consumer: Annotated[Consumer, Depends(get_current_consumer)],
 ):
-    return {"consumer_id": consumer.consumer_id}
+    return {"consumer_id": consumer.consumer_id, "public_id": consumer.public_id}
 
 
 @probe_router.get("/artisan")
 async def _probe_artisan(
     artisan: Annotated[Artisan, Depends(get_current_artisan)],
 ):
-    return {"artisan_id": artisan.artisan_id}
+    return {"artisan_id": artisan.artisan_id, "public_id": artisan.public_id}
 
 
 @probe_router.get("/admin")
@@ -109,7 +110,9 @@ class Phase2AuthTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(reg.status_code, 201)
         data = reg.json()
         self.assertEqual(data["email"], "meera@example.com")
+        self.assertNotIn("consumer_id", data)
         self.assertNotIn("password_hash", data)
+        self.assertEqual(uuid.UUID(data["public_id"]).version, 4)
 
         dup = await self.client.post(
             "/auth/register/consumer",
@@ -139,7 +142,7 @@ class Phase2AuthTests(unittest.IsolatedAsyncioTestCase):
             headers={"Authorization": f"Bearer {token_data['access_token']}"},
         )
         self.assertEqual(me_res.status_code, 200)
-        self.assertEqual(me_res.json()["consumer_id"], data["consumer_id"])
+        self.assertEqual(me_res.json()["public_id"], data["public_id"])
 
     async def test_seller_register_defaults_pending_and_duplicate_conflict(self) -> None:
         reg = await self.client.post(
@@ -155,7 +158,9 @@ class Phase2AuthTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(reg.status_code, 201)
         seller = reg.json()
         self.assertEqual(seller["verification_status"], "pending")
+        self.assertNotIn("artisan_id", seller)
         self.assertNotIn("password_hash", seller)
+        self.assertEqual(uuid.UUID(seller["public_id"]).version, 4)
 
         dup = await self.client.post(
             "/auth/register/seller",
@@ -185,7 +190,7 @@ class Phase2AuthTests(unittest.IsolatedAsyncioTestCase):
             headers={"Authorization": f"Bearer {token}"},
         )
         self.assertEqual(probe.status_code, 200)
-        self.assertEqual(probe.json()["artisan_id"], seller["artisan_id"])
+        self.assertEqual(probe.json()["public_id"], seller["public_id"])
 
     async def test_unauthorized_and_wrong_role_rejections(self) -> None:
         # Missing token -> 401

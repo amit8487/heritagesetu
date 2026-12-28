@@ -1,5 +1,6 @@
 from types import SimpleNamespace
 import unittest
+import uuid
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -24,7 +25,9 @@ class _FakeExecResult:
         return self._scalar
 
     def first(self):
-        return self._first_row
+        if self._first_row is not None:
+            return self._first_row
+        return self._rows[0] if self._rows else None
 
 
 class _FakeAdminSession:
@@ -57,7 +60,22 @@ class _FakeAdminSession:
 
     async def exec(self, statement):
         sql_text = str(statement)
+        criteria = getattr(statement, "_where_criteria", ())
+
         if "FROM artisans" in sql_text and "JOIN" not in sql_text:
+            for criterion in criteria:
+                if getattr(getattr(criterion, "left", None), "name", "") == "public_id":
+                    target = str(getattr(criterion.right, "value", ""))
+                    matches = [
+                        artisan
+                        for artisan in self.artisans.values()
+                        if str(artisan.public_id) == target
+                    ]
+                    return _FakeExecResult(
+                        rows=matches,
+                        first_row=matches[0] if matches else None,
+                    )
+
             pending = [
                 artisan
                 for artisan in self.artisans.values()
@@ -74,7 +92,6 @@ class _FakeAdminSession:
             )
             return _FakeExecResult(scalar=pending_count)
 
-        criteria = getattr(statement, "_where_criteria", ())
         for criterion in criteria:
             if getattr(criterion.left, "name", "") == "offer_id":
                 offer = self.offers.get(getattr(criterion.right, "value", None))
@@ -103,9 +120,11 @@ class TestAdminEndpoints(unittest.TestCase):
         artisan_id: int,
         name: str,
         status: SellerVerificationStatus,
+        public_id: str | None = None,
     ):
         return SimpleNamespace(
             artisan_id=artisan_id,
+            public_id=public_id or str(uuid.uuid4()),
             name=name,
             email=f"{name.lower().replace(' ', '')}@example.com",
             password_hash="hashed-secret",
@@ -179,21 +198,31 @@ class TestAdminEndpoints(unittest.TestCase):
         )
 
     def test_list_pending_and_get_seller_detail_omit_password_hash(self) -> None:
-        a1 = self._make_artisan(1, "Ravi Weavers", SellerVerificationStatus.PENDING)
-        a2 = self._make_artisan(2, "Sharma Handloom", SellerVerificationStatus.APPROVED)
+        uid1 = "11111111-1111-4111-8111-111111111101"
+        uid2 = "22222222-2222-4222-8222-222222222202"
+        missing_uid = "99999999-9999-4999-8999-999999999999"
+        a1 = self._make_artisan(1, "Ravi Weavers", SellerVerificationStatus.PENDING, uid1)
+        a2 = self._make_artisan(2, "Sharma Handloom", SellerVerificationStatus.APPROVED, uid2)
         client = self._build_client(_FakeAdminSession(artisans={1: a1, 2: a2}))
 
         pending_res = client.get("/admin/sellers/pending")
         self.assertEqual(pending_res.status_code, 200)
         pending = pending_res.json()
         self.assertEqual(len(pending), 1)
-        self.assertEqual(pending[0]["artisan_id"], 1)
+        self.assertEqual(pending[0]["public_id"], uid1)
+        self.assertNotIn("artisan_id", pending[0])
         self.assertNotIn("password_hash", pending[0])
 
-        detail_res = client.get("/admin/sellers/1")
+        detail_res = client.get(f"/admin/sellers/{uid1}")
         self.assertEqual(detail_res.status_code, 200)
-        self.assertNotIn("password_hash", detail_res.json())
-        self.assertEqual(client.get("/admin/sellers/999").status_code, 404)
+        detail = detail_res.json()
+        self.assertEqual(detail["public_id"], uid1)
+        self.assertEqual(detail["email"], "raviweavers@example.com")
+        self.assertNotIn("artisan_id", detail)
+        self.assertNotIn("password_hash", detail)
+
+        self.assertEqual(client.get(f"/admin/sellers/{missing_uid}").status_code, 404)
+        self.assertEqual(client.get("/admin/sellers/not-a-uuid").status_code, 422)
 
     def test_list_pending_offers_and_offer_detail_exclude_non_pending_and_secrets(
         self,
@@ -214,6 +243,8 @@ class TestAdminEndpoints(unittest.TestCase):
         self.assertEqual(len(queue_data["items"]), 1)
         item = queue_data["items"][0]
         self.assertEqual(item["offer_id"], 103)
+        self.assertEqual(item["artisan_public_id"], a1.public_id)
+        self.assertNotIn("artisan_id", item)
         self.assertEqual(item["artisan_name"], "Ravi Weavers")
         self.assertEqual(item["craft_name"], "Banarasi Saree")
         self.assertEqual(item["seller_verification_status"], "approved")
@@ -234,30 +265,44 @@ class TestAdminEndpoints(unittest.TestCase):
         self.assertEqual(client.get("/admin/offers/999").status_code, 404)
 
     def test_verify_seller_records_metadata_and_never_auto_verifies_offers(self) -> None:
-        artisan = self._make_artisan(1, "Ravi Weavers", SellerVerificationStatus.PENDING)
+        uid1 = "11111111-1111-4111-8111-111111111101"
+        missing_uid = "99999999-9999-4999-8999-999999999999"
+        artisan = self._make_artisan(1, "Ravi Weavers", SellerVerificationStatus.PENDING, uid1)
         offer_101 = self._make_offer(101, artisan_id=1)
         client = self._build_client(
             _FakeAdminSession(artisans={1: artisan}, offers={101: offer_101})
         )
 
         res = client.patch(
-            "/admin/sellers/1/verify",
+            f"/admin/sellers/{uid1}/verify",
             json={"status": "approved", "reason": "Synthetic demo credentials reviewed"},
         )
         self.assertEqual(res.status_code, 200)
-        self.assertEqual(res.json()["verification_status"], "approved")
+        data = res.json()
+        self.assertEqual(data["public_id"], uid1)
+        self.assertNotIn("artisan_id", data)
+        self.assertEqual(data["verification_status"], "approved")
+        self.assertEqual(data["reviewer_id"], "admin@heritagesetu.demo")
+        self.assertEqual(data["review_reason"], "Synthetic demo credentials reviewed")
+        self.assertIsNotNone(data["reviewed_at"])
+
+        # Seller approval must NEVER automatically verify their product offers
         self.assertEqual(offer_101.product_evidence_status, ProductEvidenceStatus.PENDING)
         self.assertEqual(
             client.patch(
-                "/admin/sellers/999/verify",
+                f"/admin/sellers/{missing_uid}/verify",
                 json={"status": "rejected", "reason": "Missing"},
             ).status_code,
             404,
         )
 
     def test_verify_offer_sets_reviewed_or_rejected_with_demo_label(self) -> None:
+        uid1 = "11111111-1111-4111-8111-111111111101"
+        artisan = self._make_artisan(1, "Ravi Weavers", SellerVerificationStatus.APPROVED, uid1)
         offer_101 = self._make_offer(101, artisan_id=1)
-        client = self._build_client(_FakeAdminSession(offers={101: offer_101}))
+        client = self._build_client(
+            _FakeAdminSession(artisans={1: artisan}, offers={101: offer_101})
+        )
 
         self.assertEqual(
             client.patch(
@@ -272,8 +317,15 @@ class TestAdminEndpoints(unittest.TestCase):
             json={"status": "reviewed", "reason": "Synthetic weave photos checked"},
         )
         self.assertEqual(ok.status_code, 200)
-        self.assertEqual(ok.json()["evidence_label"], "demo-reviewed")
-        self.assertIs(ok.json()["is_demo"], True)
+        data = ok.json()
+        self.assertEqual(data["offer_id"], 101)
+        self.assertEqual(data["artisan_public_id"], uid1)
+        self.assertNotIn("artisan_id", data)
+        self.assertEqual(data["product_evidence_status"], "reviewed")
+        self.assertEqual(data["evidence_label"], "demo-reviewed")
+        self.assertEqual(data["reviewer_id"], "admin@heritagesetu.demo")
+        self.assertIs(data["is_demo"], True)
+
         self.assertEqual(
             client.patch(
                 "/admin/offers/999/verify",

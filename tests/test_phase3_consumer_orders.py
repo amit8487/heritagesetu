@@ -120,9 +120,14 @@ class Phase3ConsumerOrdersTests(unittest.IsolatedAsyncioTestCase):
         offer_103 = await self.client.get("/offers/103")
         self.assertEqual(offer_103.status_code, 404)
 
-        artisan_1 = await self.client.get("/artisans/1")
+        artisan_1 = await self.client.get("/artisans/11111111-1111-4111-8111-111111111101")
         self.assertEqual(artisan_1.status_code, 200)
         self.assertEqual(artisan_1.json()["name"], "Ravi Weavers")
+        self.assertEqual(
+            artisan_1.json()["public_id"],
+            "11111111-1111-4111-8111-111111111101",
+        )
+        self.assertNotIn("artisan_id", artisan_1.json())
         self.assertNotIn("email", artisan_1.json())
         self.assertNotIn("password_hash", artisan_1.json())
 
@@ -144,7 +149,11 @@ class Phase3ConsumerOrdersTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(order["total_inr"], 4000)
         self.assertEqual(len(order["items"]), 1)
         self.assertEqual(order["items"][0]["offer_id"], 101)
-        self.assertEqual(order["items"][0]["artisan_id"], 1)
+        self.assertEqual(
+            order["items"][0]["artisan_public_id"],
+            "11111111-1111-4111-8111-111111111101",
+        )
+        self.assertNotIn("artisan_id", order["items"][0])
         self.assertEqual(order["items"][0]["quantity"], 2)
         self.assertEqual(order["items"][0]["unit_price_inr"], 2000)
 

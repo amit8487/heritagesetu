@@ -96,6 +96,7 @@ class TestSellerEndpoints(unittest.TestCase):
         self,
         *,
         artisan_id: int = 1,
+        public_id: str = "11111111-1111-4111-8111-111111111101",
         status: SellerVerificationStatus = SellerVerificationStatus.APPROVED,
     ):
         reviewed_at = (
@@ -105,6 +106,7 @@ class TestSellerEndpoints(unittest.TestCase):
         )
         return SimpleNamespace(
             artisan_id=artisan_id,
+            public_id=public_id,
             name="Ravi Weavers",
             email="ravi@example.com",
             password_hash="secret-hash",
@@ -175,6 +177,8 @@ class TestSellerEndpoints(unittest.TestCase):
 
         res = client.get("/seller/me")
         self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.json()["public_id"], "11111111-1111-4111-8111-111111111101")
+        self.assertNotIn("artisan_id", res.json())
         self.assertNotIn("password_hash", res.json())
 
         # Forbidden field injection still rejected
@@ -216,11 +220,16 @@ class TestSellerEndpoints(unittest.TestCase):
         res = client.get("/seller/offers", params={"limit": 2, "offset": 1})
         self.assertEqual(res.status_code, 200)
         data = res.json()
-        self.assertEqual(data["artisan_id"], 1)
+        self.assertEqual(
+            data["artisan_public_id"],
+            "11111111-1111-4111-8111-111111111101",
+        )
+        self.assertNotIn("artisan_id", data)
         self.assertEqual(data["total"], 3)
         self.assertEqual(data["limit"], 2)
         self.assertEqual(data["offset"], 1)
         self.assertEqual([item["offer_id"] for item in data["items"]], [102, 103])
+        self.assertNotIn("artisan_id", data["items"][0])
 
         filtered = client.get("/seller/offers", params={"status": "reviewed"})
         self.assertEqual(filtered.status_code, 200)
@@ -281,7 +290,11 @@ class TestSellerEndpoints(unittest.TestCase):
             res_ok = approved_client.post("/seller/offers", json=payload)
         self.assertEqual(res_ok.status_code, 201)
         created = res_ok.json()
-        self.assertEqual(created["artisan_id"], 1)
+        self.assertEqual(
+            created["artisan_public_id"],
+            "11111111-1111-4111-8111-111111111101",
+        )
+        self.assertNotIn("artisan_id", created)
         self.assertEqual(created["product_evidence_status"], "pending")
         self.assertTrue(created["public_provenance_id"].startswith("offer-"))
 
@@ -342,7 +355,13 @@ class TestSellerEndpoints(unittest.TestCase):
 
         res = client.get("/seller/orders")
         self.assertEqual(res.status_code, 200)
-        item = res.json()["items"][0]
+        data = res.json()
+        self.assertEqual(
+            data["artisan_public_id"],
+            "11111111-1111-4111-8111-111111111101",
+        )
+        self.assertNotIn("artisan_id", data)
+        item = data["items"][0]
         self.assertEqual(item["line_total_inr"], 4000)
         for pii_key in ("consumer_id", "consumer_name", "consumer_email"):
             self.assertNotIn(pii_key, item)

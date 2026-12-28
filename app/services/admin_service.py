@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+from uuid import UUID
 
 from fastapi import HTTPException, status
 from sqlalchemy import func
@@ -34,7 +35,7 @@ def _build_admin_offer_item(
 ) -> AdminPendingOfferItem:
     return AdminPendingOfferItem(
         offer_id=offer.offer_id,
-        artisan_id=artisan.artisan_id,
+        artisan_public_id=artisan.public_id,
         artisan_name=artisan.name,
         design_id=design.design_id,
         craft_name=design.craft_name,
@@ -63,17 +64,29 @@ async def list_pending_sellers(session: AsyncSession) -> list[AdminSellerSummary
     return [AdminSellerSummary.model_validate(artisan) for artisan in artisans]
 
 
-async def get_seller_detail_or_404(
+async def _get_artisan_by_public_id_or_404(
     session: AsyncSession,
-    artisan_id: int,
-) -> AdminSellerDetail:
-    """Fetch a seller's verification record or raise 404."""
-    artisan = await session.get(Artisan, artisan_id)
+    seller_public_id: UUID,
+) -> Artisan:
+    artisan = (
+        await session.exec(
+            select(Artisan).where(Artisan.public_id == str(seller_public_id))
+        )
+    ).first()
     if artisan is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Seller not found.",
         )
+    return artisan
+
+
+async def get_seller_detail_or_404(
+    session: AsyncSession,
+    seller_public_id: UUID,
+) -> AdminSellerDetail:
+    """Fetch a seller's verification record by UUID4 public_id or raise 404."""
+    artisan = await _get_artisan_by_public_id_or_404(session, seller_public_id)
     return AdminSellerDetail.model_validate(artisan)
 
 
@@ -142,16 +155,11 @@ async def get_offer_detail_or_404(
 async def verify_seller(
     session: AsyncSession,
     admin: AdminIdentity,
-    artisan_id: int,
+    seller_public_id: UUID,
     payload: AdminSellerVerifyRequest,
 ) -> AdminSellerVerifyResponse:
     """Approve or reject a seller account without modifying product offers."""
-    artisan = await session.get(Artisan, artisan_id)
-    if artisan is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Seller not found.",
-        )
+    artisan = await _get_artisan_by_public_id_or_404(session, seller_public_id)
 
     artisan.verification_status = SellerVerificationStatus(payload.status)
     artisan.reviewed_at = datetime.now(timezone.utc)
@@ -163,7 +171,7 @@ async def verify_seller(
     await session.refresh(artisan)
 
     return AdminSellerVerifyResponse(
-        artisan_id=artisan.artisan_id,
+        public_id=artisan.public_id,
         verification_status=payload.status,
         reviewed_at=artisan.reviewed_at,
         reviewer_id=artisan.reviewer_id,
@@ -184,9 +192,16 @@ async def verify_offer(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Offer not found.",
         )
+    artisan = await session.get(Artisan, offer.artisan_id)
+    if artisan is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Seller not found for offer.",
+        )
 
     offer.product_evidence_status = ProductEvidenceStatus(payload.status)
     offer.reviewed_at = datetime.now(timezone.utc)
+    artisan_public_id = artisan.public_id
     offer.reviewer_id = admin.email
     offer.review_reason = payload.reason
 
@@ -196,7 +211,7 @@ async def verify_offer(
 
     return AdminOfferVerifyResponse(
         offer_id=offer.offer_id,
-        artisan_id=offer.artisan_id,
+        artisan_public_id=artisan_public_id,
         product_evidence_status=payload.status,
         evidence_label=format_evidence_label(offer.product_evidence_status),
         reviewed_at=offer.reviewed_at,

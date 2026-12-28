@@ -128,19 +128,56 @@ class SahilIntegrationTests(unittest.IsolatedAsyncioTestCase):
             [item["offer_id"] for item in pending_queue.json()["items"]], [101, 103]
         )
 
-        # 4. Admin approves seller 3; offer 103 remains pending in product queue
+        # 4. Admin inspects pending seller by UUID and approves; offer 103 remains pending
+        pending_list = await self.client.get(
+            "/admin/sellers/pending",
+            headers={"Authorization": f"Bearer {admin_token}"},
+        )
+        self.assertEqual(pending_list.status_code, 200)
+        kashi_uid = "33333333-3333-4333-8333-333333333303"
+        self.assertEqual([s["public_id"] for s in pending_list.json()], [kashi_uid])
+
+        detail_res = await self.client.get(
+            f"/admin/sellers/{kashi_uid}",
+            headers={"Authorization": f"Bearer {admin_token}"},
+        )
+        self.assertEqual(detail_res.status_code, 200)
+        self.assertNotIn("password_hash", detail_res.json())
+        self.assertNotIn("artisan_id", detail_res.json())
+
         approve_res = await self.client.patch(
-            "/admin/sellers/3/verify",
+            f"/admin/sellers/{kashi_uid}/verify",
             headers={"Authorization": f"Bearer {admin_token}"},
             json={"status": "approved", "reason": "Synthetic demo credentials reviewed"},
         )
         self.assertEqual(approve_res.status_code, 200)
+        self.assertEqual(approve_res.json()["public_id"], kashi_uid)
         v103_after = await self.client.get("/verify/demo-103")
         self.assertEqual(v103_after.json()["seller_status"], "approved")
         self.assertEqual(v103_after.json()["product_evidence_status"], "pending")
         self.assertIs(v103_after.json()["is_purchasable"], True)
 
-        # 5. Reviewed offer 102 keeps reviewed status on price/stock edit, resets on material edit
+        # 5. Newly approved seller 3 publishes an offer using UUID response
+        create_res = await self.client.post(
+            "/seller/offers",
+            headers={"Authorization": f"Bearer {pending_token}"},
+            json={
+                "design_id": 10,
+                "title": "Banarasi Brocade Saree",
+                "material": "Silk",
+                "price_inr": 2300,
+                "stock": 4,
+                "evidence_summary": "Sample loom evidence",
+            },
+        )
+        self.assertEqual(create_res.status_code, 201)
+        created_offer = create_res.json()
+        self.assertEqual(created_offer["artisan_public_id"], kashi_uid)
+        self.assertNotIn("artisan_id", created_offer)
+        self.assertEqual(created_offer["product_evidence_status"], "pending")
+        new_offer_id = created_offer["offer_id"]
+
+        # 6. Reviewed offer 102 keeps reviewed status on price/stock edit, resets on material edit
         price_edit = await self.client.patch(
             "/seller/offers/102",
             headers={"Authorization": f"Bearer {sharma_token}"},
@@ -165,22 +202,37 @@ class SahilIntegrationTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(
             [item["offer_id"] for item in pending_queue_after.json()["items"]],
-            [101, 102, 103],
+            [101, 102, 103, new_offer_id],
         )
 
-        # 6. Offer 101 order -> seller orders (no PII) -> QR PNG with trusted PUBLIC_BASE_URL
+        # 7. Offer 101 order -> seller orders (no PII) -> QR PNG with trusted PUBLIC_BASE_URL
         order_res = await self.client.post(
             "/orders",
             headers={"Authorization": f"Bearer {consumer_token}"},
             json={"items": [{"offer_id": 101, "quantity": 2}]},
         )
-        self.assertEqual(order_res.status_code, 201)
+        self.assertEqual(order_res.status_code, 201, order_res.text)
+        order_data = order_res.json()
+        self.assertEqual(order_data["total_inr"], 4000)
+        ravi_uid = "11111111-1111-4111-8111-111111111101"
+        self.assertEqual(order_data["items"][0]["artisan_public_id"], ravi_uid)
+        self.assertNotIn("artisan_id", order_data["items"][0])
 
-        seller_orders = await self.client.get(
+        seller_orders_res = await self.client.get(
             "/seller/orders", headers={"Authorization": f"Bearer {ravi_token}"}
         )
-        self.assertEqual(seller_orders.status_code, 200)
-        self.assertEqual(seller_orders.json()["items"][0]["line_total_inr"], 4000)
+        self.assertEqual(seller_orders_res.status_code, 200)
+        seller_orders = seller_orders_res.json()
+        self.assertEqual(seller_orders["artisan_public_id"], ravi_uid)
+        self.assertNotIn("artisan_id", seller_orders)
+        self.assertEqual(len(seller_orders["items"]), 1)
+        line_item = seller_orders["items"][0]
+        self.assertEqual(line_item["offer_id"], 101)
+        self.assertEqual(line_item["quantity"], 2)
+        self.assertEqual(line_item["unit_price_inr"], 2000)
+        self.assertEqual(line_item["line_total_inr"], 4000)
+        for pii_field in ("consumer_id", "consumer_name", "consumer_email"):
+            self.assertNotIn(pii_field, line_item)
 
         with patch.dict(
             os.environ, {"PUBLIC_BASE_URL": "https://demo.heritagesetu.in"}
@@ -189,7 +241,7 @@ class SahilIntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(qr_res.status_code, 200)
         self.assertTrue(qr_res.content.startswith(b"\x89PNG\r\n\x1a\n"))
 
-        # 7. Approved seller 1 edits personal_story (stays approved), then credentials (resets pending)
+        # 8. Approved seller 1 edits personal_story (stays approved), then credentials (resets pending)
         story_edit = await self.client.patch(
             "/seller/me",
             headers={"Authorization": f"Bearer {ravi_token}"},
