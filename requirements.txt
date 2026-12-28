@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+sqlmodel
+python-dotenv
+python-multipart
+PyJWT
+pwdlib[argon2]
+segno
+adaption
+langchain
+langchain-text-splitters
