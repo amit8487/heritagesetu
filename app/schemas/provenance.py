@@ -1,9 +1,17 @@
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
 from app.models.artisan import SellerVerificationStatus
 from app.models.product_offer import ProductEvidenceStatus
+
+AvailabilityStatus = Literal[
+    "available",
+    "out_of_stock",
+    "unavailable_seller_pending",
+    "revoked_seller_rejected",
+]
 
 
 def format_evidence_label(status: ProductEvidenceStatus) -> str:
@@ -30,6 +38,9 @@ class ProvenanceRecordResponse(BaseModel):
     product_evidence_status: ProductEvidenceStatus
     evidence_label: str
     evidence_summary: str
+    is_purchasable: bool
+    availability_status: AvailabilityStatus
+    status_notice: str
     reviewed_at: datetime | None = None
     is_demo: bool = True
     disclaimer: str = (

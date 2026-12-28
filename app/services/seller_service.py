@@ -1,6 +1,7 @@
 from uuid import uuid4
 
 from fastapi import HTTPException, status
+from sqlalchemy import func
 from sqlmodel import select
 from sqlmodel.ext.asyncio.session import AsyncSession
 
@@ -12,11 +13,19 @@ from app.schemas.provenance import format_evidence_label
 from app.schemas.seller import (
     SellerOfferCreate,
     SellerOfferResponse,
+    SellerOffersListResponse,
     SellerOfferUpdate,
     SellerOrderItemResponse,
     SellerOrdersResponse,
     SellerProfileResponse,
     SellerProfileUpdate,
+)
+
+SELLER_REVERIFICATION_FIELDS = frozenset(
+    {"name", "district", "craft", "credential_summary"}
+)
+OFFER_REVERIFICATION_FIELDS = frozenset(
+    {"title", "material", "image_url", "evidence_summary"}
 )
 
 
@@ -55,7 +64,7 @@ async def update_seller_profile(
     artisan: Artisan,
     payload: SellerProfileUpdate,
 ) -> SellerProfileResponse:
-    """Apply self-editable profile updates within the active request transaction."""
+    """Apply self-editable profile updates; reset verification on material identity/credential edits."""
     updates = {
         key: value
         for key, value in payload.model_dump(exclude_unset=True).items()
@@ -64,13 +73,61 @@ async def update_seller_profile(
     if not updates:
         return build_seller_profile_response(artisan)
 
+    dirty = False
+    requires_reverification = False
     for field_name, value in updates.items():
-        setattr(artisan, field_name, value)
+        if getattr(artisan, field_name) != value:
+            setattr(artisan, field_name, value)
+            dirty = True
+            if field_name in SELLER_REVERIFICATION_FIELDS:
+                requires_reverification = True
+
+    if not dirty:
+        return build_seller_profile_response(artisan)
+
+    if requires_reverification:
+        artisan.verification_status = SellerVerificationStatus.PENDING
+        artisan.reviewed_at = None
+        artisan.reviewer_id = None
+        artisan.review_reason = None
 
     session.add(artisan)
     await session.flush()
     await session.refresh(artisan)
     return build_seller_profile_response(artisan)
+
+
+async def list_seller_offers(
+    session: AsyncSession,
+    artisan: Artisan,
+    *,
+    limit: int = 20,
+    offset: int = 0,
+    evidence_status: ProductEvidenceStatus | None = None,
+) -> SellerOffersListResponse:
+    """Return paginated offers belonging strictly to the authenticated seller."""
+    filters = [ProductOffer.artisan_id == artisan.artisan_id]
+    if evidence_status is not None:
+        filters.append(ProductOffer.product_evidence_status == evidence_status)
+
+    total_stmt = select(func.count()).select_from(ProductOffer).where(*filters)
+    total = int((await session.exec(total_stmt)).one())
+
+    items_stmt = (
+        select(ProductOffer)
+        .where(*filters)
+        .order_by(ProductOffer.offer_id.asc())
+        .offset(offset)
+        .limit(limit)
+    )
+    offers = (await session.exec(items_stmt)).all()
+    return SellerOffersListResponse(
+        artisan_id=artisan.artisan_id,
+        total=total,
+        limit=limit,
+        offset=offset,
+        items=[build_seller_offer_response(offer) for offer in offers],
+    )
 
 
 async def create_seller_offer(
@@ -116,7 +173,7 @@ async def update_seller_offer(
     offer_id: int,
     payload: SellerOfferUpdate,
 ) -> SellerOfferResponse:
-    """Update an existing offer owned by the authenticated seller."""
+    """Update an owned offer; reset evidence review on proof-bearing changes only."""
     offer = await session.get(ProductOffer, offer_id)
     if offer is None:
         raise HTTPException(
@@ -137,10 +194,25 @@ async def update_seller_offer(
     if not updates:
         return build_seller_offer_response(offer)
 
+    dirty = False
+    requires_reverification = False
     for field_name, value in updates.items():
         if field_name == "evidence_summary":
             value = _normalize_evidence_summary(value)
-        setattr(offer, field_name, value)
+        if getattr(offer, field_name) != value:
+            setattr(offer, field_name, value)
+            dirty = True
+            if field_name in OFFER_REVERIFICATION_FIELDS:
+                requires_reverification = True
+
+    if not dirty:
+        return build_seller_offer_response(offer)
+
+    if requires_reverification:
+        offer.product_evidence_status = ProductEvidenceStatus.PENDING
+        offer.reviewed_at = None
+        offer.reviewer_id = None
+        offer.review_reason = None
 
     session.add(offer)
     await session.flush()

@@ -1,33 +1,51 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from scalar_fastapi import get_scalar_api_reference
 
 from .api.master_router import master_router
+from .core.config import Settings, settings
 from .database import close_db, init_db
 
 
-@asynccontextmanager
-async def lifespan(_app: FastAPI):
-    """Initialize shared database tables on startup and dispose engine on shutdown."""
-    await init_db()
-    try:
-        yield
-    finally:
-        await close_db()
+def create_app(app_settings: Settings | None = None) -> FastAPI:
+    """Build and configure the FastAPI application instance."""
+    active_settings = app_settings or settings
 
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI):
+        """Validate deployment security, initialize tables on startup, and dispose on shutdown."""
+        active_settings.validate_runtime_security()
+        await init_db()
+        try:
+            yield
+        finally:
+            await close_db()
 
-app = FastAPI(
-    title="HeritageSetu API",
-    lifespan=lifespan,
-)
-
-app.include_router(master_router)
-
-
-@app.get("/scalar", include_in_schema=False)
-def get_scalar_docs():
-    return get_scalar_api_reference(
-        openapi_url=app.openapi_url,
-        title="scalar API",
+    application = FastAPI(
+        title="HeritageSetu API",
+        lifespan=lifespan,
     )
+
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=active_settings.cors_allowed_origins,
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type", "Accept"],
+    )
+
+    application.include_router(master_router)
+
+    @application.get("/scalar", include_in_schema=False)
+    def get_scalar_docs():
+        return get_scalar_api_reference(
+            openapi_url=application.openapi_url,
+            title="scalar API",
+        )
+
+    return application
+
+
+app = create_app()
