@@ -38,7 +38,7 @@ class _FakeAdminSession:
     def add(self, obj) -> None:
         return None
 
-    async def commit(self) -> None:
+    async def flush(self) -> None:
         return None
 
     async def refresh(self, obj) -> None:

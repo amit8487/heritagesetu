@@ -155,11 +155,19 @@ class TestProvenanceEndpoints(unittest.TestCase):
     def test_verify_qr_missing_offer_returns_404(self) -> None:
         self.assertEqual(self.client.get("/verify/does-not-exist/qr").status_code, 404)
 
-    def test_qr_url_respects_public_base_url_env(self) -> None:
+    def test_qr_url_respects_public_base_url_env_and_request_origin(self) -> None:
+        with patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("PUBLIC_BASE_URL", None)
+            self.assertEqual(
+                build_provenance_url("demo-101", request_base_url="http://127.0.0.1:8080/"),
+                "http://127.0.0.1:8080/verify/demo-101",
+            )
         with patch.dict(
             os.environ, {"PUBLIC_BASE_URL": "https://demo.heritagesetu.in/"}
         ):
-            target_url = build_provenance_url("demo-101")
+            target_url = build_provenance_url(
+                "demo-101", request_base_url="http://127.0.0.1:8080/"
+            )
         self.assertEqual(target_url, "https://demo.heritagesetu.in/verify/demo-101")
         self.assertTrue(generate_qr_png(target_url).startswith(b"\x89PNG\r\n\x1a\n"))
 
