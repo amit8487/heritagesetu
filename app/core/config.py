@@ -23,7 +23,9 @@ class Settings(BaseSettings):
     demo_admin_password: str = "demo-admin-password"
 
     adaption_enabled: bool = False
+    enable_external_llm: bool = False
     adaption_api_key: str = ""
+    adaption_model: str = "adaption-default"
 
 
 @lru_cache

@@ -21,7 +21,7 @@ from app.api.dependencies import (
 )
 from app.core.config import settings
 from app.core.security import create_access_token
-from app.main import app
+from app.main import app as fastapi_app
 from app.models import Artisan, Consumer
 
 probe_router = APIRouter(prefix="/_test_probe")
@@ -55,12 +55,12 @@ async def _probe_admin_alias(
     return {"email": admin.email, "role": admin.role}
 
 
-app.include_router(probe_router)
+fastapi_app.include_router(probe_router)
 
 
 class Phase2AuthTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self) -> None:
-        self.temp_dir = tempfile.TemporaryDirectory()
+        self.temp_dir = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         self.db_path = os.path.join(self.temp_dir.name, "phase2_test.db")
         self.test_engine = create_async_engine(
             f"sqlite+aiosqlite:///{self.db_path}",
@@ -83,13 +83,10 @@ class Phase2AuthTests(unittest.IsolatedAsyncioTestCase):
         db_module.engine = self.test_engine
         db_module.async_session_factory = self.test_session_factory
 
-        import app.models  # noqa: F401
-
-        async with self.test_engine.begin() as conn:
-            await conn.run_sync(SQLModel.metadata.create_all)
+        await db_module.init_db()
 
         self.client = AsyncClient(
-            transport=ASGITransport(app=app),
+            transport=ASGITransport(app=fastapi_app),
             base_url="http://testserver",
         )
 
