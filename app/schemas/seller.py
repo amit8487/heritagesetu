@@ -33,6 +33,16 @@ class SellerProfileResponse(BaseModel):
     review_reason: str | None = None
 
 
+class SellerOffersListResponse(BaseModel):
+    """Paginated list of offers owned by the authenticated seller."""
+
+    artisan_id: int
+    total: int
+    limit: int
+    offset: int
+    items: list[SellerOfferResponse]
+
+
 class SellerProfileUpdate(BaseModel):
     """Self-editable artisan profile fields."""
 
@@ -125,6 +135,16 @@ class SellerOfferResponse(BaseModel):
     provenance_url: str
     reviewed_at: datetime | None = None
     review_reason: str | None = None
+
+
+class SellerOffersListResponse(BaseModel):
+    """Paginated list of offers owned by the authenticated seller."""
+
+    artisan_id: int
+    total: int
+    limit: int
+    offset: int
+    items: list[SellerOfferResponse]
 
 
 class SellerOrderItemResponse(BaseModel):

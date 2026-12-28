@@ -1,5 +1,3 @@
-"""Router and schema tests for Phase 2 provenance endpoints and schemas."""
-
 from datetime import datetime, timezone
 import os
 from types import SimpleNamespace
@@ -34,7 +32,6 @@ class _FakeAsyncSession:
         self._records = records
 
     async def exec(self, statement):
-        # Extract the public_provenance_id literal without compiling the ORM mapper
         criteria = getattr(statement, "_where_criteria", ())
         public_id = criteria[0].right.value if criteria else None
         return _FakeExecResult(self._records.get(public_id))
@@ -60,6 +57,18 @@ class TestProvenanceEndpoints(unittest.TestCase):
             name="Sharma Handloom",
             district="Varanasi",
             verification_status=SellerVerificationStatus.APPROVED,
+        )
+        artisan_pending = SimpleNamespace(
+            artisan_id=3,
+            name="Kashi Loom Collective",
+            district="Varanasi",
+            verification_status=SellerVerificationStatus.PENDING,
+        )
+        artisan_rejected = SimpleNamespace(
+            artisan_id=4,
+            name="Revoked Loom Works",
+            district="Varanasi",
+            verification_status=SellerVerificationStatus.REJECTED,
         )
         offer_101 = SimpleNamespace(
             offer_id=101,
@@ -87,11 +96,39 @@ class TestProvenanceEndpoints(unittest.TestCase):
             public_provenance_id="demo-102",
             reviewed_at=datetime(2026, 12, 28, 12, 0, tzinfo=timezone.utc),
         )
+        offer_103 = SimpleNamespace(
+            offer_id=103,
+            artisan_id=3,
+            design_id=10,
+            title="Pending Seller Offer",
+            material="Silk",
+            price_inr=1800,
+            stock=3,
+            evidence_summary="Not yet reviewed",
+            product_evidence_status=ProductEvidenceStatus.PENDING,
+            public_provenance_id="demo-103",
+            reviewed_at=None,
+        )
+        offer_104 = SimpleNamespace(
+            offer_id=104,
+            artisan_id=4,
+            design_id=10,
+            title="Historical Reviewed Offer",
+            material="Silk",
+            price_inr=2500,
+            stock=2,
+            evidence_summary="Historical synthetic evidence reviewed",
+            product_evidence_status=ProductEvidenceStatus.REVIEWED,
+            public_provenance_id="demo-104",
+            reviewed_at=datetime(2026, 12, 28, 10, 0, tzinfo=timezone.utc),
+        )
 
         self.fake_session = _FakeAsyncSession(
             {
                 "demo-101": (offer_101, artisan_1, design),
                 "demo-102": (offer_102, artisan_2, design),
+                "demo-103": (offer_103, artisan_pending, design),
+                "demo-104": (offer_104, artisan_rejected, design),
             }
         )
 
@@ -117,7 +154,10 @@ class TestProvenanceEndpoints(unittest.TestCase):
         self.assertEqual(data["product_evidence_status"], "pending")
         self.assertEqual(data["evidence_label"], "pending")
         self.assertEqual(data["evidence_summary"], "Not yet reviewed")
+        self.assertIs(data["is_purchasable"], True)
+        self.assertEqual(data["availability_status"], "available")
         self.assertIs(data["is_demo"], True)
+        self.assertIn("does not certify authenticity", data["disclaimer"].lower())
 
         for forbidden_key in (
             "email",
@@ -141,33 +181,82 @@ class TestProvenanceEndpoints(unittest.TestCase):
         )
         self.assertIs(data["is_demo"], True)
 
+    def test_pending_and_rejected_sellers_mark_offer_unavailable_while_preserving_history(
+        self,
+    ) -> None:
+        pending_res = self.client.get("/verify/demo-103")
+        self.assertEqual(pending_res.status_code, 200)
+        pending_data = pending_res.json()
+        self.assertEqual(pending_data["seller_status"], "pending")
+        self.assertIs(pending_data["is_purchasable"], False)
+        self.assertEqual(
+            pending_data["availability_status"], "unavailable_seller_pending"
+        )
+        self.assertIn("not currently purchasable", pending_data["status_notice"].lower())
+
+        rejected_res = self.client.get("/verify/demo-104")
+        self.assertEqual(rejected_res.status_code, 200)
+        rejected_data = rejected_res.json()
+        self.assertEqual(rejected_data["seller_status"], "rejected")
+        self.assertIs(rejected_data["is_purchasable"], False)
+        self.assertEqual(
+            rejected_data["availability_status"], "revoked_seller_rejected"
+        )
+        self.assertEqual(rejected_data["product_evidence_status"], "reviewed")
+        self.assertEqual(rejected_data["evidence_label"], "demo-reviewed")
+        self.assertIn("rejected or revoked", rejected_data["status_notice"].lower())
+        self.assertIs(rejected_data["is_demo"], True)
+
     def test_verify_missing_or_blank_public_id_returns_404(self) -> None:
         self.assertEqual(self.client.get("/verify/does-not-exist").status_code, 404)
         self.assertEqual(self.client.get("/verify/%20%20%20").status_code, 404)
 
-    def test_verify_qr_returns_valid_png_for_existing_offer(self) -> None:
-        response = self.client.get("/verify/demo-101/qr")
+    def test_verify_qr_returns_valid_png_and_ignores_untrusted_host_header(self) -> None:
+        with patch.dict(
+            os.environ, {"PUBLIC_BASE_URL": "https://demo.heritagesetu.in"}
+        ):
+            with patch(
+                "app.services.provenance_service.generate_qr_png",
+                wraps=generate_qr_png,
+            ) as mock_qr:
+                response = self.client.get(
+                    "/verify/demo-101/qr",
+                    headers={"Host": "evil-attacker.example.com"},
+                )
+
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.headers["content-type"], "image/png")
         self.assertTrue(response.content.startswith(b"\x89PNG\r\n\x1a\n"))
-        self.assertGreater(len(response.content), 100)
+        mock_qr.assert_called_once_with("https://demo.heritagesetu.in/verify/demo-101")
 
     def test_verify_qr_missing_offer_returns_404(self) -> None:
         self.assertEqual(self.client.get("/verify/does-not-exist/qr").status_code, 404)
 
-    def test_qr_url_respects_public_base_url_env_and_request_origin(self) -> None:
+    def test_qr_url_requires_public_base_url_in_deployed_env_and_allows_local_fallback(
+        self,
+    ) -> None:
         with patch.dict(os.environ, {}, clear=False):
             os.environ.pop("PUBLIC_BASE_URL", None)
+            os.environ.pop("APP_ENV", None)
+            os.environ.pop("ENVIRONMENT", None)
             self.assertEqual(
-                build_provenance_url("demo-101", request_base_url="http://127.0.0.1:8080/"),
-                "http://127.0.0.1:8080/verify/demo-101",
+                build_provenance_url("demo-101"),
+                "http://localhost:8000/verify/demo-101",
             )
+
+        with patch.dict(os.environ, {"APP_ENV": "production"}, clear=False):
+            os.environ.pop("PUBLIC_BASE_URL", None)
+            res = self.client.get("/verify/demo-101/qr")
+            self.assertEqual(res.status_code, 500)
+
         with patch.dict(
-            os.environ, {"PUBLIC_BASE_URL": "https://demo.heritagesetu.in/"}
+            os.environ,
+            {
+                "APP_ENV": "production",
+                "PUBLIC_BASE_URL": "https://demo.heritagesetu.in/",
+            },
         ):
-            target_url = build_provenance_url(
-                "demo-101", request_base_url="http://127.0.0.1:8080/"
-            )
+            target_url = build_provenance_url("demo-101")
         self.assertEqual(target_url, "https://demo.heritagesetu.in/verify/demo-101")
         self.assertTrue(generate_qr_png(target_url).startswith(b"\x89PNG\r\n\x1a\n"))
 
