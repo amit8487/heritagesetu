@@ -9,14 +9,14 @@ from sqlmodel import SQLModel
 from sqlmodel.ext.asyncio.session import AsyncSession
 
 import app.database as db_module
-from app.main import app
+from app.main import app as fastapi_app
 from app.models import ProductOffer
 from app.seed import SYNTHETIC_DEMO_PASSWORD, seed_demo_data
 
 
 class Phase3ConsumerOrdersTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self) -> None:
-        self.temp_dir = tempfile.TemporaryDirectory()
+        self.temp_dir = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         self.db_path = os.path.join(self.temp_dir.name, "phase3_test.db")
         self.test_engine = create_async_engine(
             f"sqlite+aiosqlite:///{self.db_path}",
@@ -39,8 +39,6 @@ class Phase3ConsumerOrdersTests(unittest.IsolatedAsyncioTestCase):
         db_module.engine = self.test_engine
         db_module.async_session_factory = self.test_session_factory
 
-        import app.models  # noqa: F401
-
         async with self.test_engine.begin() as conn:
             await conn.run_sync(SQLModel.metadata.create_all)
 
@@ -48,7 +46,7 @@ class Phase3ConsumerOrdersTests(unittest.IsolatedAsyncioTestCase):
             await seed_demo_data(session)
 
         self.client = AsyncClient(
-            transport=ASGITransport(app=app),
+            transport=ASGITransport(app=fastapi_app),
             base_url="http://testserver",
         )
 

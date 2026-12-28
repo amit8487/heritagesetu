@@ -26,7 +26,7 @@ from app.seed import seed_demo_data
 
 class Phase1FoundationTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self) -> None:
-        self.temp_dir = tempfile.TemporaryDirectory()
+        self.temp_dir = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         self.db_path = os.path.join(self.temp_dir.name, "phase1_test.db")
         self.test_engine = create_async_engine(
             f"sqlite+aiosqlite:///{self.db_path}",
