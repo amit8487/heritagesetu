@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 520" width="100%" role="img" aria-labelledby="flow-title flow-desc">
+  <title id="flow-title">HeritageSetu End-to-End Demo &amp; Verification Data Flow</title>
+  <desc id="flow-desc">Animated sequence showing seller registration, admin seller approval separate from product evidence review, offer publishing, consumer order placement, artisan order isolation, QR provenance lookup, and re-verification reset on material updates.</desc>
+
+  <defs>
+    <style>
+      .bg { fill: #0b1120; }
+      .step-box { fill: #152238; stroke: #334155; stroke-width: 1.5; rx: 12; }
+      .step-amber { fill: #1f1b18; stroke: #f59e0b; stroke-width: 1.6; rx: 12; }
+      .step-emerald { fill: #0d2322; stroke: #10b981; stroke-width: 1.6; rx: 12; }
+      .step-cyan { fill: #0e2230; stroke: #06b6d4; stroke-width: 1.6; rx: 12; }
+      .banner { fill: #172033; stroke: #475569; stroke-width: 1.2; rx: 10; }
+      .title { font: 700 22px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #f8fafc; }
+      .subtitle { font: 500 13px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #94a3b8; }
+      .num { font: 700 11px ui-monospace, Consolas, monospace; fill: #38bdf8; }
+      .h3 { font: 700 13px system-ui, sans-serif; fill: #f1f5f9; }
+      .mono { font: 400 11px ui-monospace, Consolas, monospace; fill: #cbd5e1; }
+      .muted { font: 400 11px system-ui, sans-serif; fill: #94a3b8; }
+      .arrow-path { fill: none; stroke: #38bdf8; stroke-width: 2.2; stroke-dasharray: 7 5; animation: dash 2.2s linear infinite; }
+      .arrow-warn { fill: none; stroke: #f59e0b; stroke-width: 2; stroke-dasharray: 6 5; animation: dash 2.5s linear infinite; }
+      @keyframes dash { to { stroke-dashoffset: -24; } }
+    </style>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="520" class="bg"/>
+  <text x="36" y="42" class="title">End-to-End Demo &amp; Provenance Data Flow</text>
+  <text x="36" y="64" class="subtitle">Seller onboarding, independent product evidence review, atomic ordering, and QR provenance consistency</text>
+
+  <!-- Row 1: Steps 1 -> 2 -> 3 -->
+  <rect x="36" y="96" width="310" height="122" class="step-box"/>
+  <text x="54" y="122" class="num">STEP 1 · SELLER REGISTER</text>
+  <text x="54" y="144" class="h3">POST /auth/register/seller</text>
+  <text x="54" y="166" class="mono">verification_status = "pending"</text>
+  <text x="54" y="186" class="mono">public_id = UUID4</text>
+  <text x="54" y="204" class="muted">Cannot publish offers yet (403)</text>
+
+  <path d="M 346 157 L 398 157" class="arrow-path" marker-end="url(#arr-b)"/>
+  <circle r="4" fill="#38bdf8"><animateMotion dur="1.8s" repeatCount="indefinite" path="M 346 157 L 398 157"/></circle>
+
+  <rect x="404" y="96" width="310" height="122" class="step-amber"/>
+  <text x="422" y="122" class="num" fill="#fbbf24">STEP 2 · ADMIN SELLER VERIFY</text>
+  <text x="422" y="144" class="h3">PATCH /admin/sellers/{uuid}/verify</text>
+  <text x="422" y="166" class="mono">status = "approved" | "rejected"</text>
+  <text x="422" y="186" class="mono">reviewer_id + UTC reviewed_at</text>
+  <text x="422" y="204" class="muted" fill="#fcd34d">Does NOT auto-verify product offers</text>
+
+  <path d="M 714 157 L 766 157" class="arrow-path" marker-end="url(#arr-b)"/>
+  <circle r="4" fill="#38bdf8"><animateMotion dur="1.8s" begin="0.4s" repeatCount="indefinite" path="M 714 157 L 766 157"/></circle>
+
+  <rect x="772" y="96" width="312" height="122" class="step-emerald"/>
+  <text x="790" y="122" class="num" fill="#34d399">STEP 3 · PUBLISH OFFER</text>
+  <text x="790" y="144" class="h3">POST /seller/offers</text>
+  <text x="790" y="166" class="mono">product_evidence_status = "pending"</text>
+  <text x="790" y="186" class="mono">public_provenance_id = "offer-..."</text>
+  <text x="790" y="204" class="muted">Optional admin review: /admin/offers/pending</text>
+
+  <!-- Connector Step 3 -> Step 4 -->
+  <path d="M 928 218 L 928 262 L 191 262 L 191 290" class="arrow-path" marker-end="url(#arr-b)"/>
+  <circle r="4.5" fill="#38bdf8">
+    <animateMotion dur="3.4s" repeatCount="indefinite" path="M 928 218 L 928 262 L 191 262 L 191 290"/>
+  </circle>
+
+  <!-- Row 2: Steps 4 -> 5 -> 6 -->
+  <rect x="36" y="296" width="310" height="122" class="step-cyan"/>
+  <text x="54" y="322" class="num" fill="#22d3ee">STEP 4 · COMPARE &amp; ORDER</text>
+  <text x="54" y="344" class="h3">GET /designs/10/offers → POST /orders</text>
+  <text x="54" y="366" class="mono">Offer 101: ₹2000 (pending)</text>
+  <text x="54" y="386" class="mono">Offer 102: ₹2400 (demo-reviewed)</text>
+  <text x="54" y="404" class="muted">Atomic SQL stock decrement &amp; total</text>
+
+  <path d="M 346 357 L 398 357" class="arrow-path" marker-end="url(#arr-b)"/>
+  <circle r="4" fill="#38bdf8"><animateMotion dur="1.8s" begin="0.8s" repeatCount="indefinite" path="M 346 357 L 398 357"/></circle>
+
+  <rect x="404" y="296" width="310" height="122" class="step-emerald"/>
+  <text x="422" y="322" class="num" fill="#34d399">STEP 5 · ARTISAN SEES ORDER</text>
+  <text x="422" y="344" class="h3">GET /seller/orders</text>
+  <text x="422" y="366" class="mono">Scoped to artisan_id from JWT</text>
+  <text x="422" y="386" class="mono">offer_id, qty, unit_price_inr</text>
+  <text x="422" y="404" class="muted">Zero consumer PII exposed</text>
+
+  <path d="M 714 357 L 766 357" class="arrow-path" marker-end="url(#arr-b)"/>
+  <circle r="4" fill="#38bdf8"><animateMotion dur="1.8s" begin="1.2s" repeatCount="indefinite" path="M 714 357 L 766 357"/></circle>
+
+  <rect x="772" y="296" width="312" height="122" class="step-amber"/>
+  <text x="790" y="322" class="num" fill="#fbbf24">STEP 6 · QR PROVENANCE</text>
+  <text x="790" y="344" class="h3">GET /verify/{public_id} &amp; /qr</text>
+  <text x="790" y="366" class="mono">Matches offer 101 artisan &amp; status</text>
+  <text x="790" y="386" class="mono">is_purchasable + status_notice</text>
+  <text x="790" y="404" class="muted">QR alone does not certify authenticity</text>
+
+  <!-- Guardrail Banner -->
+  <rect x="36" y="442" width="1048" height="54" class="banner"/>
+  <path d="M 56 469 L 96 469" class="arrow-warn" marker-end="url(#arr-a)"/>
+  <text x="112" y="465" class="h3" fill="#fbbf24">Re-verification Guardrail:</text>
+  <text x="312" y="465" class="muted" fill="#e2e8f0">Editing material, evidence, title, image, or seller credentials resets status to pending &amp; clears review metadata.</text>
+  <text x="112" y="483" class="mono" fill="#94a3b8">Price/stock-only updates and personal_story edits preserve prior approval/review state.</text>
+</svg>

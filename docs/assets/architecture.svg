@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="100%" role="img" aria-labelledby="arch-title arch-desc">
+  <title id="arch-title">HeritageSetu System Architecture</title>
+  <desc id="arch-desc">System overview showing planned React Consumer, Seller, and Admin portals connecting via CORS to the implemented FastAPI router, service layer, SQLite/SQLModel database, Segno QR provenance, and ChromaDB/Google/Adaption RAG subsystem.</desc>
+
+  <defs>
+    <style>
+      .bg { fill: #0b1120; }
+      .panel-planned { fill: #111c33; stroke: #6366f1; stroke-width: 1.8; stroke-dasharray: 6 4; rx: 14; }
+      .panel-impl { fill: #0f1b2d; stroke: #10b981; stroke-width: 1.8; rx: 14; }
+      .panel-data { fill: #0f1d2e; stroke: #06b6d4; stroke-width: 1.8; rx: 14; }
+      .panel-rag { fill: #17152e; stroke: #8b5cf6; stroke-width: 1.8; rx: 14; }
+      .card { fill: #17233a; stroke: #334155; stroke-width: 1.2; rx: 10; }
+      .title { font: 700 22px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #f8fafc; }
+      .subtitle { font: 500 13px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #94a3b8; }
+      .sec-title { font: 700 13px system-ui, -apple-system, 'Segoe UI', sans-serif; letter-spacing: 0.7px; }
+      .card-title { font: 700 13px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #f1f5f9; }
+      .card-sub { font: 400 11px ui-monospace, Consolas, monospace; fill: #94a3b8; }
+      .badge-planned { fill: #312e81; stroke: #818cf8; stroke-width: 1; rx: 6; }
+      .badge-impl { fill: #064e3b; stroke: #34d399; stroke-width: 1; rx: 6; }
+      .badge-txt { font: 700 10px system-ui, sans-serif; fill: #f8fafc; letter-spacing: 0.5px; }
+      .flow-line { fill: none; stroke: #38bdf8; stroke-width: 2; stroke-dasharray: 6 5; animation: dash 2.4s linear infinite; }
+      .flow-rag { fill: none; stroke: #a78bfa; stroke-width: 2; stroke-dasharray: 6 5; animation: dash 2.4s linear infinite; }
+      .flow-solid { fill: none; stroke: #475569; stroke-width: 1.6; }
+      @keyframes dash { to { stroke-dashoffset: -22; } }
+    </style>
+    <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrow-violet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="620" class="bg"/>
+
+  <!-- Header -->
+  <text x="36" y="42" class="title">HeritageSetu — System Architecture</text>
+  <text x="36" y="64" class="subtitle">ODOP + Cultural Heritage Marketplace Backend (Implemented) &amp; Planned React Portals</text>
+  <rect x="760" y="26" width="146" height="24" class="badge-impl"/>
+  <text x="833" y="42" text-anchor="middle" class="badge-txt">IMPLEMENTED BACKEND</text>
+  <rect x="920" y="26" width="164" height="24" class="badge-planned"/>
+  <text x="1002" y="42" text-anchor="middle" class="badge-txt">PLANNED FRONTEND (REACT)</text>
+
+  <!-- Layer 1: Planned Frontend Portals -->
+  <rect x="36" y="92" width="230" height="492" class="panel-planned"/>
+  <text x="56" y="120" class="sec-title" fill="#a5b4fc">PLANNED FRONTEND</text>
+  <text x="56" y="138" class="card-sub">React + Vite (Pending)</text>
+
+  <rect x="54" y="162" width="194" height="106" class="card"/>
+  <text x="70" y="190" class="card-title">Consumer Portal</text>
+  <text x="70" y="212" class="card-sub">Browse ODOP designs</text>
+  <text x="70" y="230" class="card-sub">Compare offers &amp; order</text>
+  <text x="70" y="248" class="card-sub">Ask cultural RAG guide</text>
+
+  <rect x="54" y="288" width="194" height="106" class="card"/>
+  <text x="70" y="316" class="card-title">Artisan Seller Portal</text>
+  <text x="70" y="338" class="card-sub">Manage craft profile</text>
+  <text x="70" y="356" class="card-sub">Publish &amp; edit offers</text>
+  <text x="70" y="374" class="card-sub">Track orders &amp; QR tags</text>
+
+  <rect x="54" y="414" width="194" height="106" class="card"/>
+  <text x="70" y="442" class="card-title">Admin Review Console</text>
+  <text x="70" y="464" class="card-sub">Verify seller credentials</text>
+  <text x="70" y="482" class="card-sub">Review offer evidence</text>
+  <text x="70" y="500" class="card-sub">Distinct approval queues</text>
+
+  <text x="151" y="558" text-anchor="middle" class="card-sub" fill="#818cf8">Explicit CORS Origins Only</text>
+
+  <!-- Connectors Frontend -> FastAPI -->
+  <path d="M 266 215 L 318 215" class="flow-line" marker-end="url(#arrow-cyan)"/>
+  <path d="M 266 341 L 318 341" class="flow-line" marker-end="url(#arrow-cyan)"/>
+  <path d="M 266 467 L 318 467" class="flow-line" marker-end="url(#arrow-cyan)"/>
+  <circle r="4" fill="#38bdf8">
+    <animateMotion dur="2.2s" repeatCount="indefinite" path="M 266 215 L 318 215"/>
+  </circle>
+  <circle r="4" fill="#38bdf8">
+    <animateMotion dur="2.2s" begin="0.7s" repeatCount="indefinite" path="M 266 341 L 318 341"/>
+  </circle>
+
+  <!-- Layer 2: Implemented FastAPI Core -->
+  <rect x="324" y="92" width="440" height="492" class="panel-impl"/>
+  <text x="344" y="120" class="sec-title" fill="#34d399">FASTAPI BACKEND (app/)</text>
+  <text x="344" y="138" class="card-sub">main.py + CORSMiddleware + master_router.py</text>
+
+  <!-- Security & Auth bar -->
+  <rect x="342" y="156" width="404" height="58" class="card"/>
+  <text x="358" y="180" class="card-title">Security, Config &amp; Auth Dependencies</text>
+  <text x="358" y="200" class="card-sub">PyJWT + pwdlib[argon2] | APP_ENV strict startup checks</text>
+
+  <!-- Routers & Services Grid -->
+  <rect x="342" y="230" width="194" height="86" class="card"/>
+  <text x="358" y="254" class="card-title">Auth &amp; Consumer</text>
+  <text x="358" y="274" class="card-sub">/auth/* /designs/*</text>
+  <text x="358" y="292" class="card-sub">/offers/* /artisans/*</text>
+
+  <rect x="552" y="230" width="194" height="86" class="card"/>
+  <text x="568" y="254" class="card-title">Orders Engine</text>
+  <text x="568" y="274" class="card-sub">POST /orders (atomic)</text>
+  <text x="568" y="292" class="card-sub">/orders/me /orders/{id}</text>
+
+  <rect x="342" y="330" width="194" height="86" class="card"/>
+  <text x="358" y="354" class="card-title">Seller Portal API</text>
+  <text x="358" y="374" class="card-sub">/seller/me /seller/offers</text>
+  <text x="358" y="392" class="card-sub">Re-verifies material edits</text>
+
+  <rect x="552" y="330" width="194" height="86" class="card"/>
+  <text x="568" y="354" class="card-title">Admin Review API</text>
+  <text x="568" y="374" class="card-sub">/admin/sellers/* (UUID4)</text>
+  <text x="568" y="392" class="card-sub">/admin/offers/* (separate)</text>
+
+  <rect x="342" y="430" width="194" height="86" class="card"/>
+  <text x="358" y="454" class="card-title">QR Provenance</text>
+  <text x="358" y="474" class="card-sub">GET /verify/{public_id}</text>
+  <text x="358" y="492" class="card-sub">GET /verify/{id}/qr (PNG)</text>
+
+  <rect x="552" y="430" width="194" height="86" class="card"/>
+  <text x="568" y="454" class="card-title">Cultural RAG Guide</text>
+  <text x="568" y="474" class="card-sub">POST /guide/ask</text>
+  <text x="568" y="492" class="card-sub">SQL facts + semantic chunks</text>
+
+  <text x="544" y="558" text-anchor="middle" class="card-sub" fill="#34d399">OpenAPI /docs &amp; Scalar /scalar docs preserved</text>
+
+  <!-- Connectors FastAPI -> Storage & AI -->
+  <path d="M 764 260 L 818 205" class="flow-line" marker-end="url(#arrow-cyan)"/>
+  <path d="M 764 470 L 818 470" class="flow-rag" marker-end="url(#arrow-violet)"/>
+  <circle r="4" fill="#38bdf8">
+    <animateMotion dur="2s" repeatCount="indefinite" path="M 764 260 L 818 205"/>
+  </circle>
+  <circle r="4" fill="#a78bfa">
+    <animateMotion dur="2s" begin="0.5s" repeatCount="indefinite" path="M 764 470 L 818 470"/>
+  </circle>
+
+  <!-- Layer 3: Persistence & External Services -->
+  <rect x="824" y="92" width="260" height="236" class="panel-data"/>
+  <text x="844" y="120" class="sec-title" fill="#22d3ee">PERSISTENCE &amp; MEDIA</text>
+
+  <rect x="842" y="138" width="224" height="92" class="card"/>
+  <text x="858" y="162" class="card-title">SQLite + SQLModel</text>
+  <text x="858" y="182" class="card-sub">aiosqlite async engine</text>
+  <text x="858" y="200" class="card-sub">PRAGMA foreign_keys=ON</text>
+  <text x="858" y="218" class="card-sub">UUID4 public_ids + SQL txns</text>
+
+  <rect x="842" y="244" width="224" height="68" class="card"/>
+  <text x="858" y="268" class="card-title">Segno PNG Generator</text>
+  <text x="858" y="288" class="card-sub">Trusted PUBLIC_BASE_URL</text>
+  <text x="858" y="304" class="card-sub">In-memory PNG stream</text>
+
+  <!-- RAG Subsystem -->
+  <rect x="824" y="346" width="260" height="238" class="panel-rag"/>
+  <text x="844" y="374" class="sec-title" fill="#c4b5fd">RAG SUBSYSTEM</text>
+
+  <rect x="842" y="392" width="224" height="54" class="card"/>
+  <text x="858" y="415" class="card-title">ChromaDB Vector Store</text>
+  <text x="858" y="433" class="card-sub">Cosine similarity top-K</text>
+
+  <rect x="842" y="458" width="224" height="54" class="card"/>
+  <text x="858" y="481" class="card-title">Google Embedding API</text>
+  <text x="858" y="499" class="card-sub">gemini-embedding-001</text>
+
+  <rect x="842" y="524" width="224" height="48" class="card"/>
+  <text x="858" y="546" class="card-title">Adaption Qwen + Fallback</text>
+  <text x="858" y="563" class="card-sub">qwen4-35b-a3b / lexical</text>
+</svg>
