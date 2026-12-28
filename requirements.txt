@@ -9,3 +9,8 @@ segno
 adaption
 langchain
 langchain-text-splitters
+scalar_fastapi
+SQLAlchemy
+bcrypt
+aiosqlite
+aiofiles
