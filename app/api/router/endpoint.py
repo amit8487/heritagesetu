@@ -6,3 +6,7 @@ router = APIRouter(prefix = "/heritagesetu", tags=["HeritageSetu"])
 @router.get("/new")
 def get():
     return {"hello":"bro"}
+
+@router.get("/sahil")
+def get():
+    return {"hi":"bye"}
