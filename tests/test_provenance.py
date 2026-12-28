@@ -1,0 +1,226 @@
+"""Router and schema tests for Phase 2 provenance endpoints and schemas."""
+
+from datetime import datetime, timezone
+import os
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from pydantic import ValidationError
+
+from app.api.dependencies import get_session
+from app.api.router.provenance import router as provenance_router
+from app.models.artisan import SellerVerificationStatus
+from app.models.product_offer import ProductEvidenceStatus
+from app.schemas.admin import AdminOfferVerifyRequest, AdminSellerVerifyRequest
+from app.schemas.seller import SellerOfferCreate, SellerProfileUpdate
+from app.services.provenance_service import build_provenance_url, generate_qr_png
+
+
+class _FakeExecResult:
+    def __init__(self, row):
+        self._row = row
+
+    def first(self):
+        return self._row
+
+
+class _FakeAsyncSession:
+    """Minimal AsyncSession stub returning (ProductOffer, Artisan, CraftDesign) tuples."""
+
+    def __init__(self, records: dict[str, tuple]) -> None:
+        self._records = records
+
+    async def exec(self, statement):
+        # Extract the public_provenance_id literal without compiling the ORM mapper
+        criteria = getattr(statement, "_where_criteria", ())
+        public_id = criteria[0].right.value if criteria else None
+        return _FakeExecResult(self._records.get(public_id))
+
+
+class TestProvenanceEndpoints(unittest.TestCase):
+    """Verify GET /verify/{public_id} and GET /verify/{public_id}/qr contracts."""
+
+    def setUp(self) -> None:
+        design = SimpleNamespace(
+            design_id=10,
+            craft_name="Banarasi Saree",
+            district="Varanasi",
+        )
+        artisan_1 = SimpleNamespace(
+            artisan_id=1,
+            name="Ravi Weavers",
+            district="Varanasi",
+            verification_status=SellerVerificationStatus.APPROVED,
+        )
+        artisan_2 = SimpleNamespace(
+            artisan_id=2,
+            name="Sharma Handloom",
+            district="Varanasi",
+            verification_status=SellerVerificationStatus.APPROVED,
+        )
+        offer_101 = SimpleNamespace(
+            offer_id=101,
+            artisan_id=1,
+            design_id=10,
+            title="Banarasi Saree",
+            material="Silk",
+            price_inr=2000,
+            stock=3,
+            evidence_summary="Not yet reviewed",
+            product_evidence_status=ProductEvidenceStatus.PENDING,
+            public_provenance_id="demo-101",
+            reviewed_at=None,
+        )
+        offer_102 = SimpleNamespace(
+            offer_id=102,
+            artisan_id=2,
+            design_id=10,
+            title="Katan Silk Banarasi Saree",
+            material="Katan Silk",
+            price_inr=2400,
+            stock=2,
+            evidence_summary="Synthetic loom inspection photos reviewed",
+            product_evidence_status=ProductEvidenceStatus.REVIEWED,
+            public_provenance_id="demo-102",
+            reviewed_at=datetime(2026, 12, 28, 12, 0, tzinfo=timezone.utc),
+        )
+
+        self.fake_session = _FakeAsyncSession(
+            {
+                "demo-101": (offer_101, artisan_1, design),
+                "demo-102": (offer_102, artisan_2, design),
+            }
+        )
+
+        app = FastAPI()
+        app.include_router(provenance_router)
+
+        async def _override_session():
+            yield self.fake_session
+
+        app.dependency_overrides[get_session] = _override_session
+        self.client = TestClient(app)
+
+    def test_verify_offer_101_pending_evidence_stays_pending(self) -> None:
+        response = self.client.get("/verify/demo-101")
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+
+        self.assertEqual(data["offer_id"], 101)
+        self.assertEqual(data["public_provenance_id"], "demo-101")
+        self.assertEqual(data["artisan_name"], "Ravi Weavers")
+        self.assertEqual(data["craft_name"], "Banarasi Saree")
+        self.assertEqual(data["seller_status"], "approved")
+        self.assertEqual(data["product_evidence_status"], "pending")
+        self.assertEqual(data["evidence_label"], "pending")
+        self.assertEqual(data["evidence_summary"], "Not yet reviewed")
+        self.assertIs(data["is_demo"], True)
+
+        for forbidden_key in (
+            "email",
+            "password_hash",
+            "credential_summary",
+            "reviewer_id",
+            "review_reason",
+        ):
+            self.assertNotIn(forbidden_key, data)
+
+    def test_verify_offer_102_maps_reviewed_to_demo_reviewed_label(self) -> None:
+        response = self.client.get("/verify/demo-102")
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+
+        self.assertEqual(data["offer_id"], 102)
+        self.assertEqual(data["product_evidence_status"], "reviewed")
+        self.assertEqual(data["evidence_label"], "demo-reviewed")
+        self.assertEqual(
+            data["evidence_summary"], "Synthetic loom inspection photos reviewed"
+        )
+        self.assertIs(data["is_demo"], True)
+
+    def test_verify_missing_or_blank_public_id_returns_404(self) -> None:
+        self.assertEqual(self.client.get("/verify/does-not-exist").status_code, 404)
+        self.assertEqual(self.client.get("/verify/%20%20%20").status_code, 404)
+
+    def test_verify_qr_returns_valid_png_for_existing_offer(self) -> None:
+        response = self.client.get("/verify/demo-101/qr")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers["content-type"], "image/png")
+        self.assertTrue(response.content.startswith(b"\x89PNG\r\n\x1a\n"))
+        self.assertGreater(len(response.content), 100)
+
+    def test_verify_qr_missing_offer_returns_404(self) -> None:
+        self.assertEqual(self.client.get("/verify/does-not-exist/qr").status_code, 404)
+
+    def test_qr_url_respects_public_base_url_env(self) -> None:
+        with patch.dict(
+            os.environ, {"PUBLIC_BASE_URL": "https://demo.heritagesetu.in/"}
+        ):
+            target_url = build_provenance_url("demo-101")
+        self.assertEqual(target_url, "https://demo.heritagesetu.in/verify/demo-101")
+        self.assertTrue(generate_qr_png(target_url).startswith(b"\x89PNG\r\n\x1a\n"))
+
+
+class TestPhase2ContractSchemas(unittest.TestCase):
+    """Verify strict contract constraints on seller and admin Pydantic schemas."""
+
+    def test_seller_offer_create_validates_whole_inr_and_stock(self) -> None:
+        valid = SellerOfferCreate(
+            design_id=10,
+            title="Banarasi Saree",
+            material="Silk",
+            price_inr=2000,
+            stock=3,
+            evidence_summary="Sample evidence",
+        )
+        self.assertEqual(valid.price_inr, 2000)
+        self.assertEqual(valid.stock, 3)
+
+        with self.assertRaises(ValidationError):
+            SellerOfferCreate(
+                design_id=10,
+                title="Banarasi Saree",
+                material="Silk",
+                price_inr=0,
+                stock=3,
+            )
+
+        with self.assertRaises(ValidationError):
+            SellerOfferCreate(
+                design_id=10,
+                title="Banarasi Saree",
+                material="Silk",
+                price_inr=2000,
+                stock=-1,
+            )
+
+    def test_seller_profile_update_forbids_status_injection(self) -> None:
+        with self.assertRaises(ValidationError):
+            SellerProfileUpdate(verification_status="approved")  # type: ignore[call-arg]
+
+    def test_admin_verify_requests_enforce_allowed_statuses_and_reason(self) -> None:
+        seller_ok = AdminSellerVerifyRequest(
+            status="approved", reason="Synthetic demo credentials reviewed"
+        )
+        self.assertEqual(seller_ok.status, "approved")
+
+        offer_ok = AdminOfferVerifyRequest(
+            status="reviewed", reason="Synthetic evidence checked"
+        )
+        self.assertEqual(offer_ok.status, "reviewed")
+
+        with self.assertRaises(ValidationError):
+            AdminSellerVerifyRequest(status="pending", reason="Cannot revert")  # type: ignore[arg-type]
+
+        with self.assertRaises(ValidationError):
+            AdminOfferVerifyRequest(status="approved", reason="Wrong enum")  # type: ignore[arg-type]
+
+        with self.assertRaises(ValidationError):
+            AdminOfferVerifyRequest(status="reviewed", reason="   ")
+
+
+if __name__ == "__main__":
+    unittest.main()
