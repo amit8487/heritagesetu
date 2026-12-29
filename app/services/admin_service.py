@@ -11,9 +11,13 @@ from app.models.artisan import Artisan, SellerVerificationStatus
 from app.models.craft_design import CraftDesign
 from app.models.product_offer import ProductEvidenceStatus, ProductOffer
 from app.schemas.admin import (
+    AdminDesignVerifyRequest,
+    AdminDesignVerifyResponse,
     AdminOfferDetail,
     AdminOfferVerifyRequest,
     AdminOfferVerifyResponse,
+    AdminPendingDesignItem,
+    AdminPendingDesignsResponse,
     AdminPendingOfferItem,
     AdminPendingOffersResponse,
     AdminSellerDetail,
@@ -218,4 +222,161 @@ async def verify_offer(
         reviewer_id=offer.reviewer_id,
         review_reason=offer.review_reason,
         is_demo=True,
+    )
+
+
+def _build_admin_design_item(
+    design: CraftDesign,
+    artisan: Artisan | None,
+    offers: list[ProductOffer],
+) -> AdminPendingDesignItem:
+    sample_offer = offers[0] if offers else None
+    submitted_uuid = design.submitted_by_artisan_public_id or (
+        artisan.public_id if artisan else ""
+    )
+    return AdminPendingDesignItem(
+        design_id=design.design_id,
+        design_name=getattr(design, "title", None) or design.craft_name,
+        craft_name=design.craft_name,
+        district=design.district,
+        description=design.description,
+        submitted_by_artisan_public_id=submitted_uuid,
+        artisan_name=artisan.name if artisan else "Artisan Workshop",
+        review_status=getattr(design, "review_status", "pending"),
+        offer_count=len(offers),
+        sample_offer_id=sample_offer.offer_id if sample_offer else None,
+        sample_offer_title=sample_offer.title if sample_offer else None,
+        reviewed_at=getattr(design, "reviewed_at", None),
+        review_reason=getattr(design, "review_reason", None),
+    )
+
+
+async def list_pending_designs(
+    session: AsyncSession,
+    *,
+    limit: int = 20,
+    offset: int = 0,
+) -> AdminPendingDesignsResponse:
+    """Return paginated seller-submitted craft designs awaiting admin review."""
+    total_stmt = (
+        select(func.count())
+        .select_from(CraftDesign)
+        .where(CraftDesign.review_status == "pending")
+    )
+    total = int((await session.exec(total_stmt)).one())
+
+    designs_stmt = (
+        select(CraftDesign)
+        .where(CraftDesign.review_status == "pending")
+        .order_by(CraftDesign.design_id.asc())
+        .offset(offset)
+        .limit(limit)
+    )
+    designs = (await session.exec(designs_stmt)).all()
+    if not designs:
+        return AdminPendingDesignsResponse(total=total, limit=limit, offset=offset, items=[])
+
+    artisan_uuids = list(
+        {
+            d.submitted_by_artisan_public_id
+            for d in designs
+            if d.submitted_by_artisan_public_id
+        }
+    )
+    artisans_by_uuid: dict[str, Artisan] = {}
+    if artisan_uuids:
+        artisan_rows = (
+            await session.exec(
+                select(Artisan).where(Artisan.public_id.in_(artisan_uuids))
+            )
+        ).all()
+        artisans_by_uuid = {str(a.public_id): a for a in artisan_rows}
+
+    design_ids = [d.design_id for d in designs if d.design_id is not None]
+    offers_by_design: dict[int, list[ProductOffer]] = {}
+    if design_ids:
+        offer_rows = (
+            await session.exec(
+                select(ProductOffer)
+                .where(ProductOffer.design_id.in_(design_ids))
+                .order_by(ProductOffer.offer_id.asc())
+            )
+        ).all()
+        for off in offer_rows:
+            offers_by_design.setdefault(off.design_id, []).append(off)
+
+    items = [
+        _build_admin_design_item(
+            design,
+            artisans_by_uuid.get(design.submitted_by_artisan_public_id or ""),
+            offers_by_design.get(design.design_id, []),
+        )
+        for design in designs
+    ]
+    return AdminPendingDesignsResponse(
+        total=total,
+        limit=limit,
+        offset=offset,
+        items=items,
+    )
+
+
+async def get_design_detail_or_404(
+    session: AsyncSession,
+    design_id: int,
+) -> AdminPendingDesignItem:
+    """Fetch a craft design's admin review detail or raise 404."""
+    design = await session.get(CraftDesign, design_id)
+    if design is None or not getattr(design, "submitted_by_artisan_public_id", None):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Submitted design not found.",
+        )
+    artisan = (
+        await session.exec(
+            select(Artisan).where(
+                Artisan.public_id == design.submitted_by_artisan_public_id
+            )
+        )
+    ).first()
+    offers = (
+        await session.exec(
+            select(ProductOffer)
+            .where(ProductOffer.design_id == design_id)
+            .order_by(ProductOffer.offer_id.asc())
+        )
+    ).all()
+    return _build_admin_design_item(design, artisan, offers)
+
+
+async def verify_design(
+    session: AsyncSession,
+    admin: AdminIdentity,
+    design_id: int,
+    payload: AdminDesignVerifyRequest,
+) -> AdminDesignVerifyResponse:
+    """Approve or reject a seller-submitted craft design without auto-verifying offers."""
+    design = await session.get(CraftDesign, design_id)
+    if design is None or not getattr(design, "submitted_by_artisan_public_id", None):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Submitted design not found.",
+        )
+
+    design.review_status = payload.status
+    design.reviewed_at = datetime.now(timezone.utc)
+    design.reviewer_id = admin.email
+    design.review_reason = payload.reason
+
+    session.add(design)
+    await session.flush()
+    await session.refresh(design)
+
+    return AdminDesignVerifyResponse(
+        design_id=design.design_id,
+        design_name=getattr(design, "title", None) or design.craft_name,
+        review_status=payload.status,
+        reviewed_at=design.reviewed_at,
+        reviewer_id=design.reviewer_id,
+        review_reason=design.review_reason,
     )

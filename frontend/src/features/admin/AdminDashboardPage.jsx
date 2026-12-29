@@ -12,10 +12,16 @@ import {
 } from '../../components/ui'
 import { ApiError } from '../../services/apiClient.js'
 import styles from './AdminDashboard.module.css'
-import { fetchPendingOffers, fetchPendingSellers } from './adminApi.js'
+import { DesignReviewQueue } from './DesignReviewQueue.jsx'
+import {
+  fetchPendingDesigns,
+  fetchPendingOffers,
+  fetchPendingSellers,
+} from './adminApi.js'
 
 export function AdminDashboardPage() {
-  const [counts, setCounts] = useState({ sellers: 0, offers: 0 })
+  const [counts, setCounts] = useState({ sellers: 0, offers: 0, designs: 0 })
+  const [activeView, setActiveView] = useState('overview') // 'overview' | 'designs'
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState(null)
   const [refreshTick, setRefreshTick] = useState(0)
@@ -29,12 +35,14 @@ export function AdminDashboardPage() {
     Promise.all([
       fetchPendingSellers({ signal: controller.signal }),
       fetchPendingOffers({ limit: 1, offset: 0, signal: controller.signal }),
+      fetchPendingDesigns({ limit: 1, offset: 0, signal: controller.signal }),
     ])
-      .then(([sellersList, offersPage]) => {
+      .then(([sellersList, offersPage, designsPage]) => {
         if (!controller.signal.aborted && seq === seqRef.current) {
           setCounts({
             sellers: sellersList.length,
             offers: offersPage.total,
+            designs: designsPage.total,
           })
           setError(null)
           setIsLoading(false)
@@ -63,6 +71,12 @@ export function AdminDashboardPage() {
     setRefreshTick((prev) => prev + 1)
   }, [])
 
+  const handleDesignCountChange = useCallback((nextTotal) => {
+    setCounts((prev) =>
+      prev.designs === nextTotal ? prev : { ...prev, designs: nextTotal },
+    )
+  }, [])
+
   return (
     <div className={styles.pageStack}>
       <Card as="section" accent="terracotta" aria-labelledby="admin-overview-heading">
@@ -70,7 +84,7 @@ export function AdminDashboardPage() {
           headingAs="h1"
           headingId="admin-overview-heading"
           title="Admin Verification Console"
-          subtitle="Independent queues for artisan seller approvals and product evidence reviews"
+          subtitle="Independent queues for artisan seller approvals, submitted craft designs, and product evidence reviews"
           action={
             <Button
               variant="secondary"
@@ -86,16 +100,52 @@ export function AdminDashboardPage() {
         />
         <CardBody>
           <div className={styles.guidelineBanner} role="note">
-            <strong>Verification Boundary:</strong> Seller account approval is
-            independent of individual product evidence verification. Approving an
-            artisan account enables offer publishing; it does not verify products.
-            Demo-reviewed product evidence is an internal platform review state and must
-            not be represented as government or GI certification.
+            <strong>Verification Boundary:</strong> Seller account approval, submitted
+            craft design approval, and individual product evidence verification are
+            three separate checks. Approving a design adds it to the public craft
+            catalog without auto-verifying its offer evidence.
+          </div>
+
+          <div
+            className={styles.tabBar}
+            role="tablist"
+            aria-label="Verification console views"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeView === 'overview'}
+              className={[
+                styles.tabButton,
+                activeView === 'overview' ? styles.tabButtonActive : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              onClick={() => setActiveView('overview')}
+            >
+              Overview
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeView === 'designs'}
+              className={[
+                styles.tabButton,
+                activeView === 'designs' ? styles.tabButtonActive : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              onClick={() => setActiveView('designs')}
+            >
+              Pending Designs ({counts.designs})
+            </button>
           </div>
         </CardBody>
       </Card>
 
-      {isLoading ? (
+      {activeView === 'designs' ? (
+        <DesignReviewQueue onCountChange={handleDesignCountChange} />
+      ) : isLoading ? (
         <Card as="section" aria-label="Loading queue counts">
           <CardBody>
             <LoadingIndicator label="Loading pending verification counts…" />
@@ -172,6 +222,39 @@ export function AdminDashboardPage() {
             <CardFooter>
               <Button as={Link} to="/admin/offers" variant="secondary" size="sm">
                 Open Offer Evidence Queue
+              </Button>
+            </CardFooter>
+          </Card>
+
+          <Card as="section" accent="terracotta" interactive>
+            <CardHeader
+              title="Pending Designs Queue"
+              subtitle="Seller-proposed craft designs"
+              action={
+                <StatusBadge
+                  kind="seller"
+                  status="pending"
+                  label={`Pending Designs (${counts.designs})`}
+                />
+              }
+            />
+            <CardBody>
+              <p className={styles.countMetric}>
+                {counts.designs} pending design{counts.designs === 1 ? '' : 's'}
+              </p>
+              <p className={styles.summaryCopy}>
+                Review seller-proposed craft designs before publishing them to the
+                public craft catalog.
+              </p>
+            </CardBody>
+            <CardFooter>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => setActiveView('designs')}
+              >
+                Review Pending Designs
               </Button>
             </CardFooter>
           </Card>

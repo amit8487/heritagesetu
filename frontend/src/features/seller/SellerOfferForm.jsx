@@ -17,32 +17,36 @@ import styles from './SellerProductsPage.module.css'
 export function SellerOfferForm({
   mode,
   initialOffer = null,
+  designLabel = '',
   designs = [],
   designsLoading = false,
   designsError = null,
   onRetryDesigns,
+  showCloseAction = true,
+  isExternalBusy = false,
   onSuccess,
   onCancel,
 }) {
   const isEdit = mode === 'edit' && Boolean(initialOffer)
   const designSelectId = useId()
 
-  const [designId, setDesignId] = useState(() =>
-    isEdit
-      ? String(initialOffer.designId)
-      : designs[0]
-        ? String(designs[0].designId)
-        : '',
+  const [selectedDesignId, setSelectedDesignId] = useState(() =>
+    isEdit ? String(initialOffer.designId) : '',
   )
+  const effectiveDesignId =
+    selectedDesignId || (designs[0]?.designId ? String(designs[0].designId) : '')
   const [title, setTitle] = useState(() => (isEdit ? initialOffer.title : ''))
   const [material, setMaterial] = useState(() => (isEdit ? initialOffer.material : ''))
   const [priceInr, setPriceInr] = useState(() =>
     isEdit ? String(initialOffer.priceInr) : '',
   )
   const [stock, setStock] = useState(() => (isEdit ? String(initialOffer.stock) : '1'))
-  const [imageUrl, setImageUrl] = useState(() =>
-    isEdit ? initialOffer.imageUrl || '' : '',
+  const [baselineImageUrl] = useState(() =>
+    isEdit ? initialOffer.rawImageUrl ?? initialOffer.imageUrl ?? '' : '',
   )
+  const [imageUrl, setImageUrl] = useState(() => baselineImageUrl)
+  const hasManagedGallery =
+    isEdit && Array.isArray(initialOffer.images) && initialOffer.images.length > 0
   const [evidenceSummary, setEvidenceSummary] = useState(() =>
     isEdit ? initialOffer.evidenceSummary || '' : '',
   )
@@ -50,12 +54,7 @@ export function SellerOfferForm({
   const [fieldErrors, setFieldErrors] = useState({})
   const [submitError, setSubmitError] = useState(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
-
-  useEffect(() => {
-    if (!isEdit && !designId && designs.length > 0) {
-      setDesignId(String(designs[0].designId))
-    }
-  }, [isEdit, designId, designs])
+  const formBusy = isSubmitting || isExternalBusy
 
   useEffect(() => {
     function handleKeyDown(event) {
@@ -79,8 +78,8 @@ export function SellerOfferForm({
   function validateForm() {
     const errors = {}
     if (!isEdit) {
-      const parsedDesign = Number(designId)
-      if (!designId || !Number.isInteger(parsedDesign) || parsedDesign <= 0) {
+      const parsedDesign = Number(effectiveDesignId)
+      if (!effectiveDesignId || !Number.isInteger(parsedDesign) || parsedDesign <= 0) {
         errors.design_id = 'Select a valid craft design.'
       }
     }
@@ -133,7 +132,7 @@ export function SellerOfferForm({
           patchPayload.price_inr = parsedPrice
         }
         if (parsedStock !== initialOffer.stock) patchPayload.stock = parsedStock
-        if (trimmedImage !== (initialOffer.imageUrl || '')) {
+        if (!hasManagedGallery && trimmedImage !== baselineImageUrl) {
           patchPayload.image_url = trimmedImage
         }
         if (trimmedEvidence !== (initialOffer.evidenceSummary || '')) {
@@ -150,10 +149,10 @@ export function SellerOfferForm({
         }
 
         const updated = await updateSellerOffer(initialOffer.offerId, patchPayload)
-        onSuccess(updated, 'edit')
+        await onSuccess(updated, 'edit')
       } else {
         const createPayload = {
-          design_id: Number(designId),
+          design_id: Number(effectiveDesignId),
           title: title.trim(),
           material: material.trim(),
           price_inr: Number(priceInr),
@@ -167,7 +166,7 @@ export function SellerOfferForm({
         }
 
         const created = await createSellerOffer(createPayload)
-        onSuccess(created, 'create')
+        await onSuccess(created, 'create')
       }
     } catch (err) {
       if (err instanceof ApiError) {
@@ -195,21 +194,23 @@ export function SellerOfferForm({
     >
       <CardHeader
         headingId="seller-offer-form-heading"
-        title={isEdit ? `Edit Offer #${initialOffer.offerId}` : 'Create New Offer'}
+        title={isEdit ? `Offer #${initialOffer.offerId} Details` : 'Offer Details'}
         subtitle={
           isEdit
-            ? 'Update pricing, stock, or craft evidence details'
+            ? 'Update pricing, stock, material, or craft evidence details'
             : 'Publish a new craft offer under an existing ODOP craft design'
         }
         action={
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={onCancel}
-            disabled={isSubmitting}
-          >
-            Close
-          </Button>
+          showCloseAction ? (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={onCancel}
+              disabled={isSubmitting}
+            >
+              Close
+            </Button>
+          ) : null
         }
       />
 
@@ -219,16 +220,28 @@ export function SellerOfferForm({
             <>
               <div className={dashStyles.warningBanner} role="note">
                 Material changes to offer title, material, image URL, or evidence
-                summary can trigger administrator re-review of product evidence.
+                summary may reset product evidence status for administrator re-review.
                 Price/stock-only updates preserve existing review status.
               </div>
 
               <div className={styles.readOnlyIds}>
                 <span>Offer ID: #{initialOffer.offerId}</span>
-                <span>Design ID: #{initialOffer.designId}</span>
                 <span>
-                  Provenance ID: <code>{initialOffer.publicProvenanceId}</code>
+                  {designLabel
+                    ? `${designLabel} (Design #${initialOffer.designId})`
+                    : `Design ID: #${initialOffer.designId}`}
                 </span>
+                {initialOffer.publicProvenanceId ? (
+                  <span>
+                    Provenance ID: <code>{initialOffer.publicProvenanceId}</code>{' '}
+                    <Link
+                      className={styles.provenanceInlineLink}
+                      to={`/verify/${encodeURIComponent(initialOffer.publicProvenanceId)}`}
+                    >
+                      View Provenance →
+                    </Link>
+                  </span>
+                ) : null}
               </div>
             </>
           ) : null}
@@ -272,9 +285,9 @@ export function SellerOfferForm({
                   id={designSelectId}
                   name="design_id"
                   className={styles.selectControl}
-                  value={designId}
+                  value={effectiveDesignId}
                   onChange={(e) => {
-                    setDesignId(e.target.value)
+                    setSelectedDesignId(e.target.value)
                     clearFieldError('design_id')
                   }}
                   disabled={isSubmitting || designs.length === 0}
@@ -362,19 +375,26 @@ export function SellerOfferForm({
             />
           </div>
 
-          <TextField
-            label="Image URL (Optional)"
-            name="image_url"
-            type="url"
-            placeholder="https://..."
-            value={imageUrl}
-            onChange={(e) => {
-              setImageUrl(e.target.value)
-              clearFieldError('image_url')
-            }}
-            error={fieldErrors.image_url}
-            disabled={isSubmitting}
-          />
+          {hasManagedGallery ? (
+            <p className={styles.fieldHint}>
+              Primary cover image URL is synced automatically from the Product Photo
+              Gallery above.
+            </p>
+          ) : (
+            <TextField
+              label="Image URL (Optional)"
+              name="image_url"
+              type="url"
+              placeholder="https://..."
+              value={imageUrl}
+              onChange={(e) => {
+                setImageUrl(e.target.value)
+                clearFieldError('image_url')
+              }}
+              error={fieldErrors.image_url}
+              disabled={formBusy}
+            />
+          )}
 
           <TextField
             label="Evidence Summary (Optional)"
@@ -396,9 +416,9 @@ export function SellerOfferForm({
               type="submit"
               variant="secondary"
               size="sm"
-              loading={isSubmitting}
+              loading={formBusy}
               loadingText={isEdit ? 'Saving Changes…' : 'Creating Offer…'}
-              disabled={!isEdit && (designsLoading || Boolean(designsError))}
+              disabled={formBusy || (!isEdit && (designsLoading || Boolean(designsError)))}
             >
               {isEdit ? 'Save Changes' : 'Create Offer'}
             </Button>
@@ -407,7 +427,7 @@ export function SellerOfferForm({
               variant="outline"
               size="sm"
               onClick={onCancel}
-              disabled={isSubmitting}
+              disabled={formBusy}
             >
               Cancel
             </Button>

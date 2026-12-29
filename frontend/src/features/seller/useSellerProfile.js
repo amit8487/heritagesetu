@@ -49,9 +49,11 @@ export function useSellerProfile() {
   return {
     profile,
     setProfile,
+    verificationStatus: profile?.verificationStatus ?? null,
     isLoading,
     error,
     reload,
+    refreshProfile: reload,
   }
 }
 

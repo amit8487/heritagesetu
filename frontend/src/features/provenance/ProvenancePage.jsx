@@ -81,7 +81,10 @@ function ProvenanceContent({ trimmedId }) {
   }, [])
 
   async function handleCopyLink() {
-    const shareUrl = window.location.href
+    const targetId = record?.publicProvenanceId || trimmedId
+    const shareUrl = targetId
+      ? `${window.location.origin}/verify/${encodeURIComponent(targetId)}`
+      : window.location.href
     try {
       if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
         await navigator.clipboard.writeText(shareUrl)

@@ -4,6 +4,27 @@
   gap: var(--hs-space-5);
 }
 
+.pageHeader {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hs-space-1);
+}
+
+.pageTitle {
+  margin: 0;
+  font-family: var(--hs-font-serif);
+  font-size: var(--hs-text-2xl);
+  line-height: var(--hs-leading-tight);
+  color: var(--hs-color-charcoal);
+}
+
+.pageSubtitle {
+  margin: 0;
+  font-size: var(--hs-text-sm);
+  line-height: var(--hs-leading-normal);
+  color: var(--hs-color-muted);
+}
+
 .toolbar {
   display: flex;
   flex-wrap: wrap;

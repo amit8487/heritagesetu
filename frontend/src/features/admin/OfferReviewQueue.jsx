@@ -319,6 +319,7 @@ export function OfferReviewQueue({ onQueueChanged }) {
 
             <div>
               <OfferReviewDetail
+                key={selectedOfferId ?? 'empty'}
                 offer={detailOffer}
                 isLoading={detailLoading}
                 error={detailError}

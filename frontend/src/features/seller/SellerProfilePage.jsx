@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
 import {
   Button,
@@ -12,12 +12,19 @@ import {
   TextField,
 } from '../../components/ui'
 import { ApiError } from '../../services/apiClient.js'
+import { SellerAvatar } from './SellerAvatar.jsx'
 import {
+  deleteSellerAvatar,
   formatReviewedTimestamp,
   getVerificationGuidance,
   updateSellerProfile,
+  uploadSellerAvatar,
 } from './sellerApi.js'
 import styles from './SellerDashboard.module.css'
+
+const MAX_AVATAR_BYTES = 2 * 1024 * 1024
+const ALLOWED_AVATAR_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp'])
+const ALLOWED_AVATAR_EXTENSIONS = /\.(jpe?g|png|webp)$/i
 
 function buildFormState(profile) {
   return {
@@ -38,6 +45,11 @@ export function SellerProfilePage() {
   const [saveError, setSaveError] = useState(null)
   const [saveSuccess, setSaveSuccess] = useState('')
   const [isSaving, setIsSaving] = useState(false)
+
+  const fileInputRef = useRef(null)
+  const [avatarBusyAction, setAvatarBusyAction] = useState(null) // 'upload' | 'delete' | null
+  const [avatarError, setAvatarError] = useState(null)
+  const [avatarSuccess, setAvatarSuccess] = useState('')
 
   if (isLoading && !profile) {
     return (
@@ -96,6 +108,93 @@ export function SellerProfilePage() {
     }
     if (saveError) {
       setSaveError(null)
+    }
+  }
+
+  function handleChooseAvatar() {
+    if (avatarBusyAction) return
+    setAvatarError(null)
+    setAvatarSuccess('')
+    fileInputRef.current?.click()
+  }
+
+  async function handleAvatarFileChange(event) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file || avatarBusyAction) return
+
+    setAvatarError(null)
+    setAvatarSuccess('')
+
+    const mimeType = (file.type || '').toLowerCase()
+    const typeAllowed = mimeType
+      ? ALLOWED_AVATAR_MIME_TYPES.has(mimeType)
+      : ALLOWED_AVATAR_EXTENSIONS.test(file.name || '')
+
+    if (!typeAllowed) {
+      setAvatarError({
+        status: 415,
+        message: 'Unsupported image format. Please choose a JPEG, PNG, or WebP file.',
+      })
+      return
+    }
+
+    if (file.size <= 0) {
+      setAvatarError({
+        status: 422,
+        message: 'Selected image file is empty.',
+      })
+      return
+    }
+
+    if (file.size > MAX_AVATAR_BYTES) {
+      setAvatarError({
+        status: 413,
+        message: 'Profile photo exceeds the 2 MB maximum size limit.',
+      })
+      return
+    }
+
+    setAvatarBusyAction('upload')
+    try {
+      const updated = await uploadSellerAvatar(file)
+      setProfile(updated)
+      setAvatarSuccess('Profile photo updated.')
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setAvatarError({ status: err.status, message: err.message })
+      } else {
+        setAvatarError({
+          status: 0,
+          message: 'Unable to upload profile photo right now. Please try again.',
+        })
+      }
+    } finally {
+      setAvatarBusyAction(null)
+    }
+  }
+
+  async function handleRemoveAvatar() {
+    if (!profile.profileImageUrl || avatarBusyAction) return
+    setAvatarError(null)
+    setAvatarSuccess('')
+    setAvatarBusyAction('delete')
+
+    try {
+      const updated = await deleteSellerAvatar()
+      setProfile(updated)
+      setAvatarSuccess('Profile photo removed.')
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setAvatarError({ status: err.status, message: err.message })
+      } else {
+        setAvatarError({
+          status: 0,
+          message: 'Unable to remove profile photo right now. Please try again.',
+        })
+      }
+    } finally {
+      setAvatarBusyAction(null)
     }
   }
 
@@ -210,6 +309,88 @@ export function SellerProfilePage() {
         />
 
         <CardBody>
+          <div className={styles.avatarSection} aria-labelledby="profile-photo-heading">
+            <SellerAvatar
+              name={profile.name}
+              email={profile.email}
+              imageUrl={profile.profileImageUrl}
+              size="lg"
+            />
+            <div className={styles.avatarControls}>
+              <div>
+                <h2 id="profile-photo-heading" className={styles.avatarHeading}>
+                  Workshop Profile Picture
+                </h2>
+                <p className={styles.avatarHint}>
+                  JPEG, PNG, or WebP · Max 2 MB. Updating your photo does not reset
+                  verification status.
+                </p>
+              </div>
+
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className={styles.srOnlyInput}
+                onChange={handleAvatarFileChange}
+                aria-label="Choose profile picture file"
+              />
+
+              <div className={styles.avatarActions}>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={handleChooseAvatar}
+                  loading={avatarBusyAction === 'upload'}
+                  loadingText="Uploading…"
+                  disabled={Boolean(avatarBusyAction) || isSaving}
+                >
+                  {profile.profileImageUrl ? 'Replace Photo' : 'Upload Photo'}
+                </Button>
+
+                {profile.profileImageUrl ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={handleRemoveAvatar}
+                    loading={avatarBusyAction === 'delete'}
+                    loadingText="Removing…"
+                    disabled={Boolean(avatarBusyAction) || isSaving}
+                  >
+                    Remove Photo
+                  </Button>
+                ) : null}
+              </div>
+
+              {avatarSuccess ? (
+                <div className={styles.successBanner} role="status" aria-live="polite">
+                  {avatarSuccess}
+                </div>
+              ) : null}
+
+              {avatarError ? (
+                <ErrorState
+                  compact
+                  title={
+                    avatarError.status === 401
+                      ? 'Session expired'
+                      : 'Profile photo update failed'
+                  }
+                  message={avatarError.message}
+                  action={
+                    avatarError.status === 401 ? (
+                      <Button as={Link} to="/seller/login" variant="outline" size="sm">
+                        Sign in again
+                      </Button>
+                    ) : null
+                  }
+                />
+              ) : null}
+            </div>
+          </div>
+
           {saveSuccess ? (
             <div className={styles.successBanner} role="status" aria-live="polite">
               {saveSuccess}

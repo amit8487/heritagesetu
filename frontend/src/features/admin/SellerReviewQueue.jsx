@@ -250,6 +250,7 @@ export function SellerReviewQueue({ onQueueChanged }) {
 
           <div>
             <SellerReviewDetail
+              key={selectedId || 'empty'}
               seller={detailSeller}
               isLoading={detailLoading}
               error={detailError}

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useOutletContext } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useOutletContext } from 'react-router-dom'
 import {
   Button,
   Card,
@@ -18,15 +18,24 @@ import {
 } from './sellerApi.js'
 import dashStyles from './SellerDashboard.module.css'
 import { SellerOfferCard } from './SellerOfferCard.jsx'
-import { SellerOfferForm } from './SellerOfferForm.jsx'
 import styles from './SellerProductsPage.module.css'
 
 const PAGE_LIMIT = 20
 
+const VISIBILITY_FILTERS = [
+  { value: '', label: 'All Listings' },
+  { value: 'true', label: 'Listed' },
+  { value: 'false', label: 'Delisted' },
+]
+
 export function SellerProductsPage() {
   const { profile } = useOutletContext()
+  const location = useLocation()
+  const navigate = useNavigate()
 
   const [statusFilter, setStatusFilter] = useState('')
+  const [visibilityFilter, setVisibilityFilter] = useState('')
+  const [localFeedback, setLocalFeedback] = useState('')
   const [offset, setOffset] = useState(0)
   const [refreshTick, setRefreshTick] = useState(0)
 
@@ -40,16 +49,13 @@ export function SellerProductsPage() {
   const [offersError, setOffersError] = useState(null)
 
   const [designs, setDesigns] = useState([])
-  const [designsLoading, setDesignsLoading] = useState(true)
-  const [designsError, setDesignsError] = useState(null)
-  const [designsTick, setDesignsTick] = useState(0)
-
-  const [formState, setFormState] = useState(null) // null | { mode: 'create' } | { mode: 'edit', offer }
-  const [actionSuccess, setActionSuccess] = useState('')
 
   const requestSeqRef = useRef(0)
 
   const isApproved = profile?.verificationStatus === 'approved'
+  const routeFeedback =
+    typeof location.state?.feedback === 'string' ? location.state.feedback : ''
+  const activeFeedback = localFeedback || routeFeedback
 
   useEffect(() => {
     const controller = new AbortController()
@@ -59,6 +65,12 @@ export function SellerProductsPage() {
       limit: PAGE_LIMIT,
       offset,
       status: statusFilter || undefined,
+      isListed:
+        visibilityFilter === 'true'
+          ? true
+          : visibilityFilter === 'false'
+            ? false
+            : undefined,
       signal: controller.signal,
     })
       .then((result) => {
@@ -83,7 +95,7 @@ export function SellerProductsPage() {
       })
 
     return () => controller.abort()
-  }, [offset, statusFilter, refreshTick])
+  }, [offset, statusFilter, visibilityFilter, refreshTick])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -92,24 +104,14 @@ export function SellerProductsPage() {
       .then((list) => {
         if (!controller.signal.aborted) {
           setDesigns(list)
-          setDesignsError(null)
-          setDesignsLoading(false)
         }
       })
-      .catch((err) => {
-        if (err instanceof ApiError && err.isAborted) return
-        if (!controller.signal.aborted) {
-          setDesignsError(
-            err instanceof ApiError
-              ? err.message
-              : 'Unable to load craft designs.',
-          )
-          setDesignsLoading(false)
-        }
+      .catch(() => {
+        // Non-blocking fallback to Design #<id>
       })
 
     return () => controller.abort()
-  }, [designsTick])
+  }, [])
 
   const designMap = useMemo(() => {
     const map = new Map()
@@ -125,11 +127,19 @@ export function SellerProductsPage() {
     setRefreshTick((prev) => prev + 1)
   }, [])
 
-  const triggerDesignsReload = useCallback(() => {
-    setDesignsLoading(true)
-    setDesignsError(null)
-    setDesignsTick((prev) => prev + 1)
-  }, [])
+  function handleDismissFeedback() {
+    setLocalFeedback('')
+    if (location.state?.feedback) {
+      navigate(location.pathname, { replace: true, state: null })
+    }
+  }
+
+  function handleOfferUpdated(_updatedOffer, feedbackMessage) {
+    if (feedbackMessage) {
+      setLocalFeedback(feedbackMessage)
+    }
+    triggerOffersReload()
+  }
 
   function handleFilterChange(nextStatus) {
     if (nextStatus === statusFilter) return
@@ -139,25 +149,26 @@ export function SellerProductsPage() {
     setOffset(0)
   }
 
+  function handleVisibilityFilterChange(nextVisibility) {
+    if (nextVisibility === visibilityFilter) return
+    setOffersLoading(true)
+    setOffersError(null)
+    setVisibilityFilter(nextVisibility)
+    setOffset(0)
+  }
+
+  function handleClearFilters() {
+    setOffersLoading(true)
+    setOffersError(null)
+    setStatusFilter('')
+    setVisibilityFilter('')
+    setOffset(0)
+  }
+
   function handlePageChange(nextOffset) {
     setOffersLoading(true)
     setOffersError(null)
     setOffset(nextOffset)
-  }
-
-  function handleFormSuccess(savedOffer, mode) {
-    setFormState(null)
-    if (mode === 'create') {
-      setActionSuccess(
-        `Offer "${savedOffer.title}" (#${savedOffer.offerId}) created with product evidence status "${savedOffer.evidenceLabel}".`,
-      )
-      setOffset(0)
-    } else {
-      setActionSuccess(
-        `Offer "${savedOffer.title}" (#${savedOffer.offerId}) updated. Current evidence status: "${savedOffer.evidenceLabel}".`,
-      )
-    }
-    triggerOffersReload()
   }
 
   const rangeStart = offersData.total === 0 ? 0 : offersData.offset + 1
@@ -181,17 +192,15 @@ export function SellerProductsPage() {
               {profile ? (
                 <SellerStatusBadge status={profile.verificationStatus} />
               ) : null}
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={!isApproved}
-                onClick={() => {
-                  setActionSuccess('')
-                  setFormState({ mode: 'create' })
-                }}
-              >
-                + Create Offer
-              </Button>
+              {isApproved ? (
+                <Button as={Link} to="/seller/offers/new" variant="secondary" size="sm">
+                  + Create Offer
+                </Button>
+              ) : (
+                <Button variant="secondary" size="sm" disabled>
+                  + Create Offer
+                </Button>
+              )}
             </div>
           }
         />
@@ -216,52 +225,79 @@ export function SellerProductsPage() {
             review, and demo-reviewed evidence is not government certification.
           </div>
 
-          {actionSuccess ? (
-            <div className={dashStyles.successBanner} role="status" aria-live="polite">
-              {actionSuccess}
+          {activeFeedback ? (
+            <div
+              className={`${dashStyles.successBanner} ${styles.feedbackBanner}`}
+              role="status"
+              aria-live="polite"
+            >
+              <span>{activeFeedback}</span>
+              <button
+                type="button"
+                className={styles.feedbackDismiss}
+                aria-label="Dismiss confirmation"
+                onClick={handleDismissFeedback}
+              >
+                ✕
+              </button>
             </div>
           ) : null}
         </CardBody>
       </Card>
 
-      {formState ? (
-        <SellerOfferForm
-          mode={formState.mode}
-          initialOffer={formState.offer || null}
-          designs={designs}
-          designsLoading={designsLoading}
-          designsError={designsError}
-          onRetryDesigns={triggerDesignsReload}
-          onSuccess={handleFormSuccess}
-          onCancel={() => setFormState(null)}
-        />
-      ) : null}
-
       <div className={styles.toolbar}>
-        <div
-          className={styles.filterGroup}
-          role="group"
-          aria-label="Filter offers by evidence status"
-        >
-          {OFFER_STATUS_FILTERS.map((filter) => {
-            const active = statusFilter === filter.value
-            return (
-              <button
-                key={filter.value || 'all'}
-                type="button"
-                className={[
-                  styles.filterButton,
-                  active ? styles.filterButtonActive : '',
-                ]
-                  .filter(Boolean)
-                  .join(' ')}
-                aria-pressed={active}
-                onClick={() => handleFilterChange(filter.value)}
-              >
-                {filter.label}
-              </button>
-            )
-          })}
+        <div className={styles.filtersStack}>
+          <div
+            className={styles.filterGroup}
+            role="group"
+            aria-label="Filter offers by listing visibility"
+          >
+            {VISIBILITY_FILTERS.map((filter) => {
+              const active = visibilityFilter === filter.value
+              return (
+                <button
+                  key={filter.value || 'all-listings'}
+                  type="button"
+                  className={[
+                    styles.filterButton,
+                    active ? styles.filterButtonActive : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                  aria-pressed={active}
+                  onClick={() => handleVisibilityFilterChange(filter.value)}
+                >
+                  {filter.label}
+                </button>
+              )
+            })}
+          </div>
+
+          <div
+            className={styles.filterGroup}
+            role="group"
+            aria-label="Filter offers by evidence status"
+          >
+            {OFFER_STATUS_FILTERS.map((filter) => {
+              const active = statusFilter === filter.value
+              return (
+                <button
+                  key={filter.value || 'all'}
+                  type="button"
+                  className={[
+                    styles.filterButton,
+                    active ? styles.filterButtonActive : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                  aria-pressed={active}
+                  onClick={() => handleFilterChange(filter.value)}
+                >
+                  {filter.label}
+                </button>
+              )
+            })}
+          </div>
         </div>
 
         {!offersLoading && !offersError && offersData.total > 0 ? (
@@ -295,17 +331,17 @@ export function SellerProductsPage() {
           }
         />
       ) : offersData.items.length === 0 ? (
-        statusFilter ? (
+        statusFilter || visibilityFilter ? (
           <EmptyState
-            title="No offers match the selected status filter."
-            description="Try clearing the filter to view all offers in your workshop."
+            title="No offers match the selected filters."
+            description="Try clearing the active visibility or evidence filters to view all workshop offers."
             action={
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => handleFilterChange('')}
+                onClick={handleClearFilters}
               >
-                Clear Filter
+                Clear Filters
               </Button>
             }
           />
@@ -319,11 +355,7 @@ export function SellerProductsPage() {
             }
             action={
               isApproved ? (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => setFormState({ mode: 'create' })}
-                >
+                <Button as={Link} to="/seller/offers/new" variant="secondary" size="sm">
                   + Create Offer
                 </Button>
               ) : null
@@ -338,10 +370,8 @@ export function SellerProductsPage() {
                 key={offer.offerId}
                 offer={offer}
                 design={designMap.get(offer.designId)}
-                onEdit={(selected) => {
-                  setActionSuccess('')
-                  setFormState({ mode: 'edit', offer: selected })
-                }}
+                canManageVisibility={isApproved}
+                onOfferUpdated={handleOfferUpdated}
               />
             ))}
           </div>

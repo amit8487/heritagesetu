@@ -8,13 +8,14 @@ import {
   ErrorState,
   LoadingIndicator,
   SellerStatusBadge,
-  StatusBadge,
 } from '../../components/ui'
+import { SellerAvatar } from './SellerAvatar.jsx'
 import { formatReviewedTimestamp, getVerificationGuidance } from './sellerApi.js'
 import styles from './SellerDashboard.module.css'
 
 export function SellerOverviewPage() {
-  const { profile, isLoading, error, reload } = useOutletContext()
+  const { profile, isLoading, error, reload, refreshProfile } = useOutletContext()
+  const handleCheckStatus = refreshProfile || reload
 
   if (isLoading && !profile) {
     return (
@@ -52,16 +53,27 @@ export function SellerOverviewPage() {
   )
   const reviewedLabel = formatReviewedTimestamp(profile.reviewedAt)
   const originLine = [profile.craft, profile.district].filter(Boolean).join(' · ')
+  const isApproved = profile.verificationStatus === 'approved'
+  const isRejected = profile.verificationStatus === 'rejected'
 
   return (
     <div className={styles.pageStack}>
       <section className={styles.heroBanner} aria-labelledby="seller-overview-heading">
-        <div className={styles.heroMeta}>
-          <p className={styles.heroEyebrow}>ODOP Artisan Workspace</p>
-          <h1 id="seller-overview-heading" className={styles.heroTitle}>
-            {profile.name}
-          </h1>
-          {originLine ? <p className={styles.heroSubtitle}>{originLine}</p> : null}
+        <div className={styles.heroIdentity}>
+          <SellerAvatar
+            name={profile.name}
+            email={profile.email}
+            imageUrl={profile.profileImageUrl}
+            size="xl"
+            ring
+          />
+          <div className={styles.heroMeta}>
+            <p className={styles.heroEyebrow}>ODOP Artisan Workspace</p>
+            <h1 id="seller-overview-heading" className={styles.heroTitle}>
+              {profile.name}
+            </h1>
+            {originLine ? <p className={styles.heroSubtitle}>{originLine}</p> : null}
+          </div>
         </div>
 
         <div className={styles.heroActions}>
@@ -69,11 +81,11 @@ export function SellerOverviewPage() {
           <Button
             variant="outline"
             size="sm"
-            onClick={reload}
+            onClick={handleCheckStatus}
             loading={isLoading}
-            loadingText="Refreshing…"
+            loadingText="Checking…"
           >
-            Refresh Status
+            {isApproved ? 'Refresh Status' : 'Check Approval Status'}
           </Button>
         </div>
       </section>
@@ -113,71 +125,38 @@ export function SellerOverviewPage() {
           </div>
         </CardBody>
         <CardFooter>
-          <Button as={Link} to="/seller/profile" variant="secondary" size="sm">
-            View Full Profile
-          </Button>
+          {isApproved ? (
+            <Button as={Link} to="/seller/profile" variant="secondary" size="sm">
+              View Full Profile
+            </Button>
+          ) : isRejected ? (
+            <>
+              <Button as={Link} to="/seller/profile" variant="secondary" size="sm">
+                Update Profile &amp; Reapply
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleCheckStatus}
+                loading={isLoading}
+                loadingText="Checking…"
+              >
+                Check Approval Status
+              </Button>
+            </>
+          ) : (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={handleCheckStatus}
+              loading={isLoading}
+              loadingText="Checking…"
+            >
+              Check Approval Status
+            </Button>
+          )}
         </CardFooter>
       </Card>
-
-      <div className={styles.cardsGrid}>
-        <Card as="section" accent="forest" interactive>
-          <CardHeader
-            title="My Profile"
-            subtitle="Verified artisan details"
-            action={<StatusBadge kind="info" status="approved" label="Live" />}
-          />
-          <CardBody>
-            <p className={styles.moduleSummary}>
-              Inspect your workshop name, craft district, personal story, credential
-              summary, and administrator verification record.
-            </p>
-          </CardBody>
-          <CardFooter>
-            <Button as={Link} to="/seller/profile" variant="secondary" size="sm">
-              Open Profile
-            </Button>
-          </CardFooter>
-        </Card>
-
-        <Card as="section" accent="gold">
-          <CardHeader
-            title="My Products"
-            subtitle="Craft offers &amp; evidence"
-            action={<StatusBadge kind="info" status="info" label="In Progress" />}
-          />
-          <CardBody>
-            <p className={styles.moduleSummary}>
-              Unavailable during the current development phase. Once enabled, you will
-              publish craft offers, update pricing/stock, and track product evidence
-              reviews here.
-            </p>
-          </CardBody>
-          <CardFooter>
-            <Button as={Link} to="/seller/products" variant="outline" size="sm">
-              View Module Scope
-            </Button>
-          </CardFooter>
-        </Card>
-
-        <Card as="section" accent="forest" interactive>
-          <CardHeader
-            title="Orders"
-            subtitle="Workshop fulfillment"
-            action={<StatusBadge kind="info" status="approved" label="Live" />}
-          />
-          <CardBody>
-            <p className={styles.moduleSummary}>
-              View customer order line items placed for your craft offers without
-              exposing buyer personal details.
-            </p>
-          </CardBody>
-          <CardFooter>
-            <Button as={Link} to="/seller/orders" variant="secondary" size="sm">
-              Open Orders
-            </Button>
-          </CardFooter>
-        </Card>
-      </div>
     </div>
   )
 }

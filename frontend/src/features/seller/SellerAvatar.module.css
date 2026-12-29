@@ -1,0 +1,61 @@
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  user-select: none;
+  font-family: var(--hs-font-serif);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.sm {
+  width: 2.375rem;
+  height: 2.375rem;
+  font-size: var(--hs-text-sm);
+}
+
+.lg {
+  width: 4.25rem;
+  height: 4.25rem;
+  font-size: var(--hs-text-xl);
+}
+
+.xl {
+  width: 5rem;
+  height: 5rem;
+  font-size: var(--hs-text-2xl);
+}
+
+.initialsFallback {
+  background-color: var(--hs-color-gold-soft);
+  color: var(--hs-color-forest);
+  border: 1px solid rgba(187, 150, 85, 0.55);
+}
+
+.hasImage {
+  background-color: var(--hs-color-surface-alt);
+  border: var(--hs-border-hairline);
+}
+
+.ring {
+  border: 2px solid rgba(246, 238, 220, 0.75);
+  box-shadow: var(--hs-shadow-sm);
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+@media (max-width: 720px) {
+  .xl {
+    width: 4rem;
+    height: 4rem;
+    font-size: var(--hs-text-xl);
+  }
+}

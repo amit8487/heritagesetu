@@ -9,7 +9,6 @@ import {
   EmptyState,
   ErrorState,
   LoadingIndicator,
-  SellerStatusBadge,
   StatusBadge,
 } from '../../components/ui'
 import { ApiError } from '../../services/apiClient.js'
@@ -19,7 +18,6 @@ import {
   formatInr,
   formatReviewedTimestamp,
 } from './sellerApi.js'
-import dashStyles from './SellerDashboard.module.css'
 import styles from './SellerOrdersPage.module.css'
 
 function renderOrderStatusBadge(orderStatus) {
@@ -86,51 +84,15 @@ export function SellerOrdersPage() {
 
   return (
     <div className={styles.pageStack}>
-      <Card as="section" accent="forest" aria-labelledby="seller-orders-heading">
-        <CardHeader
-          headingAs="h1"
-          headingId="seller-orders-heading"
-          title="Orders"
-          subtitle="View customer order line items placed for your craft offers."
-          action={
-            <div className={dashStyles.headerActions}>
-              {profile ? (
-                <SellerStatusBadge status={profile.verificationStatus} />
-              ) : null}
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={handleRefresh}
-                disabled={isLoading}
-                loading={isLoading}
-                loadingText="Refreshing…"
-              >
-                Refresh
-              </Button>
-            </div>
-          }
-        />
-
-        <CardBody>
-          {profile && !isApproved ? (
-            <div className={dashStyles.warningBanner} role="status">
-              <strong>
-                {profile.verificationStatus === 'rejected'
-                  ? 'Account verification rejected:'
-                  : 'Account verification pending:'}
-              </strong>{' '}
-              New orders occur once your seller account is approved and your craft
-              offers are published. Any historical order line items for your workshop
-              still appear below.
-            </div>
-          ) : null}
-
-          <div className={dashStyles.phaseBanner} role="note">
-            Only seller-owned order line items are displayed here. Customer personal
-            details (PII) are intentionally omitted to protect buyer privacy.
-          </div>
-        </CardBody>
-      </Card>
+      <header className={styles.pageHeader} aria-labelledby="seller-orders-heading">
+        <h1 id="seller-orders-heading" className={styles.pageTitle}>
+          Orders
+        </h1>
+        <p className={styles.pageSubtitle}>
+          View customer order line items placed for your craft offers. Customer
+          personal details are intentionally omitted.
+        </p>
+      </header>
 
       <div className={styles.toolbar}>
         <div
@@ -193,15 +155,20 @@ export function SellerOrdersPage() {
         />
       ) : totalCount === 0 ? (
         <EmptyState
-          title="No orders have been placed for your offers yet."
+          title="No orders yet"
           description={
             isApproved
-              ? 'When buyers order your published craft offers, their line items will appear here.'
+              ? 'Order line items for your craft offers will appear here once placed.'
               : 'New orders will appear here after your account is approved and offers are published.'
           }
           action={
-            <Button as={Link} to="/seller/products" variant="secondary" size="sm">
-              Manage My Products
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleRefresh}
+              disabled={isLoading}
+            >
+              Refresh
             </Button>
           }
         />

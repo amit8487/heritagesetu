@@ -29,13 +29,6 @@ export function SellerReviewDetail({
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   useEffect(() => {
-    setReason('')
-    setReasonError('')
-    setPendingDecision(null)
-    setSubmitError(null)
-  }, [seller?.publicId])
-
-  useEffect(() => {
     function handleKeyDown(event) {
       if (event.key === 'Escape' && !isSubmitting) {
         onClose()

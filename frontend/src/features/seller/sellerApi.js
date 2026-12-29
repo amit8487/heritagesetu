@@ -1,4 +1,5 @@
-import { apiClient } from '../../services/apiClient.js'
+import { ApiError, apiClient } from '../../services/apiClient.js'
+import { API_BASE_URL } from '../../utils/config.js'
 
 const VALID_VERIFICATION_STATUSES = new Set(['pending', 'approved', 'rejected'])
 const VALID_EVIDENCE_STATUSES = new Set(['pending', 'reviewed', 'rejected'])
@@ -15,6 +16,38 @@ export const ORDER_STATUS_FILTERS = [
   { value: 'placed', label: 'Placed' },
   { value: 'cancelled', label: 'Cancelled' },
 ]
+
+export function resolveMediaUrl(rawPath) {
+  if (typeof rawPath !== 'string') {
+    return null
+  }
+  const trimmed = rawPath.trim()
+  if (!trimmed) {
+    return null
+  }
+  if (/^https?:\/\//i.test(trimmed)) {
+    return trimmed
+  }
+  const normalizedPath = trimmed.startsWith('/') ? trimmed : `/${trimmed}`
+  return `${API_BASE_URL}${normalizedPath}`
+}
+
+export function getSellerInitials(name, fallbackEmail = '') {
+  const cleanName = typeof name === 'string' ? name.trim() : ''
+  if (cleanName) {
+    const parts = cleanName.split(/\s+/).filter(Boolean)
+    if (parts.length >= 2) {
+      return `${parts[0][0]}${parts[1][0]}`.toUpperCase()
+    }
+    return parts[0].slice(0, 2).toUpperCase()
+  }
+  const emailLocal =
+    typeof fallbackEmail === 'string' ? fallbackEmail.trim().split('@')[0] : ''
+  if (emailLocal) {
+    return emailLocal.slice(0, 2).toUpperCase()
+  }
+  return 'S'
+}
 
 /**
  * Normalize the payload from GET /seller/me or PATCH /seller/me into safe display-ready values
@@ -34,6 +67,11 @@ export function normalizeSellerProfile(raw) {
     ? rawStatus
     : 'pending'
 
+  const rawAvatarPath =
+    typeof raw.profile_image_url === 'string' && raw.profile_image_url.trim()
+      ? raw.profile_image_url.trim()
+      : null
+
   return {
     publicId: typeof raw.public_id === 'string' ? raw.public_id.trim() : '',
     name: typeof raw.name === 'string' && raw.name.trim() ? raw.name.trim() : 'Artisan Workshop',
@@ -43,11 +81,21 @@ export function normalizeSellerProfile(raw) {
     personalStory: typeof raw.personal_story === 'string' ? raw.personal_story.trim() : '',
     credentialSummary:
       typeof raw.credential_summary === 'string' ? raw.credential_summary.trim() : '',
+    profileImagePath: rawAvatarPath,
+    profileImageUrl: resolveMediaUrl(rawAvatarPath),
     verificationStatus,
     reviewedAt: typeof raw.reviewed_at === 'string' && raw.reviewed_at.trim() ? raw.reviewed_at : null,
     reviewReason:
       typeof raw.review_reason === 'string' && raw.review_reason.trim()
         ? raw.review_reason.trim()
+        : null,
+    designReviewStatus:
+      raw.design_review_status === 'pending' || raw.design_review_status === 'rejected'
+        ? raw.design_review_status
+        : 'approved',
+    designReviewReason:
+      typeof raw.design_review_reason === 'string' && raw.design_review_reason.trim()
+        ? raw.design_review_reason.trim()
         : null,
   }
 }
@@ -75,7 +123,18 @@ export function normalizeSellerOffer(raw) {
     material: typeof raw.material === 'string' ? raw.material : '',
     priceInr: Number(raw.price_inr),
     stock: Number(raw.stock),
-    imageUrl: typeof raw.image_url === 'string' && raw.image_url.trim() ? raw.image_url.trim() : '',
+    isListed: raw.is_listed !== false,
+    rawImageUrl: typeof raw.image_url === 'string' && raw.image_url.trim() ? raw.image_url.trim() : '',
+    imageUrl: resolveMediaUrl(raw.image_url) || '',
+    images: Array.isArray(raw.images)
+      ? raw.images.map((img) => ({
+          imageId: Number(img.image_id),
+          rawImageUrl: typeof img.image_url === 'string' ? img.image_url : '',
+          imageUrl: resolveMediaUrl(img.image_url) || '',
+          sortOrder: Number(img.sort_order ?? 0),
+          isCover: Boolean(img.is_cover),
+        }))
+      : [],
     evidenceSummary:
       typeof raw.evidence_summary === 'string' && raw.evidence_summary.trim()
         ? raw.evidence_summary.trim()
@@ -95,6 +154,14 @@ export function normalizeSellerOffer(raw) {
     reviewReason:
       typeof raw.review_reason === 'string' && raw.review_reason.trim()
         ? raw.review_reason.trim()
+        : null,
+    designReviewStatus:
+      raw.design_review_status === 'pending' || raw.design_review_status === 'rejected'
+        ? raw.design_review_status
+        : 'approved',
+    designReviewReason:
+      typeof raw.design_review_reason === 'string' && raw.design_review_reason.trim()
+        ? raw.design_review_reason.trim()
         : null,
   }
 }
@@ -160,15 +227,36 @@ export async function updateSellerProfile(payload) {
   return normalizeSellerProfile(updated)
 }
 
+export async function uploadSellerAvatar(file) {
+  const formData = new FormData()
+  formData.append('file', file)
+  const updated = await apiClient.request('/seller/me/avatar', {
+    method: 'PUT',
+    body: formData,
+  })
+  return normalizeSellerProfile(updated)
+}
+
+export async function deleteSellerAvatar() {
+  const updated = await apiClient.request('/seller/me/avatar', {
+    method: 'DELETE',
+  })
+  return normalizeSellerProfile(updated)
+}
+
 export async function fetchSellerOffers({
   limit = 20,
   offset = 0,
   status,
+  isListed,
   signal,
 } = {}) {
   const params = { limit, offset }
   if (status) {
     params.status = status
+  }
+  if (typeof isListed === 'boolean') {
+    params.is_listed = String(isListed)
   }
   const payload = await apiClient.get('/seller/offers', { params, signal })
   const items = Array.isArray(payload?.items)
@@ -185,6 +273,29 @@ export async function fetchSellerOffers({
   }
 }
 
+export async function fetchSellerOfferById(offerId, { signal } = {}) {
+  const rawId = typeof offerId === 'number' ? String(offerId) : String(offerId ?? '').trim()
+  if (!/^\d+$/.test(rawId)) {
+    throw new ApiError({
+      message: 'Offer not found or you do not have access to edit it.',
+      status: 404,
+      code: 'NOT_FOUND',
+    })
+  }
+
+  const numericOfferId = Number(rawId)
+  if (!Number.isSafeInteger(numericOfferId) || numericOfferId <= 0) {
+    throw new ApiError({
+      message: 'Offer not found or you do not have access to edit it.',
+      status: 404,
+      code: 'NOT_FOUND',
+    })
+  }
+
+  const raw = await apiClient.get(`/seller/offers/${numericOfferId}`, { signal })
+  return normalizeSellerOffer(raw)
+}
+
 export async function createSellerOffer(payload) {
   const created = await apiClient.post('/seller/offers', payload)
   return normalizeSellerOffer(created)
@@ -195,6 +306,51 @@ export async function updateSellerOffer(offerId, payload) {
   return normalizeSellerOffer(updated)
 }
 
+export async function updateSellerOfferVisibility(offerId, isListed) {
+  const updated = await apiClient.patch(`/seller/offers/${offerId}`, {
+    is_listed: Boolean(isListed),
+  })
+  return normalizeSellerOffer(updated)
+}
+
+export async function uploadOfferImage(offerId, file) {
+  const formData = new FormData()
+  formData.append('file', file)
+  const updated = await apiClient.request(`/seller/offers/${offerId}/images`, {
+    method: 'POST',
+    body: formData,
+  })
+  return normalizeSellerOffer(updated)
+}
+
+export async function setOfferCoverImage(offerId, imageId) {
+  const updated = await apiClient.patch(
+    `/seller/offers/${offerId}/images/${imageId}/cover`,
+    {},
+  )
+  return normalizeSellerOffer(updated)
+}
+
+export async function reorderOfferImages(offerId, imageIds, coverImageId = null) {
+  const body = { image_ids: imageIds }
+  if (coverImageId !== null && coverImageId !== undefined) {
+    body.cover_image_id = coverImageId
+  }
+  const updated = await apiClient.patch(
+    `/seller/offers/${offerId}/images/order`,
+    body,
+  )
+  return normalizeSellerOffer(updated)
+}
+
+export async function deleteOfferImage(offerId, imageId) {
+  const updated = await apiClient.request(
+    `/seller/offers/${offerId}/images/${imageId}`,
+    { method: 'DELETE' },
+  )
+  return normalizeSellerOffer(updated)
+}
+
 export async function fetchCatalogDesigns({ signal } = {}) {
   const payload = await apiClient.get('/designs', { signal })
   if (!Array.isArray(payload)) {
@@ -202,10 +358,20 @@ export async function fetchCatalogDesigns({ signal } = {}) {
   }
   return payload.map((item) => ({
     designId: Number(item.design_id),
+    title:
+      typeof item.title === 'string' && item.title.trim() ? item.title.trim() : null,
     craftName: typeof item.craft_name === 'string' ? item.craft_name : '',
     district: typeof item.district === 'string' ? item.district : '',
     description: typeof item.description === 'string' ? item.description : '',
   }))
+}
+
+export async function submitNewSellerProduct(payload) {
+  const created = await apiClient.post('/seller/products/new', payload)
+  return {
+    design: created?.design || null,
+    offer: normalizeSellerOffer(created?.offer),
+  }
 }
 
 export function normalizeSellerOrderItem(raw) {

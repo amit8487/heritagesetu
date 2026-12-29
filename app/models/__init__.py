@@ -8,6 +8,7 @@ from app.models.guide_memory import (
 )
 from app.models.order import Order, OrderItem, OrderStatus, utc_now
 from app.models.product_offer import ProductEvidenceStatus, ProductOffer
+from app.models.product_offer_image import ProductOfferImage
 
 __all__ = [
     "Artisan",
@@ -21,6 +22,7 @@ __all__ = [
     "OrderStatus",
     "ProductEvidenceStatus",
     "ProductOffer",
+    "ProductOfferImage",
     "SellerVerificationStatus",
     "utc_now",
 ]

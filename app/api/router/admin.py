@@ -6,9 +6,13 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 
 from app.api.dependencies import AdminIdentity, get_session, require_admin
 from app.schemas.admin import (
+    AdminDesignVerifyRequest,
+    AdminDesignVerifyResponse,
     AdminOfferDetail,
     AdminOfferVerifyRequest,
     AdminOfferVerifyResponse,
+    AdminPendingDesignItem,
+    AdminPendingDesignsResponse,
     AdminPendingOffersResponse,
     AdminSellerDetail,
     AdminSellerSummary,
@@ -88,3 +92,40 @@ async def verify_offer_route(
 ) -> AdminOfferVerifyResponse:
     """Review or reject an individual offer's synthetic demo evidence."""
     return await admin_service.verify_offer(session, admin, offer_id, payload)
+
+
+@router.get("/admin/designs/pending", response_model=AdminPendingDesignsResponse)
+async def list_pending_designs_route(
+    _admin: Annotated[AdminIdentity, Depends(require_admin)],
+    session: Annotated[AsyncSession, Depends(get_session)],
+    limit: int = Query(default=20, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+) -> AdminPendingDesignsResponse:
+    """List paginated seller-submitted craft designs awaiting admin review."""
+    return await admin_service.list_pending_designs(
+        session, limit=limit, offset=offset
+    )
+
+
+@router.get("/admin/designs/{design_id}", response_model=AdminPendingDesignItem)
+async def get_admin_design_detail_route(
+    design_id: int,
+    _admin: Annotated[AdminIdentity, Depends(require_admin)],
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> AdminPendingDesignItem:
+    """Inspect a seller-submitted craft design awaiting review."""
+    return await admin_service.get_design_detail_or_404(session, design_id)
+
+
+@router.patch(
+    "/admin/designs/{design_id}/verify",
+    response_model=AdminDesignVerifyResponse,
+)
+async def verify_design_route(
+    design_id: int,
+    payload: AdminDesignVerifyRequest,
+    admin: Annotated[AdminIdentity, Depends(require_admin)],
+    session: Annotated[AsyncSession, Depends(get_session)],
+) -> AdminDesignVerifyResponse:
+    """Approve or reject a seller-submitted craft design without auto-verifying offers."""
+    return await admin_service.verify_design(session, admin, design_id, payload)

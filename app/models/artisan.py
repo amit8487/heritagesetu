@@ -36,6 +36,7 @@ class Artisan(SQLModel, table=True):
     craft: str = Field(index=True, max_length=120)
     personal_story: str = Field(default="")
     credential_summary: str = Field(default="")
+    profile_image_url: str | None = Field(default=None, max_length=500)
     verification_status: SellerVerificationStatus = Field(
         default=SellerVerificationStatus.PENDING,
         index=True,

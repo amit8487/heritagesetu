@@ -31,14 +31,6 @@ export function OfferReviewDetail({
   const [imageBroken, setImageBroken] = useState(false)
 
   useEffect(() => {
-    setReason('')
-    setReasonError('')
-    setPendingDecision(null)
-    setSubmitError(null)
-    setImageBroken(false)
-  }, [offer?.offerId])
-
-  useEffect(() => {
     function handleKeyDown(event) {
       if (event.key === 'Escape' && !isSubmitting) {
         onClose()
