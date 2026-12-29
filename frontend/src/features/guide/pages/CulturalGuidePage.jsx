@@ -45,7 +45,12 @@ export function CulturalGuidePage() {
 
   useEffect(() => {
     if (messages.length === 0 && !isSubmitting && !requestError) return
-    threadEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
+    const prefersReduced =
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+    threadEndRef.current?.scrollIntoView({
+      behavior: prefersReduced ? 'auto' : 'smooth',
+      block: 'end',
+    })
   }, [messages.length, isSubmitting, requestError])
 
   const sendQuestion = useCallback(

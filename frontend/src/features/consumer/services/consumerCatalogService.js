@@ -1,8 +1,10 @@
 import { apiClient, ApiError } from '../../../services/apiClient.js'
+import { filterDesignsBySearch } from '../utils/catalogSearch.js'
 import { toCraftSlug } from '../utils/craftSlug.js'
 
 const KNOWN_ODOP_CRAFT_CATEGORIES = [
   'Banarasi Saree',
+  'Kannauj Attar',
   'Lucknow Chikankari',
   'Moradabad Brassware',
   'Khurja Pottery',
@@ -506,4 +508,27 @@ export function groupDesignsByCategory(designs) {
       }
     })
     .sort((a, b) => collator.compare(a.craft, b.craft))
+}
+
+/**
+ * Fetch real craft designs from GET /designs and apply normalized synonym-aware
+ * search filtering across designs and grouped ODOP categories.
+ */
+export async function searchCraftCatalog({
+  query = '',
+  district = '',
+  craft = '',
+  signal,
+} = {}) {
+  const designs = await fetchCraftDesigns({ signal, craft })
+  const matchingDesigns = filterDesignsBySearch(designs, { query, district })
+  const categories = groupDesignsByCategory(designs)
+  const matchingCategories = groupDesignsByCategory(matchingDesigns)
+
+  return {
+    designs,
+    categories,
+    matchingDesigns,
+    matchingCategories,
+  }
 }

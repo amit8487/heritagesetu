@@ -50,14 +50,14 @@ function OfferDetailSkeleton() {
       aria-label="Loading offer details"
     >
       <div className={styles.skeletonBreadcrumb} />
-      <div className={styles.layoutGrid}>
-        <div className={styles.leftColumn}>
+      <div className={styles.skeletonLayout}>
+        <div className={styles.skeletonLeftCol}>
           <div className={styles.skeletonMedia} />
           <div className={styles.skeletonLineLg} />
           <div className={styles.skeletonLineMd} />
           <div className={styles.skeletonCard} />
         </div>
-        <div className={styles.rightColumn}>
+        <div className={styles.skeletonRightCol}>
           <div className={styles.skeletonPanel} />
         </div>
       </div>
@@ -88,8 +88,10 @@ function OfferDetailContent({ offerId }) {
   const [orderError, setOrderError] = useState('')
   const [orderErrorStatus, setOrderErrorStatus] = useState(null)
   const [orderConfirmation, setOrderConfirmation] = useState(null)
+  const [showStickyPurchaseBar, setShowStickyPurchaseBar] = useState(false)
 
   const orderAbortRef = useRef(null)
+  const orderPanelRef = useRef(null)
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' })
@@ -100,6 +102,35 @@ function OfferDetailContent({ offerId }) {
       orderAbortRef.current?.abort()
     }
   }, [])
+
+  useEffect(() => {
+    if (offerStatus !== 'ready' || orderConfirmation) {
+      return undefined
+    }
+
+    let frameId = null
+    const updateStickyVisibility = () => {
+      frameId = null
+      const panelEl = orderPanelRef.current
+      if (!panelEl) return
+      const rect = panelEl.getBoundingClientRect()
+      setShowStickyPurchaseBar(rect.bottom < 84)
+    }
+
+    const scheduleCheck = () => {
+      if (frameId !== null) return
+      frameId = window.requestAnimationFrame(updateStickyVisibility)
+    }
+
+    window.addEventListener('scroll', scheduleCheck, { passive: true })
+    window.addEventListener('resize', scheduleCheck, { passive: true })
+
+    return () => {
+      if (frameId !== null) window.cancelAnimationFrame(frameId)
+      window.removeEventListener('scroll', scheduleCheck)
+      window.removeEventListener('resize', scheduleCheck)
+    }
+  }, [offerStatus, orderConfirmation])
 
   const loadOfferAndContext = useCallback(
     (signal) =>
@@ -251,14 +282,13 @@ function OfferDetailContent({ offerId }) {
   const designUrl = offer.design_id ? `/crafts/${offer.design_id}` : '/crafts'
   const district = artisanProfile?.district || designDetail?.district || offer.district
 
-  const editorialMedia = getEditorialCraftContextMedia(
-    {
-      craft_category: craftCategory,
-      craft_name: offer.craft_name,
-      district,
-    },
-    0,
-  )
+  const editorialMedia = getEditorialCraftContextMedia({
+    design_id: offer.design_id,
+    craft_category: craftCategory,
+    design_title: designTitle,
+    craft_name: offer.craft_name,
+    district,
+  })
   const hasBackendImage = Boolean(offer.image_url) && !imageFailed
   const imageSrc = hasBackendImage ? offer.image_url : editorialMedia.src
   const imageAlt = hasBackendImage
@@ -382,10 +412,30 @@ function OfferDetailContent({ offerId }) {
     }
   }
 
+  const handleScrollToOrderPanel = () => {
+    const panelEl = orderPanelRef.current
+    if (!panelEl) return
+    const prefersReduced =
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+    panelEl.scrollIntoView({
+      behavior: prefersReduced ? 'auto' : 'smooth',
+      block: 'center',
+    })
+    const primaryTarget = panelEl.querySelector(
+      'button[type="submit"], a[href], input[type="number"]',
+    )
+    if (primaryTarget instanceof HTMLElement) {
+      primaryTarget.focus({ preventScroll: true })
+    }
+  }
+
   const confirmedLineItem = orderConfirmation?.items?.[0] || null
   const confirmedQty = confirmedLineItem?.quantity ?? clampedQuantity
   const formattedCreatedAt = formatReadableTimestamp(
     orderConfirmation?.created_at,
+  )
+  const shouldShowStickyBar = Boolean(
+    showStickyPurchaseBar && !orderConfirmation && offerStatus === 'ready',
   )
 
   return (
@@ -431,187 +481,74 @@ function OfferDetailContent({ offerId }) {
         </ol>
       </nav>
 
-      {/* Main 2-Column Editorial Offer Layout */}
+      {/* Main 2-Column Editorial Layout on Desktop / Purchase-Priority Flow on Mobile */}
       <div className={styles.layoutGrid}>
-        {/* Left Column: Imagery, Craft Specifications, Artisan Profile, Verification */}
-        <div className={styles.leftColumn}>
-          <figure className={styles.visualCard}>
-            <div className={styles.visualFrame}>
-              <img
-                src={imageSrc}
-                alt={imageAlt}
-                className={styles.visualImage}
-                decoding="async"
-                style={
-                  !hasBackendImage && editorialMedia.objectPosition
-                    ? { objectPosition: editorialMedia.objectPosition }
-                    : undefined
-                }
-                onError={() => {
-                  if (!imageFailed) setImageFailed(true)
-                }}
-              />
-              {!hasBackendImage ? (
-                <span className={styles.visualBadge}>
-                  Representative craft imagery
-                </span>
-              ) : null}
-            </div>
-            <figcaption className={styles.visualCaption}>
-              {hasBackendImage
-                ? `Product imagery supplied for ${offer.artisan_name}'s offer.`
-                : 'Representative craft imagery illustrating regional craft heritage; actual artisan finish may vary.'}
-            </figcaption>
-          </figure>
-
-          <section className={styles.overviewCard} aria-labelledby="offer-heading">
-            <div className={styles.eyebrowRow}>
-              {district ? (
-                <span className={styles.districtEyebrow}>{district}</span>
-              ) : null}
-              <Link to={categoryUrl} className={styles.categoryPill}>
-                {craftCategory}
-              </Link>
-            </div>
-
-            <h1 id="offer-heading" className={styles.title}>
-              {designTitle}
-            </h1>
-
-            {offer.title &&
-            offer.title.toLowerCase() !== designTitle.toLowerCase() ? (
-              <p className={styles.offerSubtitle}>
-                Offer Listing: {offer.title}
-              </p>
+        {/* 1. Framed Product Visual */}
+        <figure className={styles.visualArea}>
+          <div className={styles.visualFrame}>
+            <img
+              src={imageSrc}
+              alt={imageAlt}
+              className={styles.visualImage}
+              decoding="async"
+              style={
+                !hasBackendImage && editorialMedia.objectPosition
+                  ? { objectPosition: editorialMedia.objectPosition }
+                  : undefined
+              }
+              onError={() => {
+                if (!imageFailed) setImageFailed(true)
+              }}
+            />
+            {!hasBackendImage ? (
+              <span className={styles.visualBadge}>
+                Representative craft imagery
+              </span>
             ) : null}
+          </div>
+          <figcaption className={styles.visualCaption}>
+            {hasBackendImage
+              ? `Product imagery supplied for ${offer.artisan_name}'s offer.`
+              : 'Representative craft imagery illustrating regional craft heritage; actual artisan finish may vary.'}
+          </figcaption>
+        </figure>
 
-            {designDetail?.description ? (
-              <p className={styles.description}>{designDetail.description}</p>
+        {/* 2. Craft Title & Seller Summary (Seamless top of Overview on Desktop; right above Purchase Card on Mobile) */}
+        <section
+          className={styles.heroSummaryArea}
+          aria-labelledby="offer-heading"
+        >
+          <div className={styles.eyebrowRow}>
+            {district ? (
+              <span className={styles.districtEyebrow}>{district}</span>
             ) : null}
+            <Link to={categoryUrl} className={styles.categoryPill}>
+              {craftCategory}
+            </Link>
+          </div>
 
-            <dl className={styles.attributeGrid}>
-              <div className={styles.attributeRow}>
-                <dt>Offer Reference</dt>
-                <dd>#{offer.offer_id}</dd>
-              </div>
-              {offer.material ? (
-                <div className={styles.attributeRow}>
-                  <dt>Material &amp; Craft Spec</dt>
-                  <dd>{offer.material}</dd>
-                </div>
-              ) : null}
-              {offer.manufacturing_date ? (
-                <div className={styles.attributeRow}>
-                  <dt>Crafted Date</dt>
-                  <dd>{formatReadableTimestamp(offer.manufacturing_date)}</dd>
-                </div>
-              ) : null}
-              {offer.created_at ? (
-                <div className={styles.attributeRow}>
-                  <dt>Listed On</dt>
-                  <dd>{formatReadableTimestamp(offer.created_at)}</dd>
-                </div>
-              ) : null}
-              {offer.updated_at ? (
-                <div className={styles.attributeRow}>
-                  <dt>Last Updated</dt>
-                  <dd>{formatReadableTimestamp(offer.updated_at)}</dd>
-                </div>
-              ) : null}
-            </dl>
-          </section>
+          <h1 id="offer-heading" className={styles.title}>
+            {designTitle}
+          </h1>
 
-          {/* Artisan & Workshop Card */}
-          <section
-            className={styles.sectionCard}
-            aria-labelledby="artisan-profile-heading"
-          >
-            <div className={styles.cardHeaderRow}>
-              <div>
-                <p className={styles.cardEyebrow}>Artisan &amp; Workshop</p>
-                <h2 id="artisan-profile-heading" className={styles.cardTitle}>
-                  {artisanProfile?.name || offer.artisan_name}
-                </h2>
-              </div>
-              {district ? (
-                <span className={styles.districtTag}>{district}</span>
-              ) : null}
-            </div>
+          {offer.title &&
+          offer.title.toLowerCase() !== designTitle.toLowerCase() ? (
+            <p className={styles.offerSubtitle}>Offer Listing: {offer.title}</p>
+          ) : null}
 
-            {artisanProfile?.craft ? (
-              <p className={styles.cardMetaLine}>
-                Primary craft specialization: {artisanProfile.craft}
-              </p>
-            ) : null}
+          <p className={styles.mobileSellerLine}>
+            Offered by <strong>{offer.artisan_name}</strong>
+            {district ? ` · ${district}` : ''}
+          </p>
+        </section>
 
-            {artisanProfile?.personal_story ? (
-              <p className={styles.cardCopy}>{artisanProfile.personal_story}</p>
-            ) : null}
-
-            {artisanProfile?.credential_summary ? (
-              <p className={styles.cardSubNote}>
-                Submitted profile summary: {artisanProfile.credential_summary}
-              </p>
-            ) : null}
-
-            <div className={styles.cardFooterAction}>
-              <Link to={designUrl} className={styles.compareLink}>
-                {typeof competingArtisanCount === 'number' &&
-                competingArtisanCount > 0
-                  ? `Compare all ${competingArtisanCount} ${competingArtisanCount === 1 ? 'artisan' : 'artisans'} offering this design →`
-                  : 'Compare artisans offering this design →'}
-              </Link>
-            </div>
-          </section>
-
-          {/* Verification & Provenance Transparency Card */}
-          <section
-            className={styles.sectionCard}
-            aria-labelledby="provenance-heading"
-          >
-            <p className={styles.cardEyebrow}>Verification &amp; Provenance</p>
-            <h2 id="provenance-heading" className={styles.cardTitle}>
-              Independent Seller &amp; Product Statuses
-            </h2>
-
-            <div className={styles.statusList}>
-              <div className={styles.statusRow}>
-                <span className={styles.statusLabel}>Seller Approval Status</span>
-                <SellerStatusBadge status={offer.seller_status} />
-              </div>
-              <div className={styles.statusRow}>
-                <span className={styles.statusLabel}>
-                  Product Evidence Status
-                </span>
-                <ProductEvidenceBadge status={offer.product_evidence_status} />
-              </div>
-            </div>
-
-            {offer.evidence_summary ? (
-              <p className={styles.evidenceBox}>
-                <strong>Product evidence note:</strong> {offer.evidence_summary}
-              </p>
-            ) : null}
-
-            <p className={styles.disclaimerNote}>
-              Seller approval confirms artisan account onboarding and does not
-              automatically verify individual products. Demo-reviewed product
-              evidence is not government certification.
-            </p>
-
-            {offer.provenance_url ? (
-              <div className={styles.cardFooterAction}>
-                <Link to={offer.provenance_url} className={styles.provenanceLink}>
-                  Inspect Product Provenance &amp; QR →
-                </Link>
-              </div>
-            ) : null}
-          </section>
-        </div>
-
-        {/* Right Column: Sticky Order Placement Panel */}
+        {/* 3. Order Placement Panel (Sticky Col 2 on Desktop; immediately after Image & Title on Mobile) */}
         <aside className={styles.rightColumn} aria-label="Order placement">
-          <div className={styles.orderPanel}>
+          <div
+            ref={orderPanelRef}
+            id="offer-order-panel"
+            className={styles.orderPanel}
+          >
             {orderConfirmation ? (
               <div
                 className={styles.confirmationBox}
@@ -848,7 +785,165 @@ function OfferDetailContent({ offerId }) {
             )}
           </div>
         </aside>
+
+        {/* 4. Craft Description & Specifications */}
+        <section
+          className={styles.detailsArea}
+          aria-label="Craft description and specifications"
+        >
+          {designDetail?.description ? (
+            <p className={styles.description}>{designDetail.description}</p>
+          ) : null}
+
+          <dl className={styles.attributeGrid}>
+            <div className={styles.attributeRow}>
+              <dt>Offer Reference</dt>
+              <dd>#{offer.offer_id}</dd>
+            </div>
+            {offer.material ? (
+              <div className={styles.attributeRow}>
+                <dt>Material &amp; Craft Spec</dt>
+                <dd>{offer.material}</dd>
+              </div>
+            ) : null}
+            {offer.manufacturing_date ? (
+              <div className={styles.attributeRow}>
+                <dt>Crafted Date</dt>
+                <dd>{formatReadableTimestamp(offer.manufacturing_date)}</dd>
+              </div>
+            ) : null}
+            {offer.created_at ? (
+              <div className={styles.attributeRow}>
+                <dt>Listed On</dt>
+                <dd>{formatReadableTimestamp(offer.created_at)}</dd>
+              </div>
+            ) : null}
+            {offer.updated_at ? (
+              <div className={styles.attributeRow}>
+                <dt>Last Updated</dt>
+                <dd>{formatReadableTimestamp(offer.updated_at)}</dd>
+              </div>
+            ) : null}
+          </dl>
+        </section>
+
+        {/* 5. Artisan & Workshop Card */}
+        <section
+          className={`${styles.sectionCard} ${styles.artisanArea}`}
+          aria-labelledby="artisan-profile-heading"
+        >
+          <div className={styles.cardHeaderRow}>
+            <div>
+              <p className={styles.cardEyebrow}>Artisan &amp; Workshop</p>
+              <h2 id="artisan-profile-heading" className={styles.cardTitle}>
+                {artisanProfile?.name || offer.artisan_name}
+              </h2>
+            </div>
+            {district ? (
+              <span className={styles.districtTag}>{district}</span>
+            ) : null}
+          </div>
+
+          {artisanProfile?.craft ? (
+            <p className={styles.cardMetaLine}>
+              Primary craft specialization: {artisanProfile.craft}
+            </p>
+          ) : null}
+
+          {artisanProfile?.personal_story ? (
+            <p className={styles.cardCopy}>{artisanProfile.personal_story}</p>
+          ) : null}
+
+          {artisanProfile?.credential_summary ? (
+            <p className={styles.cardSubNote}>
+              Submitted profile summary: {artisanProfile.credential_summary}
+            </p>
+          ) : null}
+
+          <div className={styles.cardFooterAction}>
+            <Link to={designUrl} className={styles.compareLink}>
+              {typeof competingArtisanCount === 'number' &&
+              competingArtisanCount > 0
+                ? `Compare all ${competingArtisanCount} ${competingArtisanCount === 1 ? 'artisan' : 'artisans'} offering this design →`
+                : 'Compare artisans offering this design →'}
+            </Link>
+          </div>
+        </section>
+
+        {/* 6. Verification & Provenance Transparency Card */}
+        <section
+          className={`${styles.sectionCard} ${styles.provenanceArea}`}
+          aria-labelledby="provenance-heading"
+        >
+          <p className={styles.cardEyebrow}>Verification &amp; Provenance</p>
+          <h2 id="provenance-heading" className={styles.cardTitle}>
+            Independent Seller &amp; Product Statuses
+          </h2>
+
+          <div className={styles.statusList}>
+            <div className={styles.statusRow}>
+              <span className={styles.statusLabel}>Seller Approval Status</span>
+              <SellerStatusBadge status={offer.seller_status} />
+            </div>
+            <div className={styles.statusRow}>
+              <span className={styles.statusLabel}>
+                Product Evidence Status
+              </span>
+              <ProductEvidenceBadge status={offer.product_evidence_status} />
+            </div>
+          </div>
+
+          {offer.evidence_summary ? (
+            <p className={styles.evidenceBox}>
+              <strong>Product evidence note:</strong> {offer.evidence_summary}
+            </p>
+          ) : null}
+
+          <p className={styles.disclaimerNote}>
+            Seller approval confirms artisan account onboarding and does not
+            automatically verify individual products. Demo-reviewed product
+            evidence is not government certification.
+          </p>
+
+          {offer.provenance_url ? (
+            <div className={styles.cardFooterAction}>
+              <Link to={offer.provenance_url} className={styles.provenanceLink}>
+                Inspect Product Provenance &amp; QR →
+              </Link>
+            </div>
+          ) : null}
+        </section>
       </div>
+
+      {/* Optional Mobile Quick-Return Bar (visible only when scrolled below the main purchase box) */}
+      {shouldShowStickyBar ? (
+        <div
+          className={styles.mobileQuickBar}
+          role="region"
+          aria-label="Quick order summary"
+        >
+          <div className={styles.mobileQuickSummary}>
+            <span className={styles.mobileQuickPrice}>
+              {formatPriceInr(offer.price_inr)}
+            </span>
+            <span className={styles.mobileQuickStock}>
+              {isOutOfStock ? 'Out of stock' : `${stockCount} in stock`}
+            </span>
+          </div>
+          <Button
+            type="button"
+            variant="primary"
+            size="sm"
+            onClick={handleScrollToOrderPanel}
+          >
+            {isOutOfStock
+              ? 'View Details ↑'
+              : !isAuthenticated
+                ? 'Sign In to Order ↑'
+                : 'Order Now ↑'}
+          </Button>
+        </div>
+      ) : null}
     </div>
   )
 }

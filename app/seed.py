@@ -270,7 +270,7 @@ async def seed_rich_odop_demo(session: AsyncSession) -> dict[str, int]:
         ),
         CraftDesign(
             design_id=14,
-            craft_name="Organza Kora Zari Border Banarasi Saree",
+            craft_name="Kora Organza Floral Zari Banarasi Saree",
             district="Varanasi",
             description="Crisp un-degummed kora silk organza saree framed with temple borders and delicate metallic zari pallu bands.",
             cultural_story=(
@@ -281,6 +281,38 @@ async def seed_rich_odop_demo(session: AsyncSession) -> dict[str, int]:
                 {
                     "title": "ODOP Uttar Pradesh - Varanasi Banarasi Silk Saree",
                     "url": "https://odopup.in/en/product/banarasi-saree",
+                }
+            ],
+        ),
+        CraftDesign(
+            design_id=27,
+            craft_name="Khaddi Georgette Zari Banarasi Saree",
+            district="Varanasi",
+            description="Fluid handwoven khaddi georgette saree featuring twisted silk weft ripples accented with silver- and gold-toned zari bands.",
+            cultural_story=(
+                "Tightly twisted silk crepe yarns give khaddi georgette Banarasi sarees a light, breathable drape prized across "
+                "Varanasi ateliers for hand-dyed and zari-bordered festive weaves."
+            ),
+            source_references=[
+                {
+                    "title": "ODOP Uttar Pradesh - Varanasi Banarasi Silk Saree",
+                    "url": "https://odopup.in/en/product/banarasi-saree",
+                }
+            ],
+        ),
+        CraftDesign(
+            design_id=32,
+            craft_name="Kannauj Attar",
+            district="Kannauj",
+            description="Small-batch botanical perfume distilled over wood fires in copper deg stills and condensed into aged sandalwood base oil.",
+            cultural_story=(
+                "Perfumers in Kannauj preserve the traditional hydro-distillation deg-bhapka method, capturing seasonal rose and "
+                "monsoon earth aromatics without synthetic solvents."
+            ),
+            source_references=[
+                {
+                    "title": "ODOP Uttar Pradesh - Kannauj Perfume",
+                    "url": "https://odopup.in/en/product/perfume",
                 }
             ],
         ),
@@ -592,6 +624,21 @@ async def seed_rich_odop_demo(session: AsyncSession) -> dict[str, int]:
             reviewer_id=settings.demo_admin_email,
             review_reason="Synthetic demo seller credentials reviewed",
         ),
+        Artisan(
+            artisan_id=11,
+            public_id="11111111-1111-4111-8111-111111111111",
+            name="Ittr Gharana Kannauj",
+            email="ittr.gharana.demo@example.com",
+            password_hash=demo_hash,
+            district="Kannauj",
+            craft="Kannauj Attar",
+            personal_story="Hereditary Kannauj perfumery collective running copper deg-bhapka stills for seasonal floral and clay distillations.",
+            credential_summary="Synthetic demo Kannauj perfumery guild credential",
+            verification_status=SellerVerificationStatus.APPROVED,
+            reviewed_at=now,
+            reviewer_id=settings.demo_admin_email,
+            review_reason="Synthetic demo seller credentials reviewed",
+        ),
     ]
 
     for artisan in extended_artisans:
@@ -645,9 +692,15 @@ async def seed_rich_odop_demo(session: AsyncSession) -> dict[str, int]:
         # Design 13: Tanchoi Zari Brocade Banarasi Saree (2 comparable offers)
         _offer(108, 1, 13, "Tanchoi Zari Brocade Banarasi Saree", "Fine Satin-Weave Tanchoi Silk", 5400, 4, False, "Not yet reviewed"),
         _offer(109, 2, 13, "Tanchoi Zari Brocade Banarasi Saree", "Silk Tanchoi with Resham Accent", 5900, 3, True, "Demo weave provenance photos reviewed"),
-        # Design 14: Organza Kora Zari Border Banarasi Saree (2 comparable offers)
-        _offer(110, 2, 14, "Organza Kora Zari Border Banarasi Saree", "Un-degummed Kora Silk Organza", 4600, 5, True, "Demo kora weave documentation reviewed"),
-        _offer(111, 1, 14, "Organza Kora Zari Border Banarasi Saree", "Sheer Kora Silk & Zari Temple Border", 4200, 6, False, "Not yet reviewed"),
+        # Design 14: Kora Organza Floral Zari Banarasi Saree (2 comparable offers)
+        _offer(110, 2, 14, "Kora Organza Floral Zari Banarasi Saree", "Un-degummed Kora Silk Organza", 4600, 5, True, "Demo kora weave documentation reviewed"),
+        _offer(111, 1, 14, "Kora Organza Floral Zari Banarasi Saree", "Sheer Kora Silk & Zari Temple Border", 4200, 6, False, "Not yet reviewed"),
+        # Design 27: Khaddi Georgette Zari Banarasi Saree (2 comparable offers)
+        _offer(133, 1, 27, "Khaddi Georgette Zari Banarasi Saree", "Twisted Khaddi Silk Georgette & Silver-Gold Zari", 6400, 4, True, "Demo khaddi warp twist and zari loom inspection reviewed"),
+        _offer(134, 2, 27, "Khaddi Georgette Zari Banarasi Saree", "Handloom Khaddi Georgette with Zari Pallu", 6950, 2, False, "Not yet reviewed"),
+        # Design 32: Kannauj Attar (2 comparable offers)
+        _offer(203, 1, 32, "Kannauj Mitti & Rose Deg-Bhapka Attar", "Damask Rose Distillate in Sandalwood Base", 1650, 8, True, "Demo copper deg distillation batch log reviewed"),
+        _offer(135, 11, 32, "Kannauj Traditional Ruh Gulab Attar", "Hand-Distilled Rose Attar in Aged Mysore Sandalwood Oil", 2100, 5, False, "Not yet reviewed"),
         # Design 15: Lucknow Chikankari — Shadow-Work Mulmul Kurta (2 comparable offers)
         _offer(112, 4, 15, "Shadow-Work Mulmul Kurta", "Hand-Spun Cotton Mulmul", 1850, 7, True, "Demo stitch sample documentation reviewed"),
         _offer(113, 5, 15, "Shadow-Work Mulmul Kurta", "Fine Ivory Voile Cotton", 2150, 4, False, "Not yet reviewed"),

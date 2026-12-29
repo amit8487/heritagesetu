@@ -1,5 +1,7 @@
 <div align="center">
 
+![HeritageSetu](./docs/assets/heritagesetu-readme-banner.png)
+
 # 🪔 HeritageSetu
 
 ### One District One Product (ODOP) & Cultural Heritage Marketplace

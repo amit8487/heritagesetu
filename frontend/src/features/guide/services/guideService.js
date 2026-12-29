@@ -14,6 +14,10 @@ function parseOpaqueProvenanceRoute(provenanceUrl) {
   return trimmed.startsWith('/verify/') ? trimmed : null
 }
 
+function normalizeOptionalMetadata(value) {
+  return typeof value === 'string' && value.trim() ? value.trim() : null
+}
+
 function normalizeGuideSource(raw) {
   if (!raw || typeof raw !== 'object') return null
   const title = typeof raw.title === 'string' ? raw.title.trim() : ''
@@ -25,11 +29,55 @@ function normalizeGuideSource(raw) {
     title: title || 'Cultural Source',
     url: url || null,
     excerpt,
+    craft: normalizeOptionalMetadata(raw.craft || raw.craft_name),
+    district: normalizeOptionalMetadata(raw.district),
     score:
       typeof raw.score === 'number' && Number.isFinite(raw.score)
         ? raw.score
         : null,
   }
+}
+
+/**
+ * Deduplicate identical repeated source chunks within the same assistant turn
+ * (matching title + whitespace-normalized excerpt) while preserving distinct chunks.
+ */
+export function deduplicateGuideSources(sources) {
+  if (!Array.isArray(sources) || sources.length === 0) return []
+
+  const deduped = []
+  const keyToIndex = new Map()
+
+  for (const source of sources) {
+    if (!source || typeof source !== 'object') continue
+
+    const normalizedTitle = String(source.title ?? '')
+      .trim()
+      .toLowerCase()
+    const normalizedExcerpt = String(source.excerpt ?? '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .toLowerCase()
+
+    const dedupeKey = `${normalizedTitle}||${normalizedExcerpt}`
+    const existingIndex = keyToIndex.get(dedupeKey)
+
+    if (existingIndex === undefined) {
+      keyToIndex.set(dedupeKey, deduped.length)
+      deduped.push(source)
+    } else {
+      const existing = deduped[existingIndex]
+      const incomingScore =
+        typeof source.score === 'number' ? source.score : -Infinity
+      const existingScore =
+        typeof existing.score === 'number' ? existing.score : -Infinity
+      if (incomingScore > existingScore) {
+        deduped[existingIndex] = source
+      }
+    }
+  }
+
+  return deduped
 }
 
 function normalizeMatchedOffer(raw) {
@@ -143,12 +191,16 @@ export async function askCulturalGuide({
     })
   }
 
+  const normalizedSources = Array.isArray(data.sources)
+    ? deduplicateGuideSources(
+        data.sources.map(normalizeGuideSource).filter(Boolean),
+      )
+    : []
+
   return {
     conversation_id: data.conversation_id,
     answer: data.answer.trim(),
-    sources: Array.isArray(data.sources)
-      ? data.sources.map(normalizeGuideSource).filter(Boolean)
-      : [],
+    sources: normalizedSources,
     matched_offers: Array.isArray(data.matched_offers)
       ? data.matched_offers.map(normalizeMatchedOffer).filter(Boolean)
       : [],

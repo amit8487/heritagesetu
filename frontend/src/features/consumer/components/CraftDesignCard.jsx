@@ -5,14 +5,13 @@ import styles from './CraftDesignCard.module.css'
 
 export function CraftDesignCard({
   design,
-  index = 0,
   variant = 'grid',
   headingAs: Heading = 'h2',
   ctaLabel = 'View Details',
   className = '',
 }) {
   const [imageFailed, setImageFailed] = useState(false)
-  const editorialMedia = getEditorialCraftContextMedia(design, index)
+  const editorialMedia = getEditorialCraftContextMedia(design)
   const hasBackendImage = Boolean(design?.image_url) && !imageFailed
   const imageSrc = hasBackendImage ? design.image_url : editorialMedia.src
   const displayTitle = design?.design_title || design?.craft_name || ''

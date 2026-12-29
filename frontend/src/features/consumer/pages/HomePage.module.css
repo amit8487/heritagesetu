@@ -1,425 +1,71 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: clamp(3rem, 6vw, 5rem);
+  gap: clamp(1.75rem, 3.2vw, 2.75rem);
 }
 
 /* ==========================================================================
-   Section A: Immersive Hero
+   Compact Explore Crafts Invitation Band (Directly Beneath Chronicles)
    ========================================================================== */
 
-.hero {
-  position: relative;
+.exploreInvite {
   display: flex;
-  align-items: flex-end;
-  min-height: clamp(23rem, 56svh, 35rem);
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--hs-space-5) var(--hs-space-8);
+  padding: clamp(1.5rem, 3.8vw, 2.5rem) clamp(1.5rem, 4vw, 3rem);
+  background-color: var(--hs-color-surface);
+  border: var(--hs-border-hairline);
   border-radius: var(--hs-radius-lg);
-  overflow: hidden;
-  border: 1px solid rgba(187, 150, 85, 0.42);
-  background-color: var(--hs-color-charcoal);
-  box-shadow: var(--hs-shadow-md);
+  box-shadow:
+    inset 0 2px 0 rgba(187, 150, 85, 0.72),
+    var(--hs-shadow-sm);
 }
 
-.heroImage {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-}
-
-.heroScrim {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    95deg,
-    rgba(25, 19, 16, 0.92) 0%,
-    rgba(25, 19, 16, 0.78) 46%,
-    rgba(25, 19, 16, 0.24) 100%
-  );
-}
-
-.heroContent {
-  position: relative;
-  z-index: 1;
-  width: min(39rem, 100%);
-  padding: clamp(1.75rem, 5vw, 3.75rem);
+.exploreInviteContent {
+  flex: 1 1 26rem;
   display: flex;
   flex-direction: column;
-  gap: var(--hs-space-4);
-  animation: hs-hero-enter 520ms var(--hs-ease-standard) both;
+  gap: var(--hs-space-2);
 }
 
-.heroEyebrow {
+.inviteEyebrow {
   margin: 0;
   font-size: var(--hs-text-xs);
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--hs-color-gold-soft);
-}
-
-.heroTitle {
-  margin: 0;
-  font-family: var(--hs-font-serif);
-  font-size: clamp(1.9rem, 4.1vw, 3.1rem);
-  font-weight: 600;
-  line-height: 1.14;
-  color: var(--hs-color-on-dark);
-}
-
-.heroLead {
-  margin: 0;
-  font-size: clamp(0.975rem, 1.3vw, 1.0625rem);
-  line-height: var(--hs-leading-relaxed);
-  color: rgba(255, 253, 248, 0.9);
-  max-width: 34rem;
-}
-
-.heroActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--hs-space-3);
-  margin-top: var(--hs-space-2);
-}
-
-.heroSecondaryCta {
-  background-color: rgba(25, 19, 16, 0.56);
-  border-color: rgba(246, 238, 220, 0.72);
-  color: var(--hs-color-on-dark);
-}
-
-.heroSecondaryCta:hover:not(:disabled) {
-  background-color: rgba(255, 253, 248, 0.14);
-  border-color: var(--hs-color-gold-soft);
-  color: var(--hs-color-on-dark);
-}
-
-/* ==========================================================================
-   Shared Editorial Section Chrome & Scroll Reveal
-   ========================================================================== */
-
-.revealSection {
-  opacity: 0;
-  transform: translateY(14px);
-  transition:
-    opacity 460ms var(--hs-ease-standard),
-    transform 460ms var(--hs-ease-standard);
-}
-
-.revealVisible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.sectionHeader {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--hs-space-4);
-  padding-bottom: var(--hs-space-4);
-  margin-bottom: var(--hs-space-6);
-  border-bottom: 1px solid rgba(187, 150, 85, 0.45);
-}
-
-.sectionEyebrow {
-  margin: 0 0 var(--hs-space-1);
-  font-size: var(--hs-text-xs);
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: var(--hs-color-gold-ink);
 }
 
-.sectionTitle {
+.inviteTitle {
   margin: 0;
   font-family: var(--hs-font-serif);
-  font-size: clamp(1.5rem, 2.7vw, 2.125rem);
-  line-height: var(--hs-leading-tight);
+  font-size: clamp(1.45rem, 2.6vw, 2rem);
+  line-height: 1.2;
   color: var(--hs-color-charcoal);
 }
 
-.sectionSub {
-  margin: var(--hs-space-2) 0 0;
-  font-size: var(--hs-text-sm);
+.inviteCopy {
+  margin: 0;
+  font-size: var(--hs-text-md);
+  line-height: var(--hs-leading-relaxed);
   color: var(--hs-color-muted);
-  max-width: 36rem;
+  max-width: 40rem;
 }
 
-.catalogAllLink {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  font-size: var(--hs-text-sm);
-  font-weight: 600;
-  color: var(--hs-color-terracotta);
-  text-decoration: underline;
-  text-decoration-color: var(--hs-color-gold);
-  text-underline-offset: 0.28em;
-}
-
-.catalogAllLink:hover {
-  color: var(--hs-color-terracotta-hover);
-  text-decoration-color: var(--hs-color-terracotta);
-}
-
-/* ==========================================================================
-   Section B: Explore Crafts (Centered 1-Design Showcase & Asymmetric Grid)
-   ========================================================================== */
-
-.singleCraftShowcase {
-  max-width: 56.25rem;
-  margin-inline: auto;
+.inviteAction {
   display: flex;
-  flex-direction: column;
-  gap: var(--hs-space-4);
+  flex-shrink: 0;
 }
 
-.singleCraftShowcase > a {
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-}
-
-.singleCraftNote {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--hs-space-2) var(--hs-space-4);
-  padding: var(--hs-space-3) var(--hs-space-5);
-  background-color: var(--hs-color-surface-alt);
-  border: 1px dashed rgba(187, 150, 85, 0.65);
-  border-radius: var(--hs-radius-md);
-}
-
-.singleCraftNoteLabel {
-  font-size: var(--hs-text-xs);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--hs-color-gold-ink);
-}
-
-.singleCraftNoteCopy {
-  font-size: var(--hs-text-sm);
-  color: var(--hs-color-muted);
-  flex: 1 1 14rem;
-}
-
-.singleCraftNoteLink {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  font-size: var(--hs-text-sm);
-  font-weight: 600;
-  color: var(--hs-color-forest);
-  text-decoration: underline;
-  text-decoration-color: var(--hs-color-gold);
-  text-underline-offset: 0.28em;
-}
-
-.singleCraftNoteLink:hover {
-  color: var(--hs-color-terracotta);
-}
-
-.craftsGrid {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: var(--hs-space-5);
-}
-
-.craftsGrid > a {
-  grid-column: span 2;
-}
-
-.craftsGrid > a:first-child {
-  grid-column: span 4;
-}
-
-.craftsGridCount3 > a:first-child {
-  grid-column: span 6;
-}
-
-.craftsGridCount2 > a,
-.craftsGridCount3 > a:not(:first-child),
-.craftsGridCount4 > a:nth-child(n + 3) {
-  grid-column: span 3;
-}
-
-.craftsGridCount2 > a:first-child {
-  grid-column: span 3;
-}
-
-/* Skeleton Loader matching asymmetric layout */
-
-.skeletonCard {
-  display: flex;
-  flex-direction: column;
-  background-color: var(--hs-color-surface);
-  border: var(--hs-border-hairline);
-  border-radius: var(--hs-radius-lg);
-  overflow: hidden;
-}
-
-.skeletonLead {
-  grid-column: span 4;
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-}
-
-.skeletonCard:not(.skeletonLead) {
-  grid-column: span 2;
-}
-
-.skeletonMedia {
-  min-height: 15rem;
-  background: linear-gradient(
-    90deg,
-    var(--hs-color-surface-alt) 25%,
-    #ebe2d1 50%,
-    var(--hs-color-surface-alt) 75%
-  );
-  background-size: 200% 100%;
-  animation: hs-skeleton-shimmer 1.5s infinite linear;
-}
-
-.skeletonLead .skeletonMedia {
-  min-height: 18rem;
-}
-
-.skeletonBody {
-  padding: var(--hs-space-6);
-  display: flex;
-  flex-direction: column;
-  gap: var(--hs-space-3);
-}
-
-.skeletonLineShort,
-.skeletonLineTitle,
-.skeletonLineText {
-  border-radius: var(--hs-radius-sm);
-  background-color: var(--hs-color-surface-alt);
-}
-
-.skeletonLineShort {
-  height: 0.75rem;
-  width: 38%;
-}
-
-.skeletonLineTitle {
-  height: 1.5rem;
-  width: 72%;
-}
-
-.skeletonLineText {
-  height: 0.9rem;
-  width: 100%;
-}
-
-.emptyActionRow {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--hs-space-3);
-}
-
-@keyframes hs-hero-enter {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes hs-skeleton-shimmer {
-  0% {
-    background-position: 200% 0;
-  }
-  100% {
-    background-position: -200% 0;
-  }
-}
-
-/* ==========================================================================
-   Responsive Breakpoints (Tablet & Mobile)
-   ========================================================================== */
-
-@media (max-width: 1024px) {
-  .craftsGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .craftsGrid > a,
-  .craftsGridCount2 > a,
-  .craftsGridCount3 > a:not(:first-child),
-  .craftsGridCount4 > a:nth-child(n + 3),
-  .skeletonCard:not(.skeletonLead) {
-    grid-column: span 1;
-  }
-
-  .craftsGrid > a:first-child,
-  .craftsGridCount2 > a:first-child,
-  .craftsGridCount3 > a:first-child,
-  .skeletonLead {
-    grid-column: span 2;
-  }
-}
-
-@media (max-width: 768px) {
-  .hero {
-    min-height: 22rem;
-  }
-
-  .heroScrim {
-    background: linear-gradient(
-      to top,
-      rgba(25, 19, 16, 0.94) 0%,
-      rgba(25, 19, 16, 0.78) 62%,
-      rgba(25, 19, 16, 0.35) 100%
-    );
-  }
-
-  .singleCraftShowcase > a {
-    grid-template-columns: 1fr;
-  }
-
-  .craftsGrid {
-    grid-template-columns: 1fr;
-  }
-
-  .craftsGrid > a,
-  .craftsGrid > a:first-child,
-  .craftsGridCount2 > a:first-child,
-  .craftsGridCount3 > a:first-child,
-  .skeletonCard:not(.skeletonLead),
-  .skeletonLead {
-    grid-column: span 1;
-    grid-template-columns: 1fr;
-  }
-
-  .skeletonLead .skeletonMedia {
-    min-height: 13.5rem;
-    aspect-ratio: 4 / 3;
-  }
-
-  .heroActions > * {
+@media (max-width: 640px) {
+  .inviteAction {
     width: 100%;
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .heroContent,
-  .skeletonMedia {
-    animation: none;
-  }
-
-  .revealSection {
-    transition: none;
-    transform: none;
-    opacity: 1;
+  .inviteAction > * {
+    width: 100%;
   }
 }

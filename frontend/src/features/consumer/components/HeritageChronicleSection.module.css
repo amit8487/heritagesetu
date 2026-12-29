@@ -32,7 +32,7 @@
 .actOneBand {
   position: relative;
   background-color: var(--hs-color-ivory);
-  padding-block: clamp(2.5rem, 5.5vw, 4.75rem) clamp(2.75rem, 5vw, 4.5rem);
+  padding-block: clamp(0.25rem, 1vw, 0.75rem) clamp(2.5rem, 4.5vw, 4rem);
   overflow: hidden;
 }
 
@@ -292,14 +292,6 @@
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-}
-
-.chapterBadge {
-  color: var(--hs-color-terracotta);
-}
-
-.chapterMetaDot {
-  color: var(--hs-color-gold);
 }
 
 .chapterRegion {

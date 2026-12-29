@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import craftHeritageImg from '../../assets/consumer-craft-heritage.jpg'
 import styles from './ConsumerAuthShell.module.css'
 
@@ -30,6 +31,14 @@ export function ConsumerAuthShell({
 
         <div className={styles.formPane}>
           <header className={styles.formHeader}>
+            <Link className={styles.brand} to="/" aria-label="HeritageSetu home">
+              <img
+                src="/brand/heritagesetu-symbol.png"
+                width="512"
+                height="512"
+                alt="HeritageSetu"
+              />
+            </Link>
             <h1 id={headingId} className={styles.formTitle}>
               {title}
             </h1>

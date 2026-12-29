@@ -20,6 +20,71 @@ const INR_FORMATTER = new Intl.NumberFormat('en-IN', {
   maximumFractionDigits: 0,
 })
 
+const SORT_LABELS = {
+  default: 'Default',
+  price_asc: 'Price: Low to High',
+  price_desc: 'Price: High to Low',
+  stock_desc: 'In Stock First',
+}
+
+function FilterIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M4 7H20M4 12H20M4 17H20"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+      />
+      <circle
+        cx="9"
+        cy="7"
+        r="2"
+        fill="var(--hs-color-surface)"
+        stroke="currentColor"
+        strokeWidth="1.75"
+      />
+      <circle
+        cx="15"
+        cy="12"
+        r="2"
+        fill="var(--hs-color-surface)"
+        stroke="currentColor"
+        strokeWidth="1.75"
+      />
+      <circle
+        cx="10"
+        cy="17"
+        r="2"
+        fill="var(--hs-color-surface)"
+        stroke="currentColor"
+        strokeWidth="1.75"
+      />
+    </svg>
+  )
+}
+
+function SortIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M7 17V7M7 7L4 10M7 7L10 10"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M17 7V17M17 17L14 14M17 17L20 14"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
 function formatPriceInr(amount) {
   if (typeof amount !== 'number' || !Number.isFinite(amount)) {
     return 'Price unavailable'
@@ -65,6 +130,19 @@ function validatePriceInputs(rawMin, rawMax) {
   return { valid: true, minStr, maxStr, error: '' }
 }
 
+function buildPriceChipLabel(appliedMin, appliedMax) {
+  const hasMin = Boolean(appliedMin.trim())
+  const hasMax = Boolean(appliedMax.trim())
+  const formatRaw = (val) => {
+    const num = Number(val)
+    return Number.isFinite(num) ? INR_FORMATTER.format(num) : `₹${val}`
+  }
+  if (hasMin && hasMax) return `${formatRaw(appliedMin)} – ${formatRaw(appliedMax)}`
+  if (hasMin) return `Min ${formatRaw(appliedMin)}`
+  if (hasMax) return `Max ${formatRaw(appliedMax)}`
+  return ''
+}
+
 function OffersSkeleton() {
   return (
     <div
@@ -93,7 +171,8 @@ export function DesignOffersSection({ designId }) {
   const [searchParams, setSearchParams] = useSearchParams()
   const minInputId = useId()
   const maxInputId = useId()
-  const sortSelectId = useId()
+  const filterPanelId = useId()
+  const sortPanelId = useId()
 
   const appliedMin =
     searchParams.get('min_price_inr') ?? searchParams.get('min_price') ?? ''
@@ -101,6 +180,7 @@ export function DesignOffersSection({ designId }) {
     searchParams.get('max_price_inr') ?? searchParams.get('max_price') ?? ''
   const appliedKey = `${appliedMin}|${appliedMax}`
 
+  const [openPanel, setOpenPanel] = useState(null) // 'filter' | 'sort' | null
   const [draftEdits, setDraftEdits] = useState({
     baseKey: appliedKey,
     min: appliedMin,
@@ -137,15 +217,51 @@ export function DesignOffersSection({ designId }) {
   const offerDetailCacheRef = useRef(new Map())
   const artisanProfileCacheRef = useRef(new Map())
   const searchParamsRef = useRef(searchParams)
+  const toolbarWrapRef = useRef(null)
+  const filterTriggerRef = useRef(null)
+  const sortTriggerRef = useRef(null)
 
   useEffect(() => {
     searchParamsRef.current = searchParams
   }, [searchParams])
 
-  const hasAppliedPriceFilter = Boolean(
-    appliedMin.trim() || appliedMax.trim(),
-  )
+  useEffect(() => {
+    if (!openPanel) return undefined
+
+    const handlePointerDown = (event) => {
+      if (
+        toolbarWrapRef.current &&
+        !toolbarWrapRef.current.contains(event.target)
+      ) {
+        setOpenPanel(null)
+      }
+    }
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        const closingWhich = openPanel
+        setOpenPanel(null)
+        if (closingWhich === 'filter') {
+          filterTriggerRef.current?.focus()
+        } else if (closingWhich === 'sort') {
+          sortTriggerRef.current?.focus()
+        }
+      }
+    }
+
+    document.addEventListener('pointerdown', handlePointerDown)
+    window.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown)
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [openPanel])
+
+  const activePriceFilterCount =
+    (appliedMin.trim() ? 1 : 0) + (appliedMax.trim() ? 1 : 0)
+  const hasAppliedPriceFilter = activePriceFilterCount > 0
   const hasDraftInput = Boolean(draftMin.trim() || draftMax.trim())
+  const isCustomSortActive = sortBy !== 'default'
 
   const updatePriceParams = useCallback(
     (nextMin, nextMax) => {
@@ -169,6 +285,22 @@ export function DesignOffersSection({ designId }) {
     },
     [setSearchParams],
   )
+
+  const handleToggleFilter = () => {
+    if (openPanel !== 'filter') {
+      setDraftEdits({
+        baseKey: appliedKey,
+        min: appliedMin,
+        max: appliedMax,
+        validationError: '',
+      })
+    }
+    setOpenPanel((prev) => (prev === 'filter' ? null : 'filter'))
+  }
+
+  const handleToggleSort = () => {
+    setOpenPanel((prev) => (prev === 'sort' ? null : 'sort'))
+  }
 
   const handleMinChange = (value) => {
     setDraftEdits({
@@ -207,6 +339,7 @@ export function DesignOffersSection({ designId }) {
       validationError: '',
     })
     updatePriceParams(check.minStr, check.maxStr)
+    setOpenPanel(null)
   }
 
   const handleClearFilters = useCallback(() => {
@@ -219,6 +352,27 @@ export function DesignOffersSection({ designId }) {
     if (hasAppliedPriceFilter) {
       updatePriceParams('', '')
     }
+    setOpenPanel(null)
+  }, [hasAppliedPriceFilter, updatePriceParams])
+
+  const handleSelectSort = (optionValue) => {
+    setSortBy(optionValue)
+    setOpenPanel(null)
+    sortTriggerRef.current?.focus()
+  }
+
+  const handleClearAllToolbar = useCallback(() => {
+    setDraftEdits({
+      baseKey: '|',
+      min: '',
+      max: '',
+      validationError: '',
+    })
+    if (hasAppliedPriceFilter) {
+      updatePriceParams('', '')
+    }
+    setSortBy('default')
+    setOpenPanel(null)
   }, [hasAppliedPriceFilter, updatePriceParams])
 
   const handleRetryOffers = useCallback(() => {
@@ -360,8 +514,7 @@ export function DesignOffersSection({ designId }) {
       : 'loading'
 
   const offers = useMemo(
-    () =>
-      effectiveStatus === 'ready' ? fetchState.offers : [],
+    () => (effectiveStatus === 'ready' ? fetchState.offers : []),
     [effectiveStatus, fetchState.offers],
   )
 
@@ -369,6 +522,18 @@ export function DesignOffersSection({ designId }) {
     () => offers.some((o) => typeof o.stock === 'number'),
     [offers],
   )
+
+  const sortOptions = useMemo(() => {
+    const base = [
+      { value: 'default', label: SORT_LABELS.default },
+      { value: 'price_asc', label: SORT_LABELS.price_asc },
+      { value: 'price_desc', label: SORT_LABELS.price_desc },
+    ]
+    if (hasStockMetadata) {
+      base.push({ value: 'stock_desc', label: SORT_LABELS.stock_desc })
+    }
+    return base
+  }, [hasStockMetadata])
 
   const sortedOffers = useMemo(() => {
     const copy = [...offers]
@@ -390,6 +555,15 @@ export function DesignOffersSection({ designId }) {
     return copy
   }, [offers, sortBy])
 
+  const priceChipLabel = buildPriceChipLabel(appliedMin, appliedMax)
+  const filterAriaLabel =
+    activePriceFilterCount > 0
+      ? `Filter offers (${activePriceFilterCount} active)`
+      : 'Filter offers'
+  const sortAriaLabel = isCustomSortActive
+    ? `Sort offers (${SORT_LABELS[sortBy]} active)`
+    : 'Sort offers'
+
   return (
     <section
       id="artisan-offers"
@@ -408,102 +582,230 @@ export function DesignOffersSection({ designId }) {
             individual product authenticity.
           </p>
         </div>
-
-        {effectiveStatus === 'ready' ? (
-          <p className={styles.countBadge} aria-live="polite">
-            Showing {sortedOffers.length} artisan{' '}
-            {sortedOffers.length === 1 ? 'offer' : 'offers'}
-          </p>
-        ) : null}
       </div>
 
-      {/* Price Filter & Client-Side Sort Toolbar */}
-      <form
-        className={styles.toolbar}
-        onSubmit={handleApplyFilter}
-        noValidate
-        aria-label="Filter and sort artisan offers"
-      >
-        <div className={styles.priceGroup}>
-          <div className={styles.fieldGroup}>
-            <label htmlFor={minInputId} className={styles.fieldLabel}>
-              Min Price (INR ₹)
-            </label>
-            <input
-              id={minInputId}
-              name="min_price_inr"
-              type="number"
-              min="0"
-              step="1"
-              inputMode="numeric"
-              value={draftMin}
-              onChange={(event) => handleMinChange(event.target.value)}
-              placeholder="e.g. 1500"
-              className={styles.numberInput}
-              aria-invalid={displayedValidationError ? 'true' : undefined}
-            />
+      {/* Compact Utility Row + Expandable Filter & Sort Icon Controls */}
+      <div ref={toolbarWrapRef} className={styles.utilityWrap}>
+        <div className={styles.utilityBar}>
+          <div className={styles.utilitySummary}>
+            {effectiveStatus === 'ready' ? (
+              <p className={styles.countText} aria-live="polite">
+                Showing {sortedOffers.length} artisan{' '}
+                {sortedOffers.length === 1 ? 'offer' : 'offers'}
+              </p>
+            ) : (
+              <p className={styles.countTextMuted}>Artisan offers</p>
+            )}
+
+            {hasAppliedPriceFilter || isCustomSortActive ? (
+              <div
+                className={styles.activeChipsRow}
+                aria-label="Active offer filters and sorting"
+              >
+                {hasAppliedPriceFilter && priceChipLabel ? (
+                  <button
+                    type="button"
+                    className={styles.activeChip}
+                    onClick={handleClearFilters}
+                    aria-label={`Remove price filter: ${priceChipLabel}`}
+                  >
+                    <span>{priceChipLabel}</span>
+                    <span className={styles.chipRemove} aria-hidden="true">
+                      ×
+                    </span>
+                  </button>
+                ) : null}
+
+                {isCustomSortActive ? (
+                  <button
+                    type="button"
+                    className={styles.activeChip}
+                    onClick={() => setSortBy('default')}
+                    aria-label={`Remove sort: ${SORT_LABELS[sortBy]}`}
+                  >
+                    <span>{SORT_LABELS[sortBy]}</span>
+                    <span className={styles.chipRemove} aria-hidden="true">
+                      ×
+                    </span>
+                  </button>
+                ) : null}
+
+                {hasAppliedPriceFilter && isCustomSortActive ? (
+                  <button
+                    type="button"
+                    className={styles.clearInlineLink}
+                    onClick={handleClearAllToolbar}
+                  >
+                    Clear
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
           </div>
 
-          <div className={styles.fieldGroup}>
-            <label htmlFor={maxInputId} className={styles.fieldLabel}>
-              Max Price (INR ₹)
-            </label>
-            <input
-              id={maxInputId}
-              name="max_price_inr"
-              type="number"
-              min="0"
-              step="1"
-              inputMode="numeric"
-              value={draftMax}
-              onChange={(event) => handleMaxChange(event.target.value)}
-              placeholder="e.g. 2500"
-              className={styles.numberInput}
-              aria-invalid={displayedValidationError ? 'true' : undefined}
-            />
+          <div className={styles.utilityControls}>
+            <button
+              ref={filterTriggerRef}
+              type="button"
+              className={[
+                styles.iconBtn,
+                openPanel === 'filter' ? styles.iconBtnOpen : '',
+                hasAppliedPriceFilter ? styles.iconBtnActive : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              aria-label={filterAriaLabel}
+              title="Filter offers by price"
+              aria-expanded={openPanel === 'filter'}
+              aria-controls={filterPanelId}
+              onClick={handleToggleFilter}
+            >
+              <FilterIcon />
+              {activePriceFilterCount > 0 ? (
+                <span className={styles.iconCountBadge} aria-hidden="true">
+                  {activePriceFilterCount}
+                </span>
+              ) : null}
+            </button>
+
+            <button
+              ref={sortTriggerRef}
+              type="button"
+              className={[
+                styles.iconBtn,
+                openPanel === 'sort' ? styles.iconBtnOpen : '',
+                isCustomSortActive ? styles.iconBtnActive : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              aria-label={sortAriaLabel}
+              title="Sort offers"
+              aria-expanded={openPanel === 'sort'}
+              aria-controls={sortPanelId}
+              aria-haspopup="menu"
+              onClick={handleToggleSort}
+            >
+              <SortIcon />
+              {isCustomSortActive ? (
+                <span className={styles.iconDotBadge} aria-hidden="true" />
+              ) : null}
+            </button>
+          </div>
+        </div>
+
+        {/* Expandable Price Filter Popover */}
+        <form
+          id={filterPanelId}
+          className={styles.filterPopover}
+          hidden={openPanel !== 'filter'}
+          onSubmit={handleApplyFilter}
+          noValidate
+          aria-label="Filter offers by price range"
+        >
+          <div className={styles.popoverHeader}>
+            <h3 className={styles.popoverTitle}>Filter by Price</h3>
           </div>
 
-          <div className={styles.filterButtons}>
-            <Button type="submit" variant="primary" size="md">
-              Apply
-            </Button>
+          <div className={styles.priceInputsGrid}>
+            <div className={styles.fieldGroup}>
+              <label htmlFor={minInputId} className={styles.fieldLabel}>
+                Min Price (INR ₹)
+              </label>
+              <input
+                id={minInputId}
+                name="min_price_inr"
+                type="number"
+                min="0"
+                step="1"
+                inputMode="numeric"
+                value={draftMin}
+                onChange={(event) => handleMinChange(event.target.value)}
+                placeholder="e.g. 1500"
+                className={styles.numberInput}
+                aria-invalid={displayedValidationError ? 'true' : undefined}
+              />
+            </div>
+
+            <div className={styles.fieldGroup}>
+              <label htmlFor={maxInputId} className={styles.fieldLabel}>
+                Max Price (INR ₹)
+              </label>
+              <input
+                id={maxInputId}
+                name="max_price_inr"
+                type="number"
+                min="0"
+                step="1"
+                inputMode="numeric"
+                value={draftMax}
+                onChange={(event) => handleMaxChange(event.target.value)}
+                placeholder="e.g. 2500"
+                className={styles.numberInput}
+                aria-invalid={displayedValidationError ? 'true' : undefined}
+              />
+            </div>
+          </div>
+
+          {displayedValidationError ? (
+            <p className={styles.validationError} role="alert">
+              {displayedValidationError}
+            </p>
+          ) : null}
+
+          <div className={styles.popoverActions}>
             <Button
               type="button"
               variant="outline"
-              size="md"
+              size="sm"
               onClick={handleClearFilters}
               disabled={!hasDraftInput && !hasAppliedPriceFilter}
             >
               Clear
             </Button>
+            <Button type="submit" variant="primary" size="sm">
+              Apply
+            </Button>
+          </div>
+        </form>
+
+        {/* Expandable Sort Popover Menu */}
+        <div
+          id={sortPanelId}
+          className={styles.sortPopover}
+          role="menu"
+          aria-label="Sort artisan offers"
+          hidden={openPanel !== 'sort'}
+        >
+          <p className={styles.popoverMenuLabel}>Sort Offers</p>
+          <div className={styles.sortMenuList}>
+            {sortOptions.map((option) => {
+              const isSelected = sortBy === option.value
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={isSelected}
+                  className={[
+                    styles.sortOptionBtn,
+                    isSelected ? styles.sortOptionSelected : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                  onClick={() => handleSelectSort(option.value)}
+                >
+                  <span>{option.label}</span>
+                  {isSelected ? (
+                    <span className={styles.sortCheck} aria-hidden="true">
+                      ✓
+                    </span>
+                  ) : null}
+                </button>
+              )
+            })}
           </div>
         </div>
-
-        <div className={styles.sortGroup}>
-          <label htmlFor={sortSelectId} className={styles.fieldLabel}>
-            Sort offers
-          </label>
-          <select
-            id={sortSelectId}
-            value={sortBy}
-            onChange={(event) => setSortBy(event.target.value)}
-            className={styles.selectInput}
-          >
-            <option value="default">Default</option>
-            <option value="price_asc">Price: Low to High</option>
-            <option value="price_desc">Price: High to Low</option>
-            {hasStockMetadata ? (
-              <option value="stock_desc">In Stock First</option>
-            ) : null}
-          </select>
-        </div>
-
-        {displayedValidationError ? (
-          <p className={styles.validationError} role="alert">
-            {displayedValidationError}
-          </p>
-        ) : null}
-      </form>
+      </div>
 
       {/* Independent Offer States */}
       {effectiveStatus === 'loading' ? (

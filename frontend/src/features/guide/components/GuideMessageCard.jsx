@@ -4,6 +4,8 @@ import {
   SellerStatusBadge,
   StatusBadge,
 } from '../../../components/ui'
+import { deduplicateGuideSources } from '../services/guideService.js'
+import { GuideSourceItem } from './GuideSourceItem.jsx'
 import styles from './GuideMessageCard.module.css'
 
 const INR_FORMATTER = new Intl.NumberFormat('en-IN', {
@@ -85,6 +87,11 @@ export function GuideMessageCard({
 
   const showFallbackNotice =
     !message.needs_clarification && message.used_fallback
+
+  const uniqueSources = deduplicateGuideSources(message.sources)
+  const hasAnyScore = uniqueSources.some(
+    (src) => typeof src.score === 'number' && Number.isFinite(src.score),
+  )
 
   return (
     <div className={styles.assistantRow}>
@@ -197,40 +204,23 @@ export function GuideMessageCard({
         ) : null}
 
         {/* Cultural Source Citations */}
-        {message.sources?.length > 0 ? (
+        {uniqueSources.length > 0 ? (
           <details className={styles.sourcesBlock} open>
             <summary className={styles.sourcesSummary}>
-              Sources &amp; Cultural References ({message.sources.length})
+              Sources &amp; Cultural References ({uniqueSources.length})
             </summary>
+            {hasAnyScore ? (
+              <p className={styles.sourcesHint}>
+                Retrieval rank percentages show search relevance order only—they
+                do not indicate product authenticity confidence.
+              </p>
+            ) : null}
             <ul className={styles.sourcesList}>
-              {message.sources.map((src, idx) => (
-                <li key={`${src.title}-${idx}`} className={styles.sourceItem}>
-                  <div className={styles.sourceTitleRow}>
-                    {src.url ? (
-                      <a
-                        href={src.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={styles.sourceLink}
-                      >
-                        <span>{src.title}</span>
-                        <span aria-hidden="true">↗</span>
-                      </a>
-                    ) : (
-                      <span className={styles.sourceTitleStatic}>
-                        {src.title}
-                      </span>
-                    )}
-                    {typeof src.score === 'number' ? (
-                      <span className={styles.sourceScore}>
-                        Relevance {Math.round(src.score * 100)}%
-                      </span>
-                    ) : null}
-                  </div>
-                  {src.excerpt ? (
-                    <p className={styles.sourceExcerpt}>{src.excerpt}</p>
-                  ) : null}
-                </li>
+              {uniqueSources.map((src, idx) => (
+                <GuideSourceItem
+                  key={`${message.id}-${idx}-${src.title}`}
+                  source={src}
+                />
               ))}
             </ul>
           </details>
