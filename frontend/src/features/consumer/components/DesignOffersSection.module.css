@@ -1,0 +1,522 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hs-space-5);
+  padding-top: var(--hs-space-6);
+  border-top: 1px solid rgba(187, 150, 85, 0.45);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--hs-space-3) var(--hs-space-6);
+}
+
+.eyebrow {
+  margin: 0 0 var(--hs-space-1);
+  font-size: var(--hs-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--hs-color-gold-ink);
+}
+
+.heading {
+  margin: 0;
+  font-family: var(--hs-font-serif);
+  font-size: clamp(1.45rem, 2.5vw, 1.95rem);
+  line-height: var(--hs-leading-tight);
+  color: var(--hs-color-charcoal);
+}
+
+.trustNote {
+  margin: var(--hs-space-2) 0 0;
+  font-size: var(--hs-text-sm);
+  line-height: var(--hs-leading-normal);
+  color: var(--hs-color-muted);
+  max-width: 44rem;
+}
+
+.countBadge {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0.25rem var(--hs-space-3);
+  border-radius: var(--hs-radius-pill);
+  background-color: var(--hs-color-surface-alt);
+  border: var(--hs-border-hairline);
+  font-size: var(--hs-text-xs);
+  font-weight: 600;
+  color: var(--hs-color-charcoal);
+}
+
+/* ==========================================================================
+   Filter & Sort Toolbar
+   ========================================================================== */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--hs-space-4);
+  padding: var(--hs-space-4) var(--hs-space-5);
+  background-color: var(--hs-color-surface);
+  border: var(--hs-border-hairline);
+  border-radius: var(--hs-radius-lg);
+  box-shadow: var(--hs-shadow-sm);
+}
+
+.priceGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--hs-space-3);
+  flex: 1 1 28rem;
+}
+
+.fieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hs-space-1);
+  flex: 1 1 9rem;
+  min-width: 8.5rem;
+}
+
+.sortGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hs-space-1);
+  flex: 0 1 13.5rem;
+  min-width: 12rem;
+}
+
+.fieldLabel {
+  font-size: var(--hs-text-xs);
+  font-weight: 600;
+  color: var(--hs-color-charcoal);
+}
+
+.numberInput,
+.selectInput {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem var(--hs-space-3);
+  font-family: var(--hs-font-sans);
+  font-size: var(--hs-text-sm);
+  color: var(--hs-color-charcoal);
+  background-color: var(--hs-color-ivory);
+  border: 1px solid var(--hs-border-color);
+  border-radius: var(--hs-radius-md);
+  transition:
+    border-color var(--hs-transition-fast) var(--hs-ease-standard),
+    box-shadow var(--hs-transition-fast) var(--hs-ease-standard);
+}
+
+.numberInput:focus,
+.selectInput:focus {
+  outline: 2px solid var(--hs-color-gold);
+  outline-offset: 1px;
+  border-color: var(--hs-color-terracotta);
+}
+
+.filterButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hs-space-2);
+}
+
+.validationError {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--hs-text-sm);
+  font-weight: 500;
+  color: var(--hs-color-terracotta);
+}
+
+/* ==========================================================================
+   Offer Cards Grid
+   ========================================================================== */
+
+.resultsStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hs-space-6);
+}
+
+.offersGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--hs-space-5);
+}
+
+.offerCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--hs-space-4);
+  padding: var(--hs-space-5);
+  background-color: var(--hs-color-surface);
+  border: var(--hs-border-hairline);
+  border-radius: var(--hs-radius-lg);
+  box-shadow:
+    inset 0 2px 0 rgba(187, 150, 85, 0.55),
+    var(--hs-shadow-sm);
+}
+
+.offerCardTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--hs-space-4);
+}
+
+.offerMeta {
+  margin: 0 0 var(--hs-space-1);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--hs-space-2);
+  font-size: var(--hs-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--hs-color-forest);
+}
+
+.artisanName {
+  margin: 0;
+  font-family: var(--hs-font-serif);
+  font-size: clamp(1.2rem, 1.8vw, 1.45rem);
+  line-height: 1.25;
+  color: var(--hs-color-charcoal);
+}
+
+.offerSubmeta {
+  margin: var(--hs-space-1) 0 0;
+  font-size: var(--hs-text-sm);
+  color: var(--hs-color-muted);
+}
+
+.priceColumn {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.priceValue {
+  margin: 0;
+  font-family: var(--hs-font-serif);
+  font-size: clamp(1.35rem, 2vw, 1.6rem);
+  font-weight: 700;
+  color: var(--hs-color-terracotta);
+}
+
+.stockText {
+  margin: var(--hs-space-1) 0 0;
+  font-size: var(--hs-text-xs);
+  font-weight: 600;
+}
+
+.stockAvailable {
+  color: var(--hs-color-forest);
+  font-size: var(--hs-text-xs);
+  font-weight: 600;
+}
+
+.stockOut {
+  color: var(--hs-color-terracotta);
+  font-size: var(--hs-text-xs);
+  font-weight: 600;
+}
+
+.stockUnknown {
+  color: var(--hs-color-muted);
+  font-size: var(--hs-text-xs);
+  font-weight: 500;
+}
+
+.badgeRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hs-space-2);
+}
+
+.evidenceNote {
+  margin: 0;
+  padding: var(--hs-space-2) var(--hs-space-3);
+  border-left: 2px solid var(--hs-color-gold);
+  background-color: var(--hs-color-ivory);
+  border-radius: 0 var(--hs-radius-sm) var(--hs-radius-sm) 0;
+  font-size: var(--hs-text-xs);
+  line-height: var(--hs-leading-normal);
+  color: var(--hs-color-muted);
+}
+
+.evidenceNoteLabel {
+  font-weight: 600;
+  color: var(--hs-color-charcoal);
+}
+
+.offerCardFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--hs-space-3);
+  padding-top: var(--hs-space-3);
+  border-top: var(--hs-border-hairline);
+}
+
+.provenanceLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: var(--hs-text-sm);
+  font-weight: 600;
+  color: var(--hs-color-forest);
+  text-decoration: underline;
+  text-decoration-color: var(--hs-color-gold);
+  text-underline-offset: 0.28em;
+}
+
+.provenanceLink:hover {
+  color: var(--hs-color-terracotta);
+}
+
+.provenanceUnavailable {
+  font-size: var(--hs-text-xs);
+  color: var(--hs-color-muted);
+}
+
+/* ==========================================================================
+   Side-by-Side Comparison Table (Tablet & Desktop)
+   ========================================================================== */
+
+.comparisonBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hs-space-3);
+  padding: var(--hs-space-5);
+  background-color: var(--hs-color-surface);
+  border: var(--hs-border-hairline);
+  border-radius: var(--hs-radius-lg);
+  box-shadow: var(--hs-shadow-sm);
+}
+
+.comparisonHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--hs-space-2);
+}
+
+.comparisonTitle {
+  margin: 0;
+  font-family: var(--hs-font-serif);
+  font-size: var(--hs-text-lg);
+  color: var(--hs-color-charcoal);
+}
+
+.comparisonSub {
+  margin: 0;
+  font-size: var(--hs-text-xs);
+  color: var(--hs-color-muted);
+}
+
+.tableScrollContainer {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.comparisonTable {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: var(--hs-text-sm);
+}
+
+.comparisonTable thead th {
+  padding: var(--hs-space-3) var(--hs-space-3);
+  font-size: var(--hs-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--hs-color-gold-ink);
+  border-bottom: 1px solid rgba(187, 150, 85, 0.55);
+  white-space: nowrap;
+}
+
+.comparisonTable tbody td,
+.comparisonTable tbody th {
+  padding: var(--hs-space-3);
+  vertical-align: middle;
+  border-bottom: var(--hs-border-hairline);
+}
+
+.comparisonTable tbody tr:last-child td,
+.comparisonTable tbody tr:last-child th {
+  border-bottom: none;
+}
+
+.tableArtisanCell {
+  font-weight: 500;
+}
+
+.tableArtisanName {
+  display: block;
+  font-family: var(--hs-font-serif);
+  font-weight: 600;
+  color: var(--hs-color-charcoal);
+}
+
+.tableArtisanMeta {
+  display: block;
+  font-size: var(--hs-text-xs);
+  color: var(--hs-color-muted);
+}
+
+.tablePriceCell {
+  font-family: var(--hs-font-serif);
+  font-weight: 700;
+  color: var(--hs-color-terracotta);
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   Skeleton Loader
+   ========================================================================== */
+
+.skeletonCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hs-space-3);
+  padding: var(--hs-space-5);
+  background-color: var(--hs-color-surface);
+  border: var(--hs-border-hairline);
+  border-radius: var(--hs-radius-lg);
+}
+
+.skeletonShort,
+.skeletonTitle,
+.skeletonPrice,
+.skeletonPill,
+.skeletonButton {
+  border-radius: var(--hs-radius-sm);
+  background: linear-gradient(
+    90deg,
+    var(--hs-color-surface-alt) 25%,
+    #ebe2d1 50%,
+    var(--hs-color-surface-alt) 75%
+  );
+  background-size: 200% 100%;
+  animation: hs-offer-shimmer 1.5s infinite linear;
+}
+
+.skeletonShort {
+  height: 0.75rem;
+  width: 35%;
+}
+
+.skeletonTitle {
+  height: 1.4rem;
+  width: 60%;
+}
+
+.skeletonPrice {
+  height: 1.25rem;
+  width: 28%;
+}
+
+.skeletonBadges {
+  display: flex;
+  gap: var(--hs-space-2);
+}
+
+.skeletonPill {
+  height: 1.5rem;
+  width: 7.5rem;
+  border-radius: var(--hs-radius-pill);
+}
+
+.skeletonButton {
+  height: 2.5rem;
+  width: 7rem;
+  margin-top: var(--hs-space-2);
+}
+
+@keyframes hs-offer-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* ==========================================================================
+   Responsive Breakpoints
+   ========================================================================== */
+
+@media (max-width: 900px) {
+  .offersGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Mobile presents stacked comparison cards without wide horizontal table overflow */
+  .comparisonBlock {
+    display: none;
+  }
+
+  .toolbar {
+    padding: var(--hs-space-4);
+  }
+
+  .priceGroup,
+  .sortGroup {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .fieldGroup {
+    flex: 1 1 100%;
+  }
+
+  .filterButtons {
+    width: 100%;
+  }
+
+  .filterButtons > * {
+    flex: 1 1 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .offerCardTop {
+    flex-direction: column;
+  }
+
+  .priceColumn {
+    text-align: left;
+  }
+
+  .offerCardFooter > * {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeletonShort,
+  .skeletonTitle,
+  .skeletonPrice,
+  .skeletonPill,
+  .skeletonButton {
+    animation: none;
+  }
+}
