@@ -1,22 +1,12 @@
-import { Route, Routes, useParams } from 'react-router-dom'
-import PlaceholderNotice from '../../components/ui/PlaceholderNotice.jsx'
+import { Route, Routes } from 'react-router-dom'
 import NotFoundPage from '../../routes/NotFoundPage.jsx'
-
-function ProvenancePlaceholder() {
-  const { publicId } = useParams()
-
-  return (
-    <PlaceholderNotice
-      title="Product Provenance"
-      description={`Provenance record for identifier "${publicId}". Seller approval and product evidence review status are displayed separately when available.`}
-    />
-  )
-}
+import ProvenancePage from './ProvenancePage.jsx'
 
 export function ProvenanceRoutes() {
   return (
     <Routes>
-      <Route path=":publicId" element={<ProvenancePlaceholder />} />
+      <Route index element={<ProvenancePage />} />
+      <Route path=":publicId" element={<ProvenancePage />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   )

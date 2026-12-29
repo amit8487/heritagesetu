@@ -6,6 +6,7 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from app.models import (
     Artisan,
     Consumer,
+    CraftDesign,
     Order,
     OrderItem,
     OrderStatus,
@@ -67,8 +68,9 @@ async def create_order(
     for offer_id, quantity in requested.items():
         row = (
             await session.exec(
-                select(ProductOffer, Artisan)
+                select(ProductOffer, Artisan, CraftDesign)
                 .join(Artisan, ProductOffer.artisan_id == Artisan.artisan_id)
+                .join(CraftDesign, ProductOffer.design_id == CraftDesign.design_id)
                 .where(ProductOffer.offer_id == offer_id)
             )
         ).first()
@@ -79,8 +81,12 @@ async def create_order(
                 detail=f"Offer {offer_id} not found.",
             )
 
-        offer, artisan = row
-        if artisan.verification_status != SellerVerificationStatus.APPROVED:
+        offer, artisan, design = row
+        if (
+            artisan.verification_status != SellerVerificationStatus.APPROVED
+            or not getattr(offer, "is_listed", True)
+            or getattr(design, "review_status", "approved") != "approved"
+        ):
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail=f"Offer {offer_id} is not publicly available.",

@@ -8,6 +8,7 @@ if TYPE_CHECKING:
     from app.models.artisan import Artisan
     from app.models.craft_design import CraftDesign
     from app.models.order import OrderItem
+    from app.models.product_offer_image import ProductOfferImage
 
 
 class ProductEvidenceStatus(str, Enum):
@@ -31,6 +32,7 @@ class ProductOffer(SQLModel, table=True):
     price_inr: int = Field(gt=0)
     stock: int = Field(ge=0)
     image_url: str | None = Field(default=None, max_length=500)
+    is_listed: bool = Field(default=True, index=True)
     evidence_summary: str = Field(default="Not yet reviewed")
     product_evidence_status: ProductEvidenceStatus = Field(
         default=ProductEvidenceStatus.PENDING,
@@ -44,3 +46,4 @@ class ProductOffer(SQLModel, table=True):
     artisan: "Artisan" = Relationship(back_populates="offers")
     design: "CraftDesign" = Relationship(back_populates="offers")
     order_items: list["OrderItem"] = Relationship(back_populates="offer")
+    images: list["ProductOfferImage"] = Relationship(back_populates="offer")

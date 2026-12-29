@@ -123,6 +123,7 @@ class Settings(BaseSettings):
     )
     enable_public_demo: bool = False
     public_base_url: str = ""
+    upload_dir: str = "uploads"
 
     database_url: str = "sqlite+aiosqlite:///./heritagesetu.db"
     jwt_secret_key: str = ""

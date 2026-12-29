@@ -1,22 +1,34 @@
 .shell {
+  --hs-dashboard-header-height: 64px;
   min-height: 100svh;
   display: grid;
   grid-template-columns: 16.5rem minmax(0, 1fr);
   background-color: var(--hs-color-ivory);
+  transition: grid-template-columns var(--hs-transition-base) var(--hs-ease-standard);
+}
+
+.shellCollapsed {
+  grid-template-columns: 4.75rem minmax(0, 1fr);
 }
 
 .sidebar {
   position: sticky;
   top: 0;
   height: 100svh;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   background-color: var(--hs-color-surface);
   border-right: var(--hs-border-hairline);
   z-index: 45;
+  overflow: hidden;
 }
 
 .sidebarAccent {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
   height: 3px;
   background: linear-gradient(
     90deg,
@@ -24,15 +36,19 @@
     var(--hs-color-gold) 50%,
     var(--hs-color-forest) 100%
   );
-  flex-shrink: 0;
+  pointer-events: none;
+  z-index: 2;
 }
 
 .sidebarHeader {
+  box-sizing: border-box;
+  height: var(--hs-dashboard-header-height);
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--hs-space-3);
-  padding: var(--hs-space-4) var(--hs-space-5);
+  padding: 0 var(--hs-space-5);
   border-bottom: var(--hs-border-hairline);
 }
 
@@ -40,6 +56,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--hs-space-2);
+  min-width: 0;
   font-family: var(--hs-font-serif);
   font-weight: 700;
   font-size: var(--hs-text-lg);
@@ -49,6 +66,12 @@
 
 .brand:hover {
   color: var(--hs-color-terracotta);
+}
+
+.brandText {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .closeButton {
@@ -68,6 +91,7 @@
 
 .portalMeta {
   padding: var(--hs-space-4) var(--hs-space-5) var(--hs-space-3);
+  min-width: 0;
 }
 
 .portalEyebrow {
@@ -89,6 +113,7 @@
 .sidebarNav {
   flex: 1;
   overflow-y: auto;
+  overflow-x: hidden;
   display: flex;
   flex-direction: column;
   gap: var(--hs-space-1);
@@ -96,17 +121,24 @@
 }
 
 .navLink {
+  width: 100%;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--hs-space-2);
+  justify-content: flex-start;
+  gap: var(--hs-space-3);
   min-height: 2.75rem;
-  padding: var(--hs-space-3) var(--hs-space-3);
+  padding: var(--hs-space-2) var(--hs-space-3);
+  border: 0;
   border-radius: var(--hs-radius-md);
+  background: transparent;
   color: var(--hs-color-muted);
   text-decoration: none;
+  font-family: var(--hs-font-sans);
   font-size: var(--hs-text-sm);
   font-weight: 600;
+  text-align: left;
+  cursor: pointer;
   transition:
     background-color var(--hs-transition-fast) var(--hs-ease-standard),
     color var(--hs-transition-fast) var(--hs-ease-standard);
@@ -117,9 +149,68 @@
   color: var(--hs-color-terracotta);
 }
 
+.navLink:focus-visible,
+.collapseButton:focus-visible,
+.backLink:focus-visible {
+  outline: var(--hs-focus-ring);
+  outline-offset: 2px;
+}
+
 .navLink[aria-current='page'] {
   background-color: var(--hs-color-gold-soft);
   color: var(--hs-color-terracotta);
+}
+
+.navLinkLocked {
+  color: var(--hs-color-muted);
+  opacity: 0.72;
+}
+
+.navLinkLocked:hover {
+  background-color: var(--hs-color-surface-alt);
+  color: var(--hs-color-charcoal);
+}
+
+.navIconWrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.navLabel {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.navLockBadge {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--hs-color-muted);
+}
+
+.collapsedLockPip {
+  display: none;
+  position: absolute;
+  top: -0.25rem;
+  right: -0.35rem;
+  align-items: center;
+  justify-content: center;
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: var(--hs-radius-pill);
+  background-color: var(--hs-color-surface-alt);
+  border: 1px solid var(--hs-border-color);
+  color: var(--hs-color-charcoal);
 }
 
 .sidebarFooter {
@@ -129,16 +220,45 @@
   display: flex;
   flex-direction: column;
   gap: var(--hs-space-3);
+  min-width: 0;
 }
 
 .accountBox {
   display: flex;
+  align-items: center;
+  gap: var(--hs-space-2);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.accountCollapsedIcon {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--hs-radius-pill);
+  background-color: var(--hs-color-surface);
+  border: var(--hs-border-hairline);
+  color: var(--hs-color-charcoal);
+  flex-shrink: 0;
+}
+
+.accountDetails {
+  display: flex;
   flex-direction: column;
   gap: 0.125rem;
+  min-width: 0;
+  flex: 1;
 }
 
 .accountLabel {
   margin: 0;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--hs-text-sm);
   font-weight: 600;
   color: var(--hs-color-charcoal);
@@ -146,13 +266,41 @@
 
 .accountRole {
   margin: 0;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--hs-text-xs);
   color: var(--hs-color-muted);
+}
+
+.logoutButton {
+  gap: var(--hs-space-2);
+}
+
+.footerActionContent {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--hs-space-2);
+}
+
+.footerActionIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.footerActionLabel {
+  white-space: nowrap;
 }
 
 .backLink {
   display: inline-flex;
   align-items: center;
+  gap: var(--hs-space-2);
   min-height: 2.75rem;
   font-size: var(--hs-text-xs);
   font-weight: 600;
@@ -171,6 +319,7 @@
 }
 
 .topbar {
+  box-sizing: border-box;
   position: sticky;
   top: 0;
   z-index: 30;
@@ -178,8 +327,8 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--hs-space-4);
-  min-height: 3.75rem;
-  padding: var(--hs-space-3) var(--hs-gutter);
+  height: var(--hs-dashboard-header-height);
+  padding: 0 var(--hs-gutter);
   background-color: var(--hs-color-surface);
   border-bottom: var(--hs-border-hairline);
 }
@@ -213,6 +362,28 @@
   border-color: var(--hs-color-gold);
 }
 
+.collapseButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  border: var(--hs-border-hairline);
+  border-radius: var(--hs-radius-md);
+  background-color: var(--hs-color-surface);
+  color: var(--hs-color-charcoal);
+  cursor: pointer;
+  transition:
+    background-color var(--hs-transition-fast) var(--hs-ease-standard),
+    border-color var(--hs-transition-fast) var(--hs-ease-standard);
+}
+
+.collapseButton:hover {
+  background-color: var(--hs-color-gold-soft);
+  border-color: var(--hs-color-gold);
+}
+
 .topbarTitle {
   margin: 0;
   font-family: var(--hs-font-serif);
@@ -227,12 +398,66 @@
   display: flex;
   align-items: center;
   gap: var(--hs-space-3);
+  min-width: 0;
   flex-shrink: 0;
 }
 
 .topbarAccount {
+  max-width: 16rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--hs-text-xs);
   color: var(--hs-color-muted);
+}
+
+.topbarAvatarLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border-radius: 50%;
+  text-decoration: none;
+}
+
+.topbarAvatarLink:focus-visible {
+  outline: var(--hs-focus-ring);
+  outline-offset: 2px;
+}
+
+.topbarAvatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.375rem;
+  height: 2.375rem;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  font-family: var(--hs-font-serif);
+  font-size: var(--hs-text-sm);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  user-select: none;
+}
+
+.topbarAvatarInitials {
+  background-color: var(--hs-color-gold-soft);
+  color: var(--hs-color-forest);
+  border: 1px solid rgba(187, 150, 85, 0.55);
+}
+
+.topbarAvatarWithImage {
+  background-color: var(--hs-color-surface-alt);
+  border: var(--hs-border-hairline);
+}
+
+.topbarAvatarImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .main {
@@ -245,8 +470,83 @@
   display: none;
 }
 
-@media (max-width: 900px) {
-  .shell {
+@media (min-width: 1024px) {
+  .shellCollapsed .sidebarHeader {
+    justify-content: center;
+    padding: 0 var(--hs-space-2);
+  }
+
+  .shellCollapsed .brand {
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  .shellCollapsed .brandText,
+  .shellCollapsed .portalMeta,
+  .shellCollapsed .navLabel,
+  .shellCollapsed .navLockBadge,
+  .shellCollapsed .accountDetails,
+  .shellCollapsed .footerActionLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .shellCollapsed .sidebarNav {
+    padding: var(--hs-space-3) var(--hs-space-2);
+    align-items: center;
+  }
+
+  .shellCollapsed .navLink {
+    justify-content: center;
+    width: 2.75rem;
+    min-width: 2.75rem;
+    padding: 0;
+  }
+
+  .shellCollapsed .collapsedLockPip {
+    display: inline-flex;
+  }
+
+  .shellCollapsed .sidebarFooter {
+    padding: var(--hs-space-3) var(--hs-space-2);
+    align-items: center;
+  }
+
+  .shellCollapsed .accountBox {
+    justify-content: center;
+  }
+
+  .shellCollapsed .accountCollapsedIcon {
+    display: inline-flex;
+  }
+
+  .shellCollapsed .logoutButton {
+    width: 2.75rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .shellCollapsed .backLink {
+    width: 2.75rem;
+    min-width: 2.75rem;
+    justify-content: center;
+    padding: 0;
+  }
+}
+
+@media (max-width: 1023px) {
+  .shell,
+  .shellCollapsed {
     grid-template-columns: 1fr;
   }
 
@@ -269,6 +569,10 @@
     display: inline-flex;
   }
 
+  .collapseButton {
+    display: none;
+  }
+
   .backdropVisible {
     display: block;
     position: fixed;
@@ -286,8 +590,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .shell,
   .sidebar,
-  .navLink {
+  .navLink,
+  .collapseButton {
     transition: none;
   }
 }
