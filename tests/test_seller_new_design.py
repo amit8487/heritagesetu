@@ -2,6 +2,7 @@ from pathlib import Path
 import sqlite3
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import event
@@ -9,11 +10,15 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlmodel import SQLModel
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from app.core.config import Settings
+from app.core.config import Settings, settings
+from app.core.security import create_access_token, decode_access_token
 import app.database as db_module
 from app.main import create_app
 from app.models import ProductOffer
 from app.seed import SYNTHETIC_DEMO_PASSWORD, seed_demo_data
+
+_TEST_ADMIN_EMAIL = "new-design-test-admin@example.com"
+_TEST_ADMIN_PASSWORD = "synthetic-new-design-admin-password"
 
 _VALID_PNG_BYTES = (
     b"\x89PNG\r\n\x1a\n"
@@ -60,11 +65,12 @@ class SellerNewDesignWorkflowTests(unittest.IsolatedAsyncioTestCase):
             await seed_demo_data(session)
             await session.commit()
 
-        self.app_settings = Settings(
-            app_env="development",
-            upload_dir=str(self.upload_dir),
-            _env_file=None,
-        )
+        self.app_settings = self._make_app_settings()
+        # Login and authorization import the same shared settings instance.
+        for field in ("demo_admin_email", "demo_admin_password"):
+            admin_patch = patch.object(settings, field, getattr(self.app_settings, field))
+            admin_patch.start()
+            self.addCleanup(admin_patch.stop)
         self.app = create_app(self.app_settings)
         self.client = AsyncClient(
             transport=ASGITransport(app=self.app),
@@ -77,6 +83,58 @@ class SellerNewDesignWorkflowTests(unittest.IsolatedAsyncioTestCase):
         db_module.async_session_factory = self.orig_factory
         await self.test_engine.dispose()
         self.temp_dir.cleanup()
+
+    def _make_app_settings(self) -> Settings:
+        return Settings(
+            app_env="development",
+            upload_dir=str(self.upload_dir),
+            demo_admin_email=_TEST_ADMIN_EMAIL,
+            demo_admin_password=_TEST_ADMIN_PASSWORD,
+            _env_file=None,
+        )
+
+    async def test_admin_credentials_are_isolated_from_environment(self) -> None:
+        ambient_email = "ambient-new-design-admin@example.com"
+        ambient_password = "synthetic-ambient-new-design-password"
+        with patch.dict(
+            "os.environ",
+            {"DEMO_ADMIN_EMAIL": ambient_email, "DEMO_ADMIN_PASSWORD": ambient_password},
+        ):
+            isolated_settings = self._make_app_settings()
+
+        self.assertEqual(isolated_settings.demo_admin_email, _TEST_ADMIN_EMAIL)
+        self.assertEqual(isolated_settings.demo_admin_password, _TEST_ADMIN_PASSWORD)
+        token = await self._login(
+            isolated_settings.demo_admin_email,
+            isolated_settings.demo_admin_password,
+            "admin",
+        )
+        claims = decode_access_token(token)
+        self.assertEqual(claims["sub"], _TEST_ADMIN_EMAIL)
+        self.assertEqual(claims["role"], "admin")
+        authorized = await self.client.get(
+            "/admin/designs/pending", headers={"Authorization": f"Bearer {token}"}
+        )
+        self.assertEqual(authorized.status_code, 200)
+
+        for email, password in (
+            (ambient_email, _TEST_ADMIN_PASSWORD),
+            (_TEST_ADMIN_EMAIL, ambient_password),
+            (ambient_email, ambient_password),
+        ):
+            with self.subTest(email=email):
+                rejected = await self.client.post(
+                    "/auth/login",
+                    json={"email": email, "password": password, "role": "admin"},
+                )
+                self.assertEqual(rejected.status_code, 401)
+
+        foreign_token = create_access_token(ambient_email, "admin")
+        rejected_subject = await self.client.get(
+            "/admin/designs/pending",
+            headers={"Authorization": f"Bearer {foreign_token}"},
+        )
+        self.assertEqual(rejected_subject.status_code, 401)
 
     async def _login(self, email: str, password: str, role: str) -> str:
         res = await self.client.post(
