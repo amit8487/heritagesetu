@@ -48,6 +48,7 @@ export function useSellerProfile() {
 
   return {
     profile,
+    setProfile,
     isLoading,
     error,
     reload,

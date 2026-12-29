@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
 import {
   Button,
@@ -8,12 +9,35 @@ import {
   ErrorState,
   LoadingIndicator,
   SellerStatusBadge,
+  TextField,
 } from '../../components/ui'
-import { formatReviewedTimestamp, getVerificationGuidance } from './sellerApi.js'
+import { ApiError } from '../../services/apiClient.js'
+import {
+  formatReviewedTimestamp,
+  getVerificationGuidance,
+  updateSellerProfile,
+} from './sellerApi.js'
 import styles from './SellerDashboard.module.css'
 
+function buildFormState(profile) {
+  return {
+    name: profile?.name || '',
+    district: profile?.district || '',
+    craft: profile?.craft || '',
+    personal_story: profile?.personalStory || '',
+    credential_summary: profile?.credentialSummary || '',
+  }
+}
+
 export function SellerProfilePage() {
-  const { profile, isLoading, error, reload } = useOutletContext()
+  const { profile, setProfile, isLoading, error, reload } = useOutletContext()
+
+  const [isEditing, setIsEditing] = useState(false)
+  const [formValues, setFormValues] = useState(() => buildFormState(profile))
+  const [fieldErrors, setFieldErrors] = useState({})
+  const [saveError, setSaveError] = useState(null)
+  const [saveSuccess, setSaveSuccess] = useState('')
+  const [isSaving, setIsSaving] = useState(false)
 
   if (isLoading && !profile) {
     return (
@@ -51,6 +75,120 @@ export function SellerProfilePage() {
   )
   const reviewedLabel = formatReviewedTimestamp(profile.reviewedAt)
 
+  function handleStartEdit() {
+    setFormValues(buildFormState(profile))
+    setFieldErrors({})
+    setSaveError(null)
+    setSaveSuccess('')
+    setIsEditing(true)
+  }
+
+  function handleCancelEdit() {
+    setIsEditing(false)
+    setFieldErrors({})
+    setSaveError(null)
+  }
+
+  function handleFieldChange(field, value) {
+    setFormValues((prev) => ({ ...prev, [field]: value }))
+    if (fieldErrors[field]) {
+      setFieldErrors((prev) => ({ ...prev, [field]: '' }))
+    }
+    if (saveError) {
+      setSaveError(null)
+    }
+  }
+
+  function buildChangedPayload() {
+    const payload = {}
+    const trimmedName = formValues.name.trim()
+    const trimmedDistrict = formValues.district.trim()
+    const trimmedCraft = formValues.craft.trim()
+    const trimmedStory = formValues.personal_story.trim()
+    const trimmedCredentials = formValues.credential_summary.trim()
+
+    if (trimmedName !== (profile.name || '')) {
+      payload.name = trimmedName
+    }
+    if (trimmedDistrict !== (profile.district || '')) {
+      payload.district = trimmedDistrict
+    }
+    if (trimmedCraft !== (profile.craft || '')) {
+      payload.craft = trimmedCraft
+    }
+    if (trimmedStory !== (profile.personalStory || '')) {
+      payload.personal_story = trimmedStory
+    }
+    if (trimmedCredentials !== (profile.credentialSummary || '')) {
+      payload.credential_summary = trimmedCredentials
+    }
+    return payload
+  }
+
+  async function handleSubmit(event) {
+    event.preventDefault()
+    if (isSaving) return
+
+    setSaveError(null)
+    setSaveSuccess('')
+
+    const nextFieldErrors = {}
+    if (!formValues.name.trim()) {
+      nextFieldErrors.name = 'Artisan or workshop name is required.'
+    }
+    if (!formValues.district.trim()) {
+      nextFieldErrors.district = 'District is required.'
+    }
+    if (!formValues.craft.trim()) {
+      nextFieldErrors.craft = 'Primary craft is required.'
+    }
+    if (Object.keys(nextFieldErrors).length > 0) {
+      setFieldErrors(nextFieldErrors)
+      return
+    }
+
+    const changedPayload = buildChangedPayload()
+    if (Object.keys(changedPayload).length === 0) {
+      setSaveError({
+        status: 0,
+        message: 'No changes detected. Update at least one field before saving.',
+      })
+      return
+    }
+
+    setFieldErrors({})
+    setIsSaving(true)
+
+    try {
+      const wasApproved = profile.verificationStatus === 'approved'
+      const updated = await updateSellerProfile(changedPayload)
+      setProfile(updated)
+      setIsEditing(false)
+
+      if (wasApproved && updated.verificationStatus === 'pending') {
+        setSaveSuccess(
+          'Profile saved. Because material identity or credential fields changed, your account status has been reset to pending for administrator re-verification.',
+        )
+      } else {
+        setSaveSuccess('Your workshop profile has been updated.')
+      }
+    } catch (err) {
+      if (err instanceof ApiError) {
+        if (err.fieldErrors && Object.keys(err.fieldErrors).length > 0) {
+          setFieldErrors(err.fieldErrors)
+        }
+        setSaveError({ status: err.status, message: err.message })
+      } else {
+        setSaveError({
+          status: 0,
+          message: 'Unable to save profile changes right now. Please try again.',
+        })
+      }
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
   return (
     <div className={styles.pageStack}>
       <Card as="section" accent="forest" aria-labelledby="seller-profile-heading">
@@ -58,15 +196,25 @@ export function SellerProfilePage() {
           headingAs="h1"
           headingId="seller-profile-heading"
           title="My Workshop Profile"
-          subtitle="Authenticated details returned by GET /seller/me"
-          action={<SellerStatusBadge status={profile.verificationStatus} />}
+          subtitle="Authenticated details synced with GET /seller/me and PATCH /seller/me"
+          action={
+            <div className={styles.headerActions}>
+              <SellerStatusBadge status={profile.verificationStatus} />
+              {!isEditing ? (
+                <Button variant="secondary" size="sm" onClick={handleStartEdit}>
+                  Edit Profile
+                </Button>
+              ) : null}
+            </div>
+          }
         />
 
         <CardBody>
-          <div className={styles.phaseBanner} role="note">
-            Profile editing is unavailable in this foundation phase. Values below are
-            read directly from your backend account record.
-          </div>
+          {saveSuccess ? (
+            <div className={styles.successBanner} role="status" aria-live="polite">
+              {saveSuccess}
+            </div>
+          ) : null}
 
           {error ? (
             <ErrorState
@@ -77,86 +225,210 @@ export function SellerProfilePage() {
             />
           ) : null}
 
-          <dl className={styles.detailList}>
-            <div className={styles.detailItem}>
-              <dt className={styles.detailLabel}>Workshop / Artisan Name</dt>
-              <dd className={styles.detailValue}>{profile.name}</dd>
-            </div>
+          {isEditing ? (
+            <form className={styles.formStack} onSubmit={handleSubmit} noValidate>
+              <div className={styles.warningBanner} role="note">
+                Material changes to your artisan/workshop name, district, primary
+                craft, or credential summary will reset your account status to{' '}
+                <strong>pending</strong> for administrator re-verification. Publishing
+                new offers is paused until re-approved.
+              </div>
 
-            <div className={styles.detailItem}>
-              <dt className={styles.detailLabel}>Account Email</dt>
-              <dd className={styles.detailValue}>
-                {profile.email || <span className={styles.detailMuted}>Not provided</span>}
-              </dd>
-            </div>
+              {saveError ? (
+                <ErrorState
+                  compact
+                  title={
+                    saveError.status === 401
+                      ? 'Session expired'
+                      : 'Unable to update profile'
+                  }
+                  message={saveError.message}
+                  action={
+                    saveError.status === 401 ? (
+                      <Button as={Link} to="/seller/login" variant="outline" size="sm">
+                        Sign in again
+                      </Button>
+                    ) : null
+                  }
+                />
+              ) : null}
 
-            <div className={styles.detailItem}>
-              <dt className={styles.detailLabel}>District</dt>
-              <dd className={styles.detailValue}>
-                {profile.district || <span className={styles.detailMuted}>Not provided</span>}
-              </dd>
-            </div>
+              <div className={styles.twoColGrid}>
+                <TextField
+                  label="Artisan / Workshop Name"
+                  name="name"
+                  value={formValues.name}
+                  onChange={(e) => handleFieldChange('name', e.target.value)}
+                  error={fieldErrors.name}
+                  disabled={isSaving}
+                  required
+                />
 
-            <div className={styles.detailItem}>
-              <dt className={styles.detailLabel}>Primary Craft</dt>
-              <dd className={styles.detailValue}>
-                {profile.craft || <span className={styles.detailMuted}>Not provided</span>}
-              </dd>
-            </div>
+                <TextField
+                  label="District"
+                  name="district"
+                  value={formValues.district}
+                  onChange={(e) => handleFieldChange('district', e.target.value)}
+                  error={fieldErrors.district}
+                  disabled={isSaving}
+                  required
+                />
 
-            <div className={`${styles.detailItem} ${styles.detailItemFull}`}>
-              <dt className={styles.detailLabel}>Artisan Public ID (UUID)</dt>
-              <dd className={styles.detailValue}>
-                {profile.publicId ? (
-                  <code className={styles.monoId}>{profile.publicId}</code>
-                ) : (
-                  <span className={styles.detailMuted}>Unavailable</span>
-                )}
-              </dd>
-            </div>
+                <TextField
+                  label="Primary Craft"
+                  name="craft"
+                  value={formValues.craft}
+                  onChange={(e) => handleFieldChange('craft', e.target.value)}
+                  error={fieldErrors.craft}
+                  disabled={isSaving}
+                  required
+                />
 
-            <div className={`${styles.detailItem} ${styles.detailItemFull}`}>
-              <dt className={styles.detailLabel}>Personal / Workshop Story</dt>
-              <dd className={styles.detailValue}>
-                {profile.personalStory ? (
-                  profile.personalStory
-                ) : (
-                  <span className={styles.detailMuted}>
-                    No workshop story added yet.
-                  </span>
-                )}
-              </dd>
-            </div>
+                <div className={styles.detailItem}>
+                  <span className={styles.detailLabel}>Account Email (Read-Only)</span>
+                  <p className={styles.detailValue}>{profile.email}</p>
+                </div>
+              </div>
 
-            <div className={`${styles.detailItem} ${styles.detailItemFull}`}>
-              <dt className={styles.detailLabel}>Credential Summary</dt>
-              <dd className={styles.detailValue}>
-                {profile.credentialSummary ? (
-                  profile.credentialSummary
-                ) : (
-                  <span className={styles.detailMuted}>
-                    No credential summary provided.
-                  </span>
-                )}
-              </dd>
-            </div>
-          </dl>
+              <TextField
+                label="Personal / Workshop Story"
+                name="personal_story"
+                multiline
+                rows={4}
+                value={formValues.personal_story}
+                onChange={(e) => handleFieldChange('personal_story', e.target.value)}
+                error={fieldErrors.personal_story}
+                disabled={isSaving}
+                hint="Ordinary personal story updates do not trigger re-verification."
+              />
+
+              <TextField
+                label="Credential Summary"
+                name="credential_summary"
+                multiline
+                rows={3}
+                value={formValues.credential_summary}
+                onChange={(e) =>
+                  handleFieldChange('credential_summary', e.target.value)
+                }
+                error={fieldErrors.credential_summary}
+                disabled={isSaving}
+                hint="Editing credentials resets verification status to pending for admin review."
+              />
+
+              <div className={styles.formActions}>
+                <Button
+                  type="submit"
+                  variant="secondary"
+                  size="sm"
+                  loading={isSaving}
+                  loadingText="Saving Profile…"
+                >
+                  Save Profile
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleCancelEdit}
+                  disabled={isSaving}
+                >
+                  Cancel
+                </Button>
+              </div>
+            </form>
+          ) : (
+            <dl className={styles.detailList}>
+              <div className={styles.detailItem}>
+                <dt className={styles.detailLabel}>Workshop / Artisan Name</dt>
+                <dd className={styles.detailValue}>{profile.name}</dd>
+              </div>
+
+              <div className={styles.detailItem}>
+                <dt className={styles.detailLabel}>Account Email (Read-Only)</dt>
+                <dd className={styles.detailValue}>
+                  {profile.email || (
+                    <span className={styles.detailMuted}>Not provided</span>
+                  )}
+                </dd>
+              </div>
+
+              <div className={styles.detailItem}>
+                <dt className={styles.detailLabel}>District</dt>
+                <dd className={styles.detailValue}>
+                  {profile.district || (
+                    <span className={styles.detailMuted}>Not provided</span>
+                  )}
+                </dd>
+              </div>
+
+              <div className={styles.detailItem}>
+                <dt className={styles.detailLabel}>Primary Craft</dt>
+                <dd className={styles.detailValue}>
+                  {profile.craft || (
+                    <span className={styles.detailMuted}>Not provided</span>
+                  )}
+                </dd>
+              </div>
+
+              <div className={`${styles.detailItem} ${styles.detailItemFull}`}>
+                <dt className={styles.detailLabel}>
+                  Artisan Public ID (UUID4 · Read-Only)
+                </dt>
+                <dd className={styles.detailValue}>
+                  {profile.publicId ? (
+                    <code className={styles.monoId}>{profile.publicId}</code>
+                  ) : (
+                    <span className={styles.detailMuted}>Unavailable</span>
+                  )}
+                </dd>
+              </div>
+
+              <div className={`${styles.detailItem} ${styles.detailItemFull}`}>
+                <dt className={styles.detailLabel}>Personal / Workshop Story</dt>
+                <dd className={styles.detailValue}>
+                  {profile.personalStory ? (
+                    profile.personalStory
+                  ) : (
+                    <span className={styles.detailMuted}>
+                      No workshop story added yet.
+                    </span>
+                  )}
+                </dd>
+              </div>
+
+              <div className={`${styles.detailItem} ${styles.detailItemFull}`}>
+                <dt className={styles.detailLabel}>Credential Summary</dt>
+                <dd className={styles.detailValue}>
+                  {profile.credentialSummary ? (
+                    profile.credentialSummary
+                  ) : (
+                    <span className={styles.detailMuted}>
+                      No credential summary provided.
+                    </span>
+                  )}
+                </dd>
+              </div>
+            </dl>
+          )}
         </CardBody>
 
-        <CardFooter>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={reload}
-            loading={isLoading}
-            loadingText="Refreshing…"
-          >
-            Refresh Profile
-          </Button>
-          <Button as={Link} to="/seller" variant="outline" size="sm">
-            Back to Overview
-          </Button>
-        </CardFooter>
+        {!isEditing ? (
+          <CardFooter>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={reload}
+              loading={isLoading}
+              loadingText="Refreshing…"
+            >
+              Refresh Profile
+            </Button>
+            <Button as={Link} to="/seller" variant="outline" size="sm">
+              Back to Overview
+            </Button>
+          </CardFooter>
+        ) : null}
       </Card>
 
       <Card as="section" accent="gold" aria-labelledby="seller-review-heading">

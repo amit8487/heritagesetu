@@ -198,6 +198,47 @@
   line-height: var(--hs-leading-normal);
 }
 
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--hs-space-2);
+}
+
+.formStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hs-space-4);
+}
+
+.formActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--hs-space-3);
+  padding-top: var(--hs-space-2);
+}
+
+.warningBanner {
+  padding: var(--hs-space-3) var(--hs-space-4);
+  border-radius: var(--hs-radius-md);
+  background-color: var(--hs-color-gold-soft);
+  border: 1px solid var(--hs-status-reviewed-border);
+  color: var(--hs-status-reviewed-ink);
+  font-size: var(--hs-text-sm);
+  line-height: var(--hs-leading-normal);
+}
+
+.successBanner {
+  padding: var(--hs-space-3) var(--hs-space-4);
+  border-radius: var(--hs-radius-md);
+  background-color: var(--hs-status-approved-bg);
+  border: 1px solid var(--hs-status-approved-border);
+  color: var(--hs-status-approved-ink);
+  font-size: var(--hs-text-sm);
+  line-height: var(--hs-leading-normal);
+}
+
 .scopeList {
   margin: 0;
   padding-left: var(--hs-space-5);

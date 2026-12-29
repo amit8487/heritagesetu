@@ -4,6 +4,7 @@ import NotFoundPage from '../../routes/NotFoundPage.jsx'
 import ProtectedRoute from '../../routes/ProtectedRoute.jsx'
 import SellerLoginPage from './SellerLoginPage.jsx'
 import SellerOverviewPage from './SellerOverviewPage.jsx'
+import SellerProductsPage from './SellerProductsPage.jsx'
 import SellerProfilePage from './SellerProfilePage.jsx'
 import SellerRegisterPage from './SellerRegisterPage.jsx'
 import SellerSectionPlaceholderPage from './SellerSectionPlaceholderPage.jsx'
@@ -50,21 +51,7 @@ export function SellerRoutes() {
         <Route element={<SellerWorkspaceLayout />}>
           <Route index element={<SellerOverviewPage />} />
           <Route path="profile" element={<SellerProfilePage />} />
-          <Route
-            path="products"
-            element={
-              <SellerSectionPlaceholderPage
-                title="My Products"
-                subtitle="Craft offer listings and product evidence status"
-                description="Once enabled in the next phase, approved sellers will manage their craft offers here."
-                plannedCapabilities={[
-                  'List and filter your published craft offers with live evidence states (pending, demo-reviewed, rejected).',
-                  'Publish new offers linked to ODOP craft designs (requires approved seller verification).',
-                  'Update price, stock, and craft evidence summaries with automatic re-verification on material changes.',
-                ]}
-              />
-            }
-          />
+          <Route path="products" element={<SellerProductsPage />} />
           <Route
             path="orders"
             element={
