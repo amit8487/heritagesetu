@@ -71,6 +71,15 @@ export function HomePage() {
   }, [])
 
   useEffect(() => {
+    const previousTitle = document.title
+    document.title =
+      'HeritageSetu — Uttar Pradesh ODOP & Cultural Heritage Marketplace'
+    return () => {
+      document.title = previousTitle
+    }
+  }, [])
+
+  useEffect(() => {
     const updateScrollbarWidth = () => {
       if (!pageRef.current) return
       const sbw = Math.max(
@@ -137,6 +146,9 @@ export function HomePage() {
           src={heroAtelierImg}
           alt="Traditional Uttar Pradesh handloom workshop bathed in morning sunlight, weaving crimson and antique-gold silk brocade"
           className={styles.heroImage}
+          loading="eager"
+          fetchPriority="high"
+          decoding="async"
         />
         <div className={styles.heroScrim} aria-hidden="true" />
         <div className={styles.heroContent}>

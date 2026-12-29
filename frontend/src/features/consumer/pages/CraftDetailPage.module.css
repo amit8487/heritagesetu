@@ -47,6 +47,8 @@
 .breadcrumbCurrent {
   color: var(--hs-color-charcoal);
   font-weight: 600;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 /* ==========================================================================

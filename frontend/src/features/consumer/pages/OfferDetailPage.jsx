@@ -441,6 +441,7 @@ function OfferDetailContent({ offerId }) {
                 src={imageSrc}
                 alt={imageAlt}
                 className={styles.visualImage}
+                decoding="async"
                 style={
                   !hasBackendImage && editorialMedia.objectPosition
                     ? { objectPosition: editorialMedia.objectPosition }

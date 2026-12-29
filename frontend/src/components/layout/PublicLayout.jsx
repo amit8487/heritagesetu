@@ -41,12 +41,17 @@ function MenuIcon({ isOpen }) {
 }
 
 export function PublicLayout({ children }) {
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
   const navigate = useNavigate()
   const { isAuthenticated, role, logout } = useAuth()
   const [openPath, setOpenPath] = useState(null)
   const menuButtonRef = useRef(null)
   const isMobileMenuOpen = openPath === pathname
+
+  useEffect(() => {
+    if (hash) return
+    window.scrollTo({ top: 0, behavior: 'auto' })
+  }, [pathname, hash])
 
   const roleNavItem = isAuthenticated ? getRoleNavItem(role) : null
   const primaryNavItems = isAuthenticated

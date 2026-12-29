@@ -267,6 +267,7 @@
   font-size: var(--hs-text-sm);
   font-weight: 500;
   color: var(--hs-color-forest);
+  overflow-wrap: anywhere;
 }
 
 .lineItemMaterial {

@@ -289,6 +289,7 @@
   text-decoration: underline;
   text-decoration-color: var(--hs-color-gold);
   text-underline-offset: 0.24em;
+  overflow-wrap: anywhere;
 }
 
 .sourceLink:hover {

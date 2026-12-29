@@ -31,7 +31,10 @@ export function RegisterPage() {
   const abortControllerRef = useRef(null)
 
   useEffect(() => {
+    const previousTitle = document.title
+    document.title = 'Create Account — HeritageSetu'
     return () => {
+      document.title = previousTitle
       abortControllerRef.current?.abort()
     }
   }, [])

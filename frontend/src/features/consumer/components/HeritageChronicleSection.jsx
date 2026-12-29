@@ -41,8 +41,8 @@ const HERITAGE_CHAPTERS = [
     linkTo: '/guide',
     image: storyCraftImg,
     imageAlt:
-      'Hand-embroidered ivory Lucknow chikankari muslin cloth with delicate floral shadow-work stitching beside engraved Moradabad brass vessels',
-    caption: 'Lucknowi chikankari embroidery & atelier study',
+      'Hand-embroidered ivory Lucknow chikankari floral muslin beside engraved brass vessels and earthenware in natural workshop light',
+    caption: 'Lucknowi chikankari muslin & regional atelier study',
     archVariant: 'inset',
     cropFocus: 'chikankari',
   },
@@ -133,6 +133,7 @@ function ChronicleChapterRow({ chapter, index }) {
               .filter(Boolean)
               .join(' ')}
             loading="lazy"
+            decoding="async"
           />
         </div>
         <figcaption className={styles.chapterCaption}>

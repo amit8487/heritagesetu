@@ -269,6 +269,7 @@ function CraftDetailContent({ designId }) {
                 src={representativeMedia.src}
                 alt={representativeMedia.alt}
                 className={styles.visualImage}
+                decoding="async"
                 style={
                   representativeMedia.isRepresentative &&
                   representativeMedia.objectPosition

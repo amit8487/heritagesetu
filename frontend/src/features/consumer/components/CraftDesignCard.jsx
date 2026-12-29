@@ -45,6 +45,8 @@ export function CraftDesignCard({
           src={imageSrc}
           alt={imageAlt}
           className={styles.image}
+          loading="lazy"
+          decoding="async"
           style={
             !hasBackendImage && editorialMedia.objectPosition
               ? { objectPosition: editorialMedia.objectPosition }

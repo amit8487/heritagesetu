@@ -298,6 +298,7 @@ function CraftCategoryContent({ craftSlug }) {
                 src={heroMedia.src}
                 alt={heroMedia.alt}
                 className={styles.heroImage}
+                decoding="async"
                 style={
                   heroMedia.objectPosition
                     ? { objectPosition: heroMedia.objectPosition }

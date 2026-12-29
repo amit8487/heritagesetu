@@ -221,8 +221,8 @@
 }
 
 .chapterImageChikankari {
-  object-position: 18% 72%;
-  transform: scale(1.08);
+  object-position: 16% 78%;
+  transform: scale(1.1);
 }
 
 .chapterRow:hover .chapterImage:not(.chapterImageChikankari) {

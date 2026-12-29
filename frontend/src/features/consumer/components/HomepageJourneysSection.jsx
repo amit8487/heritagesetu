@@ -40,6 +40,7 @@ export function HomepageJourneysSection() {
               alt="Handwoven terracotta zari silk and ecru cotton handloom cloth arranged beside brass thread spools and a clay dish on carved timber"
               className={styles.guideImage}
               loading="lazy"
+              decoding="async"
             />
             <div className={styles.guideFeatherEdge} aria-hidden="true" />
           </figure>

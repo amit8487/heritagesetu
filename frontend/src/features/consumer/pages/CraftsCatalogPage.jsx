@@ -66,6 +66,8 @@ function CategoryHubCard({ category, index }) {
           src={imageSrc}
           alt={imageAlt}
           className={styles.categoryImage}
+          loading="lazy"
+          decoding="async"
           style={
             !hasBackendImage && cardMedia.objectPosition
               ? { objectPosition: cardMedia.objectPosition }
@@ -127,6 +129,14 @@ export function CraftsCatalogPage() {
   useEffect(() => {
     searchParamsRef.current = searchParams
   }, [searchParams])
+
+  useEffect(() => {
+    const previousTitle = document.title
+    document.title = 'Explore Crafts — HeritageSetu'
+    return () => {
+      document.title = previousTitle
+    }
+  }, [])
 
   useEffect(() => {
     const requestId = ++requestSequenceRef.current
