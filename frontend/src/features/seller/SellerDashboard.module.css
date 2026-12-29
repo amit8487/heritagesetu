@@ -91,7 +91,8 @@
   color: var(--hs-status-pending-ink);
 }
 
-.statusrejected {
+.statusrejected,
+.statusunknown {
   background-color: var(--hs-status-rejected-bg);
   border-color: var(--hs-status-rejected-border);
   color: var(--hs-status-rejected-ink);

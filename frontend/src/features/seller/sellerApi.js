@@ -4,6 +4,14 @@ import { API_BASE_URL } from '../../utils/config.js'
 const VALID_VERIFICATION_STATUSES = new Set(['pending', 'approved', 'rejected'])
 const VALID_EVIDENCE_STATUSES = new Set(['pending', 'reviewed', 'rejected'])
 
+export const SELLER_STATUS_UNKNOWN = 'unknown'
+export const SELLER_STATUS_UNVERIFIED_MESSAGE =
+  'Unable to verify seller status. Please retry.'
+
+export function isKnownSellerStatus(status) {
+  return VALID_VERIFICATION_STATUSES.has(status)
+}
+
 export const OFFER_STATUS_FILTERS = [
   { value: '', label: 'All' },
   { value: 'pending', label: 'Pending' },
@@ -58,14 +66,14 @@ export function normalizeSellerProfile(raw) {
     return null
   }
 
-  const rawStatus =
+  const normalizedStatus =
     typeof raw.verification_status === 'string'
       ? raw.verification_status.trim().toLowerCase()
-      : 'pending'
+      : ''
 
-  const verificationStatus = VALID_VERIFICATION_STATUSES.has(rawStatus)
-    ? rawStatus
-    : 'pending'
+  const verificationStatus = VALID_VERIFICATION_STATUSES.has(normalizedStatus)
+    ? normalizedStatus
+    : SELLER_STATUS_UNKNOWN
 
   const rawAvatarPath =
     typeof raw.profile_image_url === 'string' && raw.profile_image_url.trim()
@@ -189,12 +197,21 @@ export function getVerificationGuidance(verificationStatus, reviewReason = null)
     }
   }
 
+  if (verificationStatus === 'pending') {
+    return {
+      tone: 'pending',
+      heading: 'Verification Pending Review',
+      summary:
+        'Your seller registration is queued for administrator review. While pending, you can inspect your profile and update your photo, while publishing offers and orders remain paused.',
+      note: 'Admin approval verifies your workshop account separately from individual product evidence reviews.',
+    }
+  }
+
   return {
-    tone: 'pending',
-    heading: 'Verification Pending Review',
-    summary:
-      'Your seller registration is queued for administrator review. While pending, you can inspect your existing offers, but publishing new public offers is disabled.',
-    note: 'Admin approval verifies your workshop account separately from individual product evidence reviews.',
+    tone: 'unknown',
+    heading: 'Verification Status Unavailable',
+    summary: SELLER_STATUS_UNVERIFIED_MESSAGE,
+    note: 'Access to product publishing and orders remains paused until the backend confirms your verification status.',
   }
 }
 

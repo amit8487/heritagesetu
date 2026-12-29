@@ -8,53 +8,65 @@ import {
   ErrorState,
   LoadingIndicator,
   SellerStatusBadge,
+  StatusBadge,
 } from '../../components/ui'
 import { SellerAvatar } from './SellerAvatar.jsx'
-import { formatReviewedTimestamp, getVerificationGuidance } from './sellerApi.js'
+import {
+  SELLER_STATUS_UNVERIFIED_MESSAGE,
+  formatReviewedTimestamp,
+  getVerificationGuidance,
+  isKnownSellerStatus,
+} from './sellerApi.js'
 import styles from './SellerDashboard.module.css'
 
 export function SellerOverviewPage() {
-  const { profile, isLoading, error, reload, refreshProfile } = useOutletContext()
+  const {
+    profile,
+    isLoading,
+    isRefreshing,
+    error,
+    reload,
+    refreshProfile,
+  } = useOutletContext()
   const handleCheckStatus = refreshProfile || reload
+  const isBusy = isLoading || isRefreshing
 
   if (isLoading && !profile) {
     return (
       <Card as="section" accent="forest" aria-label="Loading seller overview">
         <CardBody>
-          <LoadingIndicator label="Loading your workshop profile…" />
+          <LoadingIndicator label="Verifying seller status…" />
         </CardBody>
       </Card>
-    )
-  }
-
-  if (error && !profile) {
-    return (
-      <ErrorState
-        title="Unable to load workshop overview"
-        message={error.message}
-        onRetry={reload}
-      />
     )
   }
 
   if (!profile) {
     return (
       <ErrorState
-        title="Workshop profile unavailable"
-        message="Your seller profile could not be retrieved from the server."
-        onRetry={reload}
+        title="Verification Status Unavailable"
+        message={SELLER_STATUS_UNVERIFIED_MESSAGE}
+        onRetry={handleCheckStatus}
+        action={
+          <Button as={Link} to="/seller/profile" variant="outline" size="sm">
+            View My Profile
+          </Button>
+        }
       />
     )
   }
 
-  const guidance = getVerificationGuidance(
-    profile.verificationStatus,
-    profile.reviewReason,
-  )
+  const hasVerificationError =
+    Boolean(error) || !isKnownSellerStatus(profile.verificationStatus)
+  const effectiveStatus = hasVerificationError
+    ? 'unknown'
+    : profile.verificationStatus
+
+  const guidance = getVerificationGuidance(effectiveStatus, profile.reviewReason)
   const reviewedLabel = formatReviewedTimestamp(profile.reviewedAt)
   const originLine = [profile.craft, profile.district].filter(Boolean).join(' · ')
-  const isApproved = profile.verificationStatus === 'approved'
-  const isRejected = profile.verificationStatus === 'rejected'
+  const isApproved = effectiveStatus === 'approved'
+  const isRejected = effectiveStatus === 'rejected'
 
   return (
     <div className={styles.pageStack}>
@@ -77,55 +89,92 @@ export function SellerOverviewPage() {
         </div>
 
         <div className={styles.heroActions}>
-          <SellerStatusBadge status={profile.verificationStatus} />
+          {hasVerificationError ? (
+            <StatusBadge
+              kind="rejected"
+              status="rejected"
+              label="Status Unconfirmed"
+            />
+          ) : (
+            <SellerStatusBadge status={effectiveStatus} />
+          )}
           <Button
             variant="outline"
             size="sm"
             onClick={handleCheckStatus}
-            loading={isLoading}
-            loadingText="Checking…"
+            loading={isBusy}
+            loadingText={hasVerificationError ? 'Retrying…' : 'Checking…'}
           >
-            {isApproved ? 'Refresh Status' : 'Check Approval Status'}
+            {hasVerificationError
+              ? 'Retry'
+              : isApproved
+                ? 'Refresh Status'
+                : 'Check Approval Status'}
           </Button>
         </div>
       </section>
-
-      {error ? (
-        <ErrorState
-          compact
-          title="Could not refresh profile"
-          message={error.message}
-          onRetry={reload}
-        />
-      ) : null}
 
       <Card as="section" accent="forest" aria-labelledby="verification-card-heading">
         <CardHeader
           headingId="verification-card-heading"
           title="Account Verification Status"
-          subtitle="Live status fetched from your HeritageSetu seller record"
-          action={<SellerStatusBadge status={profile.verificationStatus} />}
+          subtitle="Live status fetched from GET /seller/me"
+          action={
+            hasVerificationError ? (
+              <StatusBadge
+                kind="rejected"
+                status="rejected"
+                label="Status Unconfirmed"
+              />
+            ) : (
+              <SellerStatusBadge status={effectiveStatus} />
+            )
+          }
         />
         <CardBody>
-          <div
-            className={[
-              styles.statusCallout,
-              styles[`status${guidance.tone}`] || styles.statuspending,
-            ].join(' ')}
-            role="status"
-          >
-            <div className={styles.statusHeader}>
-              <h3 className={styles.statusHeading}>{guidance.heading}</h3>
-              {reviewedLabel ? (
-                <span className={styles.statusNote}>Reviewed {reviewedLabel}</span>
-              ) : null}
+          {hasVerificationError ? (
+            <ErrorState
+              compact
+              title="Unable to verify seller status"
+              message={SELLER_STATUS_UNVERIFIED_MESSAGE}
+              onRetry={handleCheckStatus}
+            />
+          ) : (
+            <div
+              className={[
+                styles.statusCallout,
+                styles[`status${guidance.tone}`] || styles.statusunknown,
+              ].join(' ')}
+              role="status"
+            >
+              <div className={styles.statusHeader}>
+                <h3 className={styles.statusHeading}>{guidance.heading}</h3>
+                {reviewedLabel ? (
+                  <span className={styles.statusNote}>Reviewed {reviewedLabel}</span>
+                ) : null}
+              </div>
+              <p className={styles.statusText}>{guidance.summary}</p>
+              <p className={styles.statusNote}>{guidance.note}</p>
             </div>
-            <p className={styles.statusText}>{guidance.summary}</p>
-            <p className={styles.statusNote}>{guidance.note}</p>
-          </div>
+          )}
         </CardBody>
         <CardFooter>
-          {isApproved ? (
+          {hasVerificationError ? (
+            <>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={handleCheckStatus}
+                loading={isBusy}
+                loadingText="Retrying…"
+              >
+                Retry
+              </Button>
+              <Button as={Link} to="/seller/profile" variant="outline" size="sm">
+                View My Profile
+              </Button>
+            </>
+          ) : isApproved ? (
             <Button as={Link} to="/seller/profile" variant="secondary" size="sm">
               View Full Profile
             </Button>
@@ -138,22 +187,27 @@ export function SellerOverviewPage() {
                 variant="outline"
                 size="sm"
                 onClick={handleCheckStatus}
-                loading={isLoading}
+                loading={isBusy}
                 loadingText="Checking…"
               >
                 Check Approval Status
               </Button>
             </>
           ) : (
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={handleCheckStatus}
-              loading={isLoading}
-              loadingText="Checking…"
-            >
-              Check Approval Status
-            </Button>
+            <>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={handleCheckStatus}
+                loading={isBusy}
+                loadingText="Checking…"
+              >
+                Check Approval Status
+              </Button>
+              <Button as={Link} to="/seller/profile" variant="outline" size="sm">
+                View My Profile
+              </Button>
+            </>
           )}
         </CardFooter>
       </Card>

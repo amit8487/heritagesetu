@@ -13,10 +13,8 @@ import {
 import { ApiError } from '../../services/apiClient.js'
 import dashStyles from './SellerDashboard.module.css'
 import styles from './SellerNewProductPage.module.css'
-import {
-  MAX_OFFER_PHOTOS,
-  SellerOfferGalleryManager,
-} from './SellerOfferGalleryManager.jsx'
+import { SellerOfferGalleryManager } from './SellerOfferGalleryManager.jsx'
+import { MAX_OFFER_PHOTOS } from './offerPhotoValidation.js'
 import {
   fetchCatalogDesigns,
   setOfferCoverImage,

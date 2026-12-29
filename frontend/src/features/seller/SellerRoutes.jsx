@@ -10,7 +10,7 @@ import {
   useOutletContext,
 } from 'react-router-dom'
 import { DashboardLayout, PublicLayout } from '../../components/layout'
-import { Card, CardBody, LoadingIndicator } from '../../components/ui'
+import { Button, Card, CardBody, LoadingIndicator } from '../../components/ui'
 import NotFoundPage from '../../routes/NotFoundPage.jsx'
 import ProtectedRoute from '../../routes/ProtectedRoute.jsx'
 import styles from './SellerDashboard.module.css'
@@ -23,12 +23,15 @@ import SellerOverviewPage from './SellerOverviewPage.jsx'
 import SellerProductsPage from './SellerProductsPage.jsx'
 import SellerProfilePage from './SellerProfilePage.jsx'
 import SellerRegisterPage from './SellerRegisterPage.jsx'
+import {
+  SELLER_STATUS_UNVERIFIED_MESSAGE,
+  isKnownSellerStatus,
+} from './sellerApi.js'
 import { useSellerProfile } from './useSellerProfile.js'
 
 const PENDING_LOCK_MESSAGE = 'Waiting for admin approval'
 const REJECTED_LOCK_MESSAGE =
   'Account approval required. Review the feedback and update your details in My Profile to reapply.'
-const LOADING_LOCK_MESSAGE = 'Verifying seller approval status…'
 
 function OverviewIcon() {
   return (
@@ -130,9 +133,9 @@ function ProfileIcon() {
   )
 }
 
-function SellerGateGuard({ allowRejected = false }) {
+function SellerGateGuard() {
   const sellerContext = useOutletContext()
-  const { profile, isLoading } = sellerContext
+  const { profile, isLoading, error } = sellerContext
 
   if (isLoading && !profile) {
     return (
@@ -144,20 +147,16 @@ function SellerGateGuard({ allowRejected = false }) {
     )
   }
 
-  if (!profile) {
-    return <Navigate to="/seller" replace />
-  }
+  const status = profile?.verificationStatus ?? null
+  const hasErrorOrUnknown = Boolean(error) || !profile || !isKnownSellerStatus(status)
 
-  if (profile.verificationStatus === 'approved') {
+  if (!hasErrorOrUnknown && status === 'approved') {
     return <Outlet context={sellerContext} />
   }
 
-  if (allowRejected && profile.verificationStatus === 'rejected') {
-    return <Outlet context={sellerContext} />
-  }
-
-  const lockedNotice =
-    profile.verificationStatus === 'rejected'
+  const lockedNotice = hasErrorOrUnknown
+    ? SELLER_STATUS_UNVERIFIED_MESSAGE
+    : status === 'rejected'
       ? REJECTED_LOCK_MESSAGE
       : PENDING_LOCK_MESSAGE
 
@@ -166,18 +165,20 @@ function SellerGateGuard({ allowRejected = false }) {
 
 function SellerWorkspaceLayout() {
   const sellerState = useSellerProfile()
-  const { profile, isLoading, reload } = sellerState
+  const { profile, isLoading, error, reload } = sellerState
   const location = useLocation()
   const navigate = useNavigate()
   const [clickNotice, setClickNotice] = useState('')
 
   const status = profile?.verificationStatus ?? null
-  const isApproved = status === 'approved'
-  const isRejected = status === 'rejected'
+  const hasVerificationError =
+    Boolean(error) || !profile || !isKnownSellerStatus(status)
+  const isApproved = !isLoading && !hasVerificationError && status === 'approved'
+  const isRejected = !isLoading && !hasVerificationError && status === 'rejected'
 
   const defaultLockedMessage =
-    isLoading && !profile
-      ? LOADING_LOCK_MESSAGE
+    isLoading || hasVerificationError
+      ? SELLER_STATUS_UNVERIFIED_MESSAGE
       : isRejected
         ? REJECTED_LOCK_MESSAGE
         : PENDING_LOCK_MESSAGE
@@ -215,8 +216,7 @@ function SellerWorkspaceLayout() {
       to: '/seller/profile',
       label: 'My Profile',
       icon: <ProfileIcon />,
-      locked: !isApproved && !isRejected,
-      lockedMessage: defaultLockedMessage,
+      locked: false,
     },
   ]
 
@@ -245,6 +245,8 @@ function SellerWorkspaceLayout() {
       : ''
 
   const activeLockedNotice = isApproved ? '' : clickNotice || routeLockedNotice
+  const showNoticeRetry =
+    activeLockedNotice === SELLER_STATUS_UNVERIFIED_MESSAGE || hasVerificationError
 
   const outletContext = {
     ...sellerState,
@@ -263,13 +265,23 @@ function SellerWorkspaceLayout() {
       showHeaderAvatar
       headerAvatarUrl={sellerState.profile?.profileImageUrl || null}
       headerAvatarName={sellerState.profile?.name || 'Seller Account'}
-      headerAvatarTo={isApproved || isRejected ? '/seller/profile' : null}
+      headerAvatarTo="/seller/profile"
       onLockedNavClick={handleLockedNavClick}
     >
       {activeLockedNotice ? (
         <div className={styles.lockedBanner} role="status" aria-live="polite">
           <div className={styles.lockedBannerBody}>
             <span>{activeLockedNotice}</span>
+            {showNoticeRetry ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={refreshProfile}
+              >
+                Retry
+              </Button>
+            ) : null}
             {isRejected && location.pathname !== '/seller/profile' ? (
               <Link
                 className={styles.lockedBannerLink}
@@ -311,10 +323,7 @@ export function SellerRoutes() {
       >
         <Route element={<SellerWorkspaceLayout />}>
           <Route index element={<SellerOverviewPage />} />
-
-          <Route element={<SellerGateGuard allowRejected />}>
-            <Route path="profile" element={<SellerProfilePage />} />
-          </Route>
+          <Route path="profile" element={<SellerProfilePage />} />
 
           <Route element={<SellerGateGuard />}>
             <Route path="products" element={<SellerProductsPage />} />

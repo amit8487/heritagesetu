@@ -15,10 +15,8 @@ import {
   uploadOfferImage,
 } from './sellerApi.js'
 import { SellerOfferForm } from './SellerOfferForm.jsx'
-import {
-  MAX_OFFER_PHOTOS,
-  SellerOfferGalleryManager,
-} from './SellerOfferGalleryManager.jsx'
+import { SellerOfferGalleryManager } from './SellerOfferGalleryManager.jsx'
+import { MAX_OFFER_PHOTOS } from './offerPhotoValidation.js'
 import styles from './SellerOfferPage.module.css'
 
 function SellerCreateOfferContent({ onRetry }) {
