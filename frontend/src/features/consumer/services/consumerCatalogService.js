@@ -143,6 +143,10 @@ function normalizeSourceReferences(refs) {
     }))
 }
 
+function normalizeOptionalString(value) {
+  return typeof value === 'string' && value.trim() ? value.trim() : null
+}
+
 function normalizeOfferSummary(item) {
   if (
     !item ||
@@ -166,23 +170,10 @@ function normalizeOfferSummary(item) {
       typeof item.artisan_name === 'string' && item.artisan_name.trim()
         ? item.artisan_name.trim()
         : 'Listed Artisan',
-    artisan_public_id:
-      typeof item.artisan_public_id === 'string' &&
-      item.artisan_public_id.trim()
-        ? item.artisan_public_id.trim()
-        : null,
-    district:
-      typeof item.district === 'string' && item.district.trim()
-        ? item.district.trim()
-        : null,
-    title:
-      typeof item.title === 'string' && item.title.trim()
-        ? item.title.trim()
-        : null,
-    material:
-      typeof item.material === 'string' && item.material.trim()
-        ? item.material.trim()
-        : null,
+    artisan_public_id: normalizeOptionalString(item.artisan_public_id),
+    district: normalizeOptionalString(item.district),
+    title: normalizeOptionalString(item.title),
+    material: normalizeOptionalString(item.material),
     price_inr:
       typeof item.price_inr === 'number' && Number.isFinite(item.price_inr)
         ? item.price_inr
@@ -200,10 +191,10 @@ function normalizeOfferSummary(item) {
       item.product_evidence_status.trim()
         ? item.product_evidence_status.trim().toLowerCase()
         : 'pending',
-    evidence_summary:
-      typeof item.evidence_summary === 'string' && item.evidence_summary.trim()
-        ? item.evidence_summary.trim()
-        : null,
+    evidence_summary: normalizeOptionalString(item.evidence_summary),
+    manufacturing_date: normalizeOptionalString(item.manufacturing_date),
+    created_at: normalizeOptionalString(item.created_at),
+    updated_at: normalizeOptionalString(item.updated_at),
     provenance_public_id: provenancePublicId,
     provenance_url: buildProvenanceRoute(
       provenanceUrl,
@@ -353,17 +344,30 @@ export async function fetchOfferPublicDetail(offerId, { signal } = {}) {
     })
   }
 
+  const craftName =
+    typeof data.craft_name === 'string' ? data.craft_name.trim() : ''
+  const hierarchy = deriveCraftHierarchy({
+    craft: data.craft,
+    craft_category: data.craft_category,
+    craft_name: craftName,
+    design_name: data.design_name,
+    title: data.design_title,
+  })
+
   return {
     ...normalized,
     design_id: data.design_id ?? null,
-    craft_name:
-      typeof data.craft_name === 'string' ? data.craft_name.trim() : '',
+    craft_name: craftName,
+    craft_category: hierarchy.craft_category,
+    design_title: hierarchy.design_title,
     image_url:
       typeof data.image_url === 'string' && data.image_url.trim()
         ? data.image_url.trim()
         : null,
   }
 }
+
+export const fetchOfferById = fetchOfferPublicDetail
 
 /**
  * Fetch a public artisan profile by UUID4 from GET /artisans/{artisan_public_id}.
@@ -415,6 +419,8 @@ export async function fetchArtisanPublicProfile(
         : 'pending',
   }
 }
+
+export const fetchArtisanByPublicId = fetchArtisanPublicProfile
 
 /**
  * Extract sorted unique districts and grouped ODOP craft categories (with real

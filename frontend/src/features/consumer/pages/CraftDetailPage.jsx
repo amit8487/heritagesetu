@@ -6,10 +6,28 @@ import { DesignOffersSection } from '../components/DesignOffersSection.jsx'
 import {
   fetchCraftDesignById,
   fetchCraftDesigns,
+  fetchDesignOffers,
 } from '../services/consumerCatalogService.js'
 import { toCraftSlug } from '../utils/craftSlug.js'
 import { getEditorialCraftContextMedia } from '../utils/editorialMedia.js'
 import styles from './CraftDetailPage.module.css'
+
+const INR_FORMATTER = new Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+  maximumFractionDigits: 0,
+})
+
+function formatOfferPriceRange(offers) {
+  const prices = offers
+    .map((o) => o?.price_inr)
+    .filter((p) => typeof p === 'number' && Number.isFinite(p))
+  if (prices.length === 0) return ''
+  const min = Math.min(...prices)
+  const max = Math.max(...prices)
+  if (min === max) return `Starting at ${INR_FORMATTER.format(min)}`
+  return `${INR_FORMATTER.format(min)} – ${INR_FORMATTER.format(max)}`
+}
 
 function CraftDetailSkeleton() {
   return (
@@ -39,6 +57,7 @@ function CraftDetailContent({ designId }) {
   const [designStatus, setDesignStatus] = useState('loading')
   const [designError, setDesignError] = useState('')
   const [siblingDesigns, setSiblingDesigns] = useState([])
+  const [offerOverview, setOfferOverview] = useState(null)
   const [reloadCount, setReloadCount] = useState(0)
 
   const handleRetryDesign = useCallback(() => {
@@ -95,6 +114,27 @@ function CraftDetailContent({ designId }) {
 
     return () => controller.abort()
   }, [design?.craft_category, design?.design_id])
+
+  // Fetch factual unfiltered seller count & price range summary for the overview header
+  useEffect(() => {
+    const currentId = design?.design_id
+    if (!currentId) return undefined
+
+    const controller = new AbortController()
+    fetchDesignOffers(currentId, { signal: controller.signal })
+      .then((result) => {
+        const offers = result?.offers || []
+        setOfferOverview({
+          count: offers.length,
+          priceSummary: formatOfferPriceRange(offers),
+        })
+      })
+      .catch(() => {
+        // Overview summary stays omitted silently if the summary fetch fails; DesignOffersSection handles errors
+      })
+
+    return () => controller.abort()
+  }, [design?.design_id])
 
   useEffect(() => {
     const headingTitle = design?.design_title || design?.craft_name
@@ -296,6 +336,26 @@ function CraftDetailContent({ designId }) {
                     </li>
                   ))}
                 </ul>
+              </div>
+            ) : null}
+
+            {offerOverview ? (
+              <div className={styles.availabilitySummary}>
+                <div className={styles.availabilityMetrics}>
+                  <span className={styles.availabilityCount}>
+                    {offerOverview.count === 0
+                      ? 'Currently no artisan offers listed'
+                      : `Available from ${offerOverview.count} ${offerOverview.count === 1 ? 'artisan' : 'artisans'}`}
+                  </span>
+                  {offerOverview.priceSummary ? (
+                    <span className={styles.availabilityPrice}>
+                      {offerOverview.priceSummary}
+                    </span>
+                  ) : null}
+                </div>
+                <a href="#artisan-offers" className={styles.compareJumpLink}>
+                  Compare Artisan Offers ↓
+                </a>
               </div>
             ) : null}
 

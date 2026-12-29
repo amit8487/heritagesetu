@@ -392,6 +392,7 @@ export function DesignOffersSection({ designId }) {
 
   return (
     <section
+      id="artisan-offers"
       className={styles.section}
       aria-labelledby="available-offers-heading"
     >
