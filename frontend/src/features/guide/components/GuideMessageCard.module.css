@@ -1,0 +1,387 @@
+.userRow {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.userCard {
+  width: min(34rem, 100%);
+  padding: var(--hs-space-4) var(--hs-space-5);
+  background-color: var(--hs-color-terracotta);
+  color: var(--hs-color-on-dark);
+  border-radius: var(--hs-radius-lg) var(--hs-radius-lg) var(--hs-radius-sm)
+    var(--hs-radius-lg);
+  box-shadow: var(--hs-shadow-sm);
+}
+
+.userRoleLabel {
+  margin: 0 0 var(--hs-space-1);
+  font-size: var(--hs-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--hs-color-gold-soft);
+}
+
+.userQuestionText {
+  margin: 0;
+  font-size: var(--hs-text-md);
+  line-height: var(--hs-leading-normal);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* ==========================================================================
+   Assistant Cultural Guide Response Card
+   ========================================================================== */
+
+.assistantRow {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.assistantCard {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--hs-space-4);
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+  background-color: var(--hs-color-surface);
+  border: var(--hs-border-hairline);
+  border-radius: var(--hs-radius-lg);
+  box-shadow:
+    inset 0 3px 0 var(--hs-color-gold),
+    var(--hs-shadow-sm);
+}
+
+.assistantHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--hs-space-2);
+}
+
+.assistantEyebrow {
+  margin: 0;
+  font-size: var(--hs-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--hs-color-forest);
+}
+
+.fallbackNotice {
+  margin: 0;
+  padding: var(--hs-space-2) var(--hs-space-3);
+  border-left: 3px solid var(--hs-color-gold);
+  background-color: var(--hs-color-gold-soft);
+  border-radius: 0 var(--hs-radius-sm) var(--hs-radius-sm) 0;
+  font-size: var(--hs-text-xs);
+  line-height: var(--hs-leading-normal);
+  color: var(--hs-color-gold-ink);
+}
+
+.answerBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hs-space-3);
+}
+
+.answerParagraph {
+  margin: 0;
+  font-size: var(--hs-text-md);
+  line-height: var(--hs-leading-relaxed);
+  color: var(--hs-color-charcoal);
+}
+
+.answerList {
+  margin: 0;
+  padding-left: 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--hs-space-2);
+  font-size: var(--hs-text-md);
+  line-height: var(--hs-leading-normal);
+  color: var(--hs-color-charcoal);
+}
+
+/* ==========================================================================
+   Grounded Catalog Offers
+   ========================================================================== */
+
+.catalogBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hs-space-3);
+  padding-top: var(--hs-space-4);
+  border-top: var(--hs-border-hairline);
+}
+
+.blockHeading {
+  margin: 0;
+  font-family: var(--hs-font-serif);
+  font-size: var(--hs-text-lg);
+  color: var(--hs-color-charcoal);
+}
+
+.offerGrid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--hs-space-3);
+}
+
+.offerCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hs-space-3);
+  padding: var(--hs-space-4);
+  background-color: var(--hs-color-ivory);
+  border: var(--hs-border-hairline);
+  border-radius: var(--hs-radius-md);
+}
+
+.offerTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--hs-space-3);
+}
+
+.offerCraftName {
+  margin: 0 0 var(--hs-space-1);
+  font-size: var(--hs-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--hs-color-gold-ink);
+}
+
+.offerTitle {
+  margin: 0;
+  font-family: var(--hs-font-serif);
+  font-size: var(--hs-text-md);
+  color: var(--hs-color-charcoal);
+}
+
+.offerArtisan {
+  margin: var(--hs-space-1) 0 0;
+  font-size: var(--hs-text-xs);
+  color: var(--hs-color-muted);
+}
+
+.offerPriceCol {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.offerPrice {
+  margin: 0;
+  font-family: var(--hs-font-serif);
+  font-size: var(--hs-text-lg);
+  font-weight: 700;
+  color: var(--hs-color-terracotta);
+}
+
+.stockAvailable {
+  margin: var(--hs-space-1) 0 0;
+  font-size: var(--hs-text-xs);
+  font-weight: 600;
+  color: var(--hs-color-forest);
+}
+
+.stockOut {
+  margin: var(--hs-space-1) 0 0;
+  font-size: var(--hs-text-xs);
+  font-weight: 600;
+  color: var(--hs-color-terracotta);
+}
+
+.offerBadges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hs-space-2);
+}
+
+.offerLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--hs-space-2);
+  padding-top: var(--hs-space-2);
+  border-top: var(--hs-border-hairline);
+}
+
+.primaryOfferLink,
+.provenanceLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  font-size: var(--hs-text-sm);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--hs-color-gold);
+  text-underline-offset: 0.24em;
+}
+
+.primaryOfferLink {
+  color: var(--hs-color-terracotta);
+}
+
+.provenanceLink {
+  color: var(--hs-color-forest);
+}
+
+/* ==========================================================================
+   Cultural Sources & Citations
+   ========================================================================== */
+
+.sourcesBlock {
+  padding-top: var(--hs-space-3);
+  border-top: var(--hs-border-hairline);
+}
+
+.sourcesSummary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  font-family: var(--hs-font-serif);
+  font-size: var(--hs-text-md);
+  font-weight: 600;
+  color: var(--hs-color-charcoal);
+  cursor: pointer;
+}
+
+.sourcesList {
+  list-style: none;
+  margin: var(--hs-space-3) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--hs-space-3);
+}
+
+.sourceItem {
+  padding: var(--hs-space-3) var(--hs-space-4);
+  background-color: var(--hs-color-surface-alt);
+  border: var(--hs-border-hairline);
+  border-radius: var(--hs-radius-md);
+}
+
+.sourceTitleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--hs-space-2);
+}
+
+.sourceLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--hs-space-1);
+  font-size: var(--hs-text-sm);
+  font-weight: 600;
+  color: var(--hs-color-forest);
+  text-decoration: underline;
+  text-decoration-color: var(--hs-color-gold);
+  text-underline-offset: 0.24em;
+}
+
+.sourceLink:hover {
+  color: var(--hs-color-terracotta);
+}
+
+.sourceTitleStatic {
+  font-size: var(--hs-text-sm);
+  font-weight: 600;
+  color: var(--hs-color-charcoal);
+}
+
+.sourceScore {
+  font-size: var(--hs-text-xs);
+  color: var(--hs-color-gold-ink);
+  font-weight: 600;
+}
+
+.sourceExcerpt {
+  margin: var(--hs-space-2) 0 0;
+  font-size: var(--hs-text-sm);
+  line-height: var(--hs-leading-normal);
+  color: var(--hs-color-muted);
+}
+
+/* ==========================================================================
+   Follow-up Chips & Footer Disclaimer
+   ========================================================================== */
+
+.followupsBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hs-space-2);
+  padding-top: var(--hs-space-3);
+  border-top: var(--hs-border-hairline);
+}
+
+.followupsLabel {
+  margin: 0;
+  font-size: var(--hs-text-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--hs-color-muted);
+}
+
+.followupPills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hs-space-2);
+}
+
+.followupPill {
+  min-height: 2.75rem;
+  padding: 0.45rem var(--hs-space-3);
+  border-radius: var(--hs-radius-pill);
+  border: 1px solid rgba(187, 150, 85, 0.65);
+  background-color: var(--hs-color-ivory);
+  color: var(--hs-color-charcoal);
+  font-family: var(--hs-font-sans);
+  font-size: var(--hs-text-sm);
+  cursor: pointer;
+}
+
+.followupPill:hover:not(:disabled) {
+  border-color: var(--hs-color-terracotta);
+  background-color: var(--hs-color-surface-alt);
+}
+
+.followupPill:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.disclaimerFooter {
+  margin: 0;
+  padding-top: var(--hs-space-2);
+  border-top: 1px dashed rgba(187, 150, 85, 0.45);
+  font-size: var(--hs-text-xs);
+  line-height: var(--hs-leading-normal);
+  color: var(--hs-color-muted);
+}
+
+@media (max-width: 720px) {
+  .offerGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .offerTop {
+    flex-direction: column;
+  }
+
+  .offerPriceCol {
+    text-align: left;
+  }
+}
