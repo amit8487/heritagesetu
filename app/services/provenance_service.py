@@ -17,7 +17,7 @@ from app.schemas.provenance import (
     format_evidence_label,
 )
 
-DEFAULT_LOCAL_PUBLIC_BASE_URL = "http://localhost:8000"
+DEFAULT_LOCAL_PUBLIC_BASE_URL = "http://localhost:5173"
 DEPLOYED_ENV_NAMES = frozenset({"production", "prod", "staging", "demo", "public"})
 
 
@@ -44,10 +44,10 @@ def _get_runtime_env() -> str:
 
 def resolve_public_base_url() -> str:
     """Resolve the trusted public base URL for QR links (no request Host trust)."""
-    configured = (
-        getattr(settings, "public_base_url", "")
-        or os.getenv("PUBLIC_BASE_URL", "")
-    ).strip()
+    if "PUBLIC_BASE_URL" in os.environ:
+        configured = os.environ["PUBLIC_BASE_URL"].strip()
+    else:
+        configured = getattr(settings, "public_base_url", "").strip()
     if configured:
         return _validate_http_origin(configured)
 
@@ -84,6 +84,8 @@ def generate_qr_png(target_url: str, *, scale: int = 6) -> bytes:
 def _resolve_availability(
     seller_status: SellerVerificationStatus,
     stock: int,
+    *,
+    is_listed: bool = True,
 ) -> tuple[bool, AvailabilityStatus, str]:
     if seller_status == SellerVerificationStatus.REJECTED:
         return (
@@ -96,6 +98,12 @@ def _resolve_availability(
             False,
             "unavailable_seller_pending",
             "Seller verification is pending; this offer is not currently purchasable. Product evidence status reflects synthetic demo review only.",
+        )
+    if not is_listed:
+        return (
+            False,
+            "unavailable_delisted",
+            "This offer is currently delisted by the seller and is not purchasable. Historical synthetic demo provenance remains preserved.",
         )
     if stock <= 0:
         return (
@@ -136,10 +144,12 @@ async def get_provenance_or_404(
         )
 
     offer, artisan, design = row
+    offer_is_listed = bool(getattr(offer, "is_listed", True))
     summary = (offer.evidence_summary or "").strip() or "Not yet reviewed"
     is_purchasable, availability_status, status_notice = _resolve_availability(
         artisan.verification_status,
         offer.stock,
+        is_listed=offer_is_listed,
     )
     return ProvenanceRecordResponse(
         offer_id=offer.offer_id,
@@ -154,6 +164,7 @@ async def get_provenance_or_404(
         product_evidence_status=offer.product_evidence_status,
         evidence_label=format_evidence_label(offer.product_evidence_status),
         evidence_summary=summary,
+        is_listed=offer_is_listed,
         is_purchasable=is_purchasable,
         availability_status=availability_status,
         status_notice=status_notice,

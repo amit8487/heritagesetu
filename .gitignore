@@ -7,5 +7,6 @@ backendcontract.md
 *.sqlite3
 private_evidence/
 rag_index/
+uploads/
 __pycache__/
 *.py[cod]

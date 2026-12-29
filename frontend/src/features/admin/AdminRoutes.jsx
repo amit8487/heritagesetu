@@ -1,22 +1,17 @@
 import { Route, Routes } from 'react-router-dom'
 import { DashboardLayout, PublicLayout } from '../../components/layout'
-import PlaceholderNotice from '../../components/ui/PlaceholderNotice.jsx'
 import NotFoundPage from '../../routes/NotFoundPage.jsx'
 import ProtectedRoute from '../../routes/ProtectedRoute.jsx'
+import AdminDashboardPage from './AdminDashboardPage.jsx'
 import AdminLoginPage from './AdminLoginPage.jsx'
+import OfferReviewQueue from './OfferReviewQueue.jsx'
+import SellerReviewQueue from './SellerReviewQueue.jsx'
 
 const ADMIN_NAV_ITEMS = [
   { to: '/admin', label: 'Verification Overview', end: true },
+  { to: '/admin/sellers', label: 'Seller Queue' },
+  { to: '/admin/offers', label: 'Offer Evidence Queue' },
 ]
-
-function AdminDashboardPlaceholder() {
-  return (
-    <PlaceholderNotice
-      title="Admin Portal"
-      description="Seller verification and product evidence review queues will be managed here."
-    />
-  )
-}
 
 export function AdminRoutes() {
   return (
@@ -43,7 +38,9 @@ export function AdminRoutes() {
             />
           }
         >
-          <Route index element={<AdminDashboardPlaceholder />} />
+          <Route index element={<AdminDashboardPage />} />
+          <Route path="sellers" element={<SellerReviewQueue />} />
+          <Route path="offers" element={<OfferReviewQueue />} />
         </Route>
       </Route>
 

@@ -10,6 +10,7 @@ from pydantic import ValidationError
 
 from app.api.dependencies import get_session
 from app.api.router.provenance import router as provenance_router
+from app.core.config import Settings, get_settings
 from app.models.artisan import SellerVerificationStatus
 from app.models.product_offer import ProductEvidenceStatus
 from app.schemas.admin import AdminOfferVerifyRequest, AdminSellerVerifyRequest
@@ -41,6 +42,15 @@ class TestProvenanceEndpoints(unittest.TestCase):
     """Verify GET /verify/{public_id} and GET /verify/{public_id}/qr contracts."""
 
     def setUp(self) -> None:
+        get_settings.cache_clear()
+        settings_patcher = patch(
+            "app.services.provenance_service.settings",
+            Settings(app_env="development", public_base_url="", _env_file=None),
+        )
+        settings_patcher.start()
+        self.addCleanup(settings_patcher.stop)
+        self.addCleanup(get_settings.cache_clear)
+
         design = SimpleNamespace(
             design_id=10,
             craft_name="Banarasi Saree",
@@ -241,7 +251,11 @@ class TestProvenanceEndpoints(unittest.TestCase):
             os.environ.pop("ENVIRONMENT", None)
             self.assertEqual(
                 build_provenance_url("demo-101"),
-                "http://localhost:8000/verify/demo-101",
+                "http://localhost:5173/verify/demo-101",
+            )
+            self.assertEqual(
+                build_provenance_url("demo-101", base_url="http://localhost:5173/"),
+                "http://localhost:5173/verify/demo-101",
             )
 
         with patch.dict(os.environ, {"APP_ENV": "production"}, clear=False):
@@ -259,6 +273,21 @@ class TestProvenanceEndpoints(unittest.TestCase):
             target_url = build_provenance_url("demo-101")
         self.assertEqual(target_url, "https://demo.heritagesetu.in/verify/demo-101")
         self.assertTrue(generate_qr_png(target_url).startswith(b"\x89PNG\r\n\x1a\n"))
+
+        # Live os.environ override must win even if cached settings came from a local .env
+        with patch(
+            "app.services.provenance_service.settings",
+            SimpleNamespace(app_env="development", public_base_url="http://localhost:8000"),
+        ):
+            with patch.dict(
+                os.environ,
+                {"PUBLIC_BASE_URL": "https://override.heritagesetu.in"},
+                clear=False,
+            ):
+                self.assertEqual(
+                    build_provenance_url("demo-101"),
+                    "https://override.heritagesetu.in/verify/demo-101",
+                )
 
 
 class TestPhase2ContractSchemas(unittest.TestCase):

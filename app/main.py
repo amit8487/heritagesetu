@@ -1,7 +1,9 @@
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from scalar_fastapi import get_scalar_api_reference
 
 from .api.master_router import master_router
@@ -26,6 +28,16 @@ def create_app(app_settings: Settings | None = None) -> FastAPI:
     application = FastAPI(
         title="HeritageSetu API",
         lifespan=lifespan,
+    )
+
+    upload_root = Path(active_settings.upload_dir).resolve()
+    (upload_root / "avatars").mkdir(parents=True, exist_ok=True)
+    (upload_root / "offers").mkdir(parents=True, exist_ok=True)
+    application.state.upload_dir = upload_root
+    application.mount(
+        "/uploads",
+        StaticFiles(directory=str(upload_root)),
+        name="uploads",
     )
 
     application.add_middleware(

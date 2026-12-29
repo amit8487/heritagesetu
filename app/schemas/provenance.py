@@ -9,6 +9,7 @@ from app.models.product_offer import ProductEvidenceStatus
 AvailabilityStatus = Literal[
     "available",
     "out_of_stock",
+    "unavailable_delisted",
     "unavailable_seller_pending",
     "revoked_seller_rejected",
 ]
@@ -38,6 +39,7 @@ class ProvenanceRecordResponse(BaseModel):
     product_evidence_status: ProductEvidenceStatus
     evidence_label: str
     evidence_summary: str
+    is_listed: bool = True
     is_purchasable: bool
     availability_status: AvailabilityStatus
     status_notice: str
