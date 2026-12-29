@@ -92,7 +92,7 @@ class SellerInventoryAndGalleryTests(unittest.IsolatedAsyncioTestCase):
         self,
     ) -> None:
         seller_token = await self._login("ravi.weavers.demo@example.com", "seller")
-        consumer_token = await self._login("ananya.buyer.demo@example.com", "consumer")
+        consumer_token = await self._login("asha.buyer.demo@example.com", "consumer")
         seller_headers = {"Authorization": f"Bearer {seller_token}"}
         consumer_headers = {"Authorization": f"Bearer {consumer_token}"}
 
@@ -245,6 +245,55 @@ class SellerInventoryAndGalleryTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(reorder_res.status_code, 200)
         self.assertEqual([i["image_id"] for i in reorder_res.json()["images"]], ordered_ids)
         self.assertEqual(reorder_res.json()["image_url"], images[2]["image_url"])
+
+        # Dedicated cover switch endpoint works & preserves order
+        cover_res = await self.client.patch(
+            f"/seller/offers/101/images/{images[0]['image_id']}/cover",
+            headers=headers_a,
+        )
+        self.assertEqual(cover_res.status_code, 200)
+        self.assertEqual(cover_res.json()["image_url"], images[0]["image_url"])
+
+        # Switch back to images[2] as cover before continuing assertions
+        cover_back = await self.client.patch(
+            f"/seller/offers/101/images/{images[2]['image_id']}/cover",
+            headers=headers_a,
+        )
+        self.assertEqual(cover_back.status_code, 200)
+
+        # Single-offer GET endpoint ownership & 404 checks
+        self.assertEqual(
+            (await self.client.get("/seller/offers/101", headers=headers_a)).status_code,
+            200,
+        )
+        self.assertEqual(
+            (await self.client.get("/seller/offers/99999", headers=headers_a)).status_code,
+            404,
+        )
+        self.assertEqual(
+            (await self.client.get("/seller/offers/101", headers=headers_b)).status_code,
+            403,
+        )
+
+        # Price/stock edit on Seller B's already-reviewed offer 102 keeps reviewed status; material resets
+        reviewed_keep = await self.client.patch(
+            "/seller/offers/102",
+            headers=headers_b,
+            json={"price_inr": 2550, "stock": 3},
+        )
+        self.assertEqual(reviewed_keep.status_code, 200)
+        self.assertEqual(reviewed_keep.json()["product_evidence_status"], "reviewed")
+        self.assertIsNotNone(reviewed_keep.json()["reviewed_at"])
+
+        reviewed_reset = await self.client.patch(
+            "/seller/offers/102",
+            headers=headers_b,
+            json={"material": "Updated Silk Blend"},
+        )
+        self.assertEqual(reviewed_reset.status_code, 200)
+        self.assertEqual(reviewed_reset.json()["product_evidence_status"], "pending")
+        self.assertIsNone(reviewed_reset.json()["reviewed_at"])
+        self.assertIsNone(reviewed_reset.json()["review_reason"])
 
         # Unrelated price/stock edit preserves all 4 photos
         patch_res = await self.client.patch(

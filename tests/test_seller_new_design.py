@@ -91,7 +91,7 @@ class SellerNewDesignWorkflowTests(unittest.IsolatedAsyncioTestCase):
             "ravi.weavers.demo@example.com", SYNTHETIC_DEMO_PASSWORD, "seller"
         )
         consumer_token = await self._login(
-            "ananya.buyer.demo@example.com", SYNTHETIC_DEMO_PASSWORD, "consumer"
+            "asha.buyer.demo@example.com", SYNTHETIC_DEMO_PASSWORD, "consumer"
         )
         admin_token = await self._login(
             self.app_settings.demo_admin_email,
@@ -219,7 +219,7 @@ class SellerNewDesignWorkflowTests(unittest.IsolatedAsyncioTestCase):
             "kashi.pending.demo@example.com", SYNTHETIC_DEMO_PASSWORD, "seller"
         )
         consumer_token = await self._login(
-            "ananya.buyer.demo@example.com", SYNTHETIC_DEMO_PASSWORD, "consumer"
+            "asha.buyer.demo@example.com", SYNTHETIC_DEMO_PASSWORD, "consumer"
         )
         seller_token = await self._login(
             "ravi.weavers.demo@example.com", SYNTHETIC_DEMO_PASSWORD, "seller"

@@ -161,6 +161,38 @@ async def _fetch_designs_by_ids(
     return {d.design_id: d for d in rows if d.design_id is not None}
 
 
+def build_seller_profile_response(artisan: Artisan) -> SellerProfileResponse:
+    """Serialize an Artisan record into a safe seller profile response."""
+    return SellerProfileResponse.model_validate(artisan)
+
+
+async def _get_owned_offer_or_error(
+    session: AsyncSession,
+    artisan: Artisan,
+    offer_id: int,
+) -> ProductOffer:
+    offer = await session.get(ProductOffer, offer_id)
+    if offer is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Offer not found.",
+        )
+    if offer.artisan_id != artisan.artisan_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You do not own this offer.",
+        )
+    return offer
+
+
+def _reset_offer_evidence_review(offer: ProductOffer) -> None:
+    """Return offer evidence status to pending and clear stale review metadata."""
+    offer.product_evidence_status = ProductEvidenceStatus.PENDING
+    offer.reviewed_at = None
+    offer.reviewer_id = None
+    offer.review_reason = None
+
+
 def build_seller_offer_response(
     offer: ProductOffer,
     artisan_public_id: str | UUID,
@@ -549,9 +581,14 @@ async def update_seller_offer(
         )
 
     images_by_offer = await _fetch_images_by_offer_ids(session, [offer.offer_id])
+    designs_by_id = await _fetch_designs_by_ids(session, [offer.design_id])
+    design = designs_by_id.get(offer.design_id)
     if not updates:
         return build_seller_offer_response(
-            offer, artisan.public_id, images=images_by_offer.get(offer.offer_id)
+            offer,
+            artisan.public_id,
+            images=images_by_offer.get(offer.offer_id),
+            design=design,
         )
 
     dirty = False
@@ -567,7 +604,10 @@ async def update_seller_offer(
 
     if not dirty:
         return build_seller_offer_response(
-            offer, artisan.public_id, images=images_by_offer.get(offer.offer_id)
+            offer,
+            artisan.public_id,
+            images=images_by_offer.get(offer.offer_id),
+            design=design,
         )
 
     if requires_reverification:
@@ -577,7 +617,10 @@ async def update_seller_offer(
     await session.flush()
     await session.refresh(offer)
     return build_seller_offer_response(
-        offer, artisan.public_id, images=images_by_offer.get(offer.offer_id)
+        offer,
+        artisan.public_id,
+        images=images_by_offer.get(offer.offer_id),
+        design=design,
     )
 
 

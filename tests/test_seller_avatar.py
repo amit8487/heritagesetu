@@ -60,13 +60,12 @@ class SellerAvatarIntegrationTests(unittest.IsolatedAsyncioTestCase):
             await seed_demo_data(session)
             await session.commit()
 
-        self.app = create_app(
-            Settings(
-                app_env="development",
-                upload_dir=str(self.upload_dir),
-                _env_file=None,
-            )
+        self.app_settings = Settings(
+            app_env="development",
+            upload_dir=str(self.upload_dir),
+            _env_file=None,
         )
+        self.app = create_app(self.app_settings)
         self.client = AsyncClient(
             transport=ASGITransport(app=self.app),
             base_url="http://testserver",
@@ -153,6 +152,51 @@ class SellerAvatarIntegrationTests(unittest.IsolatedAsyncioTestCase):
         del_again = await self.client.delete("/seller/me/avatar", headers=headers)
         self.assertEqual(del_again.status_code, 200)
         self.assertIsNone(del_again.json()["profile_image_url"])
+
+    async def test_seller_me_statuses_and_admin_approval_reflection(self) -> None:
+        approved_token = await self._login_seller("ravi.weavers.demo@example.com")
+        approved_me = await self.client.get(
+            "/seller/me",
+            headers={"Authorization": f"Bearer {approved_token}"},
+        )
+        self.assertEqual(approved_me.status_code, 200)
+        self.assertEqual(approved_me.json()["verification_status"], "approved")
+        self.assertIsNone(approved_me.json()["profile_image_url"])
+
+        pending_token = await self._login_seller("kashi.pending.demo@example.com")
+        pending_me = await self.client.get(
+            "/seller/me",
+            headers={"Authorization": f"Bearer {pending_token}"},
+        )
+        self.assertEqual(pending_me.status_code, 200)
+        self.assertEqual(pending_me.json()["verification_status"], "pending")
+        self.assertIsNone(pending_me.json()["profile_image_url"])
+        kashi_uuid = pending_me.json()["public_id"]
+
+        admin_login = await self.client.post(
+            "/auth/login",
+            json={
+                "email": self.app_settings.demo_admin_email,
+                "password": self.app_settings.demo_admin_password,
+                "role": "admin",
+            },
+        )
+        self.assertEqual(admin_login.status_code, 200)
+        admin_token = admin_login.json()["access_token"]
+
+        verify_res = await self.client.patch(
+            f"/admin/sellers/{kashi_uuid}/verify",
+            headers={"Authorization": f"Bearer {admin_token}"},
+            json={"status": "approved", "reason": "Verified workshop documents."},
+        )
+        self.assertEqual(verify_res.status_code, 200)
+
+        refreshed_me = await self.client.get(
+            "/seller/me",
+            headers={"Authorization": f"Bearer {pending_token}"},
+        )
+        self.assertEqual(refreshed_me.status_code, 200)
+        self.assertEqual(refreshed_me.json()["verification_status"], "approved")
 
     async def test_rejects_invalid_magic_bytes_empty_oversized_and_unauthorized(
         self,
