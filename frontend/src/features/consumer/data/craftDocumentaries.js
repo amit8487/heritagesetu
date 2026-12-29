@@ -1,3 +1,10 @@
+import catBanarasiImg from '../../../assets/crafts/cat-banarasi-saree.jpg'
+import catBhadohiImg from '../../../assets/crafts/cat-bhadohi-carpet.jpg'
+import catKannaujImg from '../../../assets/crafts/cat-kannauj-attar.jpg'
+import catKhurjaImg from '../../../assets/crafts/cat-khurja-pottery.jpg'
+import catChikankariImg from '../../../assets/crafts/cat-lucknow-chikankari.jpg'
+import catMoradabadImg from '../../../assets/crafts/cat-moradabad-brassware.jpg'
+import catSaharanpurImg from '../../../assets/crafts/cat-saharanpur-wood-carving.jpg'
 import consumerCraftImg from '../../../assets/consumer-craft-heritage.jpg'
 import woodPotteryImg from '../../../assets/craft-woodcarving-pottery.jpg'
 import heroCraftImg from '../../../assets/hero-indian-artisan-heritage.jpg'
@@ -11,8 +18,8 @@ const CRAFT_DOCUMENTARIES = {
     heroLead:
       'In the riverside mohallas of Varanasi, every Banarasi silk saree begins far before the shuttle crosses the warp. From fine silk reeling and indigo-to-vermilion dye vats to interlocking kadwa and jangla motifs, each weave becomes a distinct heirloom design.',
     heroMedia: {
-      src: loomCraftImg,
-      alt: 'Representative craft imagery: Varanasi handloom weaving forest-green and antique-gold Banarasi silk brocade with wooden shuttle',
+      src: catBanarasiImg,
+      alt: 'Representative craft imagery: crimson and antique-gold Banarasi silk brocade folded on dark teak wood',
       objectPosition: 'center center',
     },
     stages: [
@@ -73,9 +80,9 @@ const CRAFT_DOCUMENTARIES = {
     heroLead:
       'Rooted in Lucknow’s historic embroidery quarters, chikankari turns fine cotton mulmul and chanderi through disciplined hand stitches that catch daylight cleanly. From wooden block pattern stamping to tepchi and bakhiya shadow-work, every stitch vocabulary defines a distinct craft form.',
     heroMedia: {
-      src: brassTerracottaImg,
-      alt: 'Representative craft imagery: hand-embroidered ivory Lucknow chikankari floral muslin textile beside atelier vessels',
-      objectPosition: '18% 76%',
+      src: catChikankariImg,
+      alt: 'Representative craft imagery: hand-embroidered white-on-ivory Lucknow chikankari floral muslin taut in an embroidery hoop',
+      objectPosition: 'center center',
     },
     stages: [
       {
@@ -112,7 +119,7 @@ const CRAFT_DOCUMENTARIES = {
         image: brassTerracottaImg,
         imageAlt:
           'Representative craft imagery: fine white-on-ivory floral chikankari embroidery texture in natural light',
-        objectPosition: '20% 78%',
+        objectPosition: '18% 78%',
       },
       {
         stageNumber: '04',
@@ -121,10 +128,10 @@ const CRAFT_DOCUMENTARIES = {
         narrative:
           'Whether a shadow-work kurta, a tepchi-and-bakhiya saree, or a mukaish-dotted dupatta, each garment reflects distinct stitch combinations you can explore and compare beneath the designs below.',
         iconKey: 'identity',
-        image: consumerCraftImg,
+        image: catChikankariImg,
         imageAlt:
-          'Representative craft imagery: curated heritage handloom textiles folded on a carved dark timber bench',
-        objectPosition: 'center center',
+          'Representative craft imagery: curated white-on-ivory chikankari needlework hoop and cotton skein study',
+        objectPosition: '42% 48%',
       },
     ],
   },
@@ -135,9 +142,9 @@ const CRAFT_DOCUMENTARIES = {
     heroLead:
       'Along the Ramganga river, Moradabad workshops transform molten brass alloy and heavy-gauge sheets into architectural lanterns, urns, and servingware. Chisel-cut nakshi arabesques, pierced jaali filigree, and restrained enamel inlays give each vessel form its signature character.',
     heroMedia: {
-      src: brassTerracottaImg,
-      alt: 'Representative craft imagery: hand-engraved Moradabad heritage brass urn and nakshi metal bowl',
-      objectPosition: '46% 44%',
+      src: catMoradabadImg,
+      alt: 'Representative craft imagery: hand-engraved nakshi Moradabad heritage brass pitcher and bowl on dark teak',
+      objectPosition: 'center center',
     },
     stages: [
       {
@@ -159,10 +166,10 @@ const CRAFT_DOCUMENTARIES = {
         narrative:
           'Rough castings and spun shells are annealed, filed, and lathe-turned into balanced vessels and lanterns ready for detailed freehand layout lines.',
         iconKey: 'pattern',
-        image: woodPotteryImg,
+        image: catMoradabadImg,
         imageAlt:
-          'Representative craft imagery: artisan workshop tabletop displaying classical sculptural forms and curved contours',
-        objectPosition: '68% 42%',
+          'Representative craft imagery: balanced spun brass pitcher silhouette resting on hardwood bench',
+        objectPosition: '34% 38%',
       },
       {
         stageNumber: '03',
@@ -183,10 +190,10 @@ const CRAFT_DOCUMENTARIES = {
         narrative:
           'Compare individual artisans crafting urns, pierced lanterns, and ceremonial thalis below—reviewing metal specifications alongside separate seller approval and product evidence statuses.',
         iconKey: 'identity',
-        image: consumerCraftImg,
+        image: catMoradabadImg,
         imageAlt:
-          'Representative craft imagery: brass workshop spools and warm heritage surface study',
-        objectPosition: '76% 44%',
+          'Representative craft imagery: engraved brass bowl and aftaba catching afternoon workshop light',
+        objectPosition: '66% 62%',
       },
     ],
   },
@@ -197,9 +204,9 @@ const CRAFT_DOCUMENTARIES = {
     heroLead:
       'For centuries, potters in Khurja have refined regional clay bodies and feldspar glazes suited to luminous brushwork and durable tableware. Every teapot and heritage vase carries freehand cobalt or earthy terracotta botanical strokes fixed under high kiln heat.',
     heroMedia: {
-      src: woodPotteryImg,
-      alt: 'Representative craft imagery: wheel-thrown ceramic and earthen vessels resting on raw woven cloth',
-      objectPosition: '72% 38%',
+      src: catKhurjaImg,
+      alt: 'Representative craft imagery: hand-painted Mughal cobalt-blue and turquoise glazed Khurja ceramic jar and cup on natural linen',
+      objectPosition: 'center center',
     },
     stages: [
       {
@@ -233,10 +240,10 @@ const CRAFT_DOCUMENTARIES = {
         narrative:
           'Artisans brush floral medallions in cobalt, olive, and iron-oxide pigments over bisque ware before applying clear or crackle glazes vitrified in high-temperature kilns.',
         iconKey: 'loom',
-        image: brassTerracottaImg,
+        image: catKhurjaImg,
         imageAlt:
-          'Representative craft imagery: warm terracotta-toned vessels highlighting matte and glazed clay textures',
-        objectPosition: '78% 66%',
+          'Representative craft imagery: cobalt-blue and turquoise botanical ceramic brushwork glazed to a crisp lustre',
+        objectPosition: '36% 54%',
       },
       {
         stageNumber: '04',
@@ -247,7 +254,7 @@ const CRAFT_DOCUMENTARIES = {
         iconKey: 'identity',
         image: woodPotteryImg,
         imageAlt:
-          'Representative craft imagery: ceramic pottery study framed beside carved craft tools',
+          'Representative craft imagery: ceramic pottery study framed in warm studio daylight',
         objectPosition: '66% 42%',
       },
     ],
@@ -255,13 +262,13 @@ const CRAFT_DOCUMENTARIES = {
 
   'bhadohi-carpet': {
     tagline:
-      'Hand-knotted wool rugs and reversible cotton-silk flatweave dhurries woven across Uttar Pradesh loom belts.',
+      'Hand-knotted wool rugs and reversible cotton-silk flatweave dhurries woven across Uttar Pradesh loom guilds.',
     heroLead:
       'Across Bhadohi and neighbouring carpet clusters, vertical looms turn natural wool and cotton warp into dense medallion rugs and nimble dhurries. Each design relies on charted talim knot choreography and patient two- or three-weaver coordination.',
     heroMedia: {
-      src: heroCraftImg,
-      alt: 'Representative craft imagery: traditional sunlit Uttar Pradesh loom weaving rich heritage textile geometry',
-      objectPosition: '42% 55%',
+      src: catBhadohiImg,
+      alt: 'Representative craft imagery: hand-knotted terracotta, ivory, and forest-green Bhadohi Persian medallion wool carpet draped over teak',
+      objectPosition: 'center center',
     },
     stages: [
       {
@@ -271,10 +278,10 @@ const CRAFT_DOCUMENTARIES = {
         narrative:
           'Spinners card long-staple wool and ply strong cotton warp cords designed to anchor thousands of individual hand-tied knots across decades of floor use.',
         iconKey: 'material',
-        image: consumerCraftImg,
+        image: catBhadohiImg,
         imageAlt:
-          'Representative craft imagery: natural spun yarns and dyed heirloom textiles prepared for weaving',
-        objectPosition: '58% 62%',
+          'Representative craft imagery: combed wool pile and cotton warp fringes along the border of a Bhadohi medallion rug',
+        objectPosition: '36% 80%',
       },
       {
         stageNumber: '02',
@@ -283,10 +290,10 @@ const CRAFT_DOCUMENTARIES = {
         narrative:
           'Skeins are dyed in terracotta, ivory, and deep indigo baths while pattern masters draft coded naksha graphs mapping every single knot’s colour along the weft row.',
         iconKey: 'pattern',
-        image: loomCraftImg,
+        image: catBhadohiImg,
         imageAlt:
-          'Representative craft imagery: taut loom warp threads aligned over woven geometric borders',
-        objectPosition: 'center 35%',
+          'Representative craft imagery: terracotta, ivory, and forest-green botanical rosette symmetry charted into a carpet medallion',
+        objectPosition: '56% 36%',
       },
       {
         stageNumber: '03',
@@ -295,10 +302,10 @@ const CRAFT_DOCUMENTARIES = {
         narrative:
           'Working side by side on upright looms, weavers tie individual wool pile knots or pass flatweave dhurrie shuttles, packing each row tight with heavy metal combs before clipping pile evenly.',
         iconKey: 'loom',
-        image: heroCraftImg,
+        image: catBhadohiImg,
         imageAlt:
-          'Representative craft imagery: vertical weaving loom framed in natural daylight inside an artisan atelier',
-        objectPosition: '48% 58%',
+          'Representative craft imagery: hand-knotted wool pile texture laid across a seasoned timber bench',
+        objectPosition: '62% 58%',
       },
       {
         stageNumber: '04',
@@ -307,10 +314,72 @@ const CRAFT_DOCUMENTARIES = {
         narrative:
           'Explore medallion carpets and flatweave silk-blend dhurries below to review materials, pricing, and independent evidence notes across listed guilds.',
         iconKey: 'identity',
-        image: loomCraftImg,
+        image: catBhadohiImg,
         imageAlt:
-          'Representative craft imagery: intricate gold-and-forest woven textile finish on wooden loom',
-        objectPosition: 'center 72%',
+          'Representative craft imagery: full heirloom Bhadohi floral medallion carpet displayed in natural window light',
+        objectPosition: 'center center',
+      },
+    ],
+  },
+
+  'kannauj-attar': {
+    tagline:
+      'Small-batch botanical perfumes distilled in copper deg-bhapka stills and condensed into aged sandalwood oil.',
+    heroLead:
+      'Along the sandy banks of the Ganga in Kannauj, hereditary perfumers preserve the patient hydro-distillation craft known as deg-bhapka. Fresh rose blossoms, vetiver roots, or baked river clay release pure vapour across bamboo condensers into sandalwood receivers—never synthetic alcohol.',
+    heroMedia: {
+      src: catKannaujImg,
+      alt: 'Representative craft imagery: cut-glass Kannauj attar flacons filled with amber botanical oil beside pink Damascus roses and copper deg still',
+      objectPosition: 'center center',
+    },
+    stages: [
+      {
+        stageNumber: '01',
+        subtitle: 'Stage 01 — Material Origins',
+        title: 'Harvesting Dawn Rose Blossoms, Khus & River Clay',
+        narrative:
+          'Perfumers source dew-picked Damascus rose petals, earthy vetiver roots, and sun-baked clay disks alongside pure Mysore sandalwood base oil prepared inside copper receivers.',
+        iconKey: 'material',
+        image: catKannaujImg,
+        imageAlt:
+          'Representative craft imagery: dew-kissed pink Damascus roses gathered beside glass attar bottles on sandstone',
+        objectPosition: '82% 72%',
+      },
+      {
+        stageNumber: '02',
+        subtitle: 'Stage 02 — Copper Deg Charging',
+        title: 'Charging Copper Cauldron Stills Over Gentle Wood Fire',
+        narrative:
+          'Botanicals rest with measured spring water inside riveted copper deg cauldrons sealed cleanly with clay-straw lute while hollow bamboo chonga tubes carry aromatic steam.',
+        iconKey: 'pattern',
+        image: catKannaujImg,
+        imageAlt:
+          'Representative craft imagery: riveted copper deg distillation vessel resting in sunlit Kannauj workshop',
+        objectPosition: '78% 24%',
+      },
+      {
+        stageNumber: '03',
+        subtitle: 'Stage 03 — Hydro-Distillation & Kuppi Aging',
+        title: 'Condensing Vapour in Bhapka Receivers & Settling Oil',
+        narrative:
+          'Gentle cold-water baths bathe the copper bhapka receiver so rising floral vapours condense slowly into aged sandalwood oil, followed by patient decanting to separate clear residual water.',
+        iconKey: 'loom',
+        image: catKannaujImg,
+        imageAlt:
+          'Representative craft imagery: amber and golden botanical oil resting inside faceted crystal ittardan stoppers',
+        objectPosition: '38% 58%',
+      },
+      {
+        stageNumber: '04',
+        subtitle: 'Stage 04 — Heritage Identity',
+        title: 'Inspecting Small-Batch Kannauj Attar Offerings',
+        narrative:
+          'Compare distillers crafting Gulab and Mitti attars below—inspecting botanical oil bases, batch pricing, stock counts, and separate seller verification records.',
+        iconKey: 'identity',
+        image: catKannaujImg,
+        imageAlt:
+          'Representative craft imagery: curated crystal attar bottles catching daylight inside a Kannauj perfumery',
+        objectPosition: '50% 56%',
       },
     ],
   },
@@ -321,9 +390,9 @@ const CRAFT_DOCUMENTARIES = {
     heroLead:
       'Saharanpur’s woodcraft workshops shape naturally cured Indian rosewood (sheesham) using curved chisels, fretwork saws, and fine brass-wire inlay. Deep grapevine foliage and architectural arches lend enduring warmth to heirloom frames and boxes.',
     heroMedia: {
-      src: woodPotteryImg,
-      alt: 'Representative craft imagery: deeply carved wooden botanical blocks showing intricate relief chiseling',
-      objectPosition: '28% 52%',
+      src: catSaharanpurImg,
+      alt: 'Representative craft imagery: deeply carved seasoned sheesham rosewood lattice panel beside curved woodcarving gouge chisels',
+      objectPosition: 'center center',
     },
     stages: [
       {
@@ -335,7 +404,7 @@ const CRAFT_DOCUMENTARIES = {
         iconKey: 'material',
         image: woodPotteryImg,
         imageAlt:
-          'Representative craft imagery: seasoned solid timber workbench and hand-carved hardwood blocks',
+          'Representative craft imagery: seasoned hardwood timber surface prepared for botanical carving',
         objectPosition: '22% 58%',
       },
       {
@@ -345,10 +414,10 @@ const CRAFT_DOCUMENTARIES = {
         narrative:
           'Carpenters cut interlocking mortise-and-tenon frames and stencil scrolling grapevine and lotus patterns directly onto planed wooden faces.',
         iconKey: 'pattern',
-        image: woodPotteryImg,
+        image: catSaharanpurImg,
         imageAlt:
-          'Representative craft imagery: intricate paisley and botanical relief lines carved into hardwood',
-        objectPosition: '32% 48%',
+          'Representative craft imagery: pierced floral lattice geometry laid into carved Indian rosewood panel',
+        objectPosition: '36% 42%',
       },
       {
         stageNumber: '03',
@@ -357,10 +426,10 @@ const CRAFT_DOCUMENTARIES = {
         narrative:
           'Master carvers hollow background recesses cleanly around sculpted stems, pierce fretwork screens, or tap delicate brass wires flush into carved grooves before hand-waxing.',
         iconKey: 'loom',
-        image: woodPotteryImg,
+        image: catSaharanpurImg,
         imageAlt:
-          'Representative craft imagery: layered deep botanical relief carving illuminated by side sunlight',
-        objectPosition: '36% 68%',
+          'Representative craft imagery: curved steel woodcarving chisels and curled wood shavings beside carved panel',
+        objectPosition: '74% 62%',
       },
       {
         stageNumber: '04',
@@ -369,10 +438,10 @@ const CRAFT_DOCUMENTARIES = {
         narrative:
           'Browse distinct Saharanpur carved mirror frames and keepsake boxes below to inspect workshop details and compare seller listings directly.',
         iconKey: 'identity',
-        image: consumerCraftImg,
+        image: woodPotteryImg,
         imageAlt:
-          'Representative craft imagery: carved hardwood apron edge and natural artisan table finish',
-        objectPosition: '68% 85%',
+          'Representative craft imagery: deeply carved hardwood motif detail illuminated in studio daylight',
+        objectPosition: '32% 48%',
       },
     ],
   },

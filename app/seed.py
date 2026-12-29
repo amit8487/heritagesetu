@@ -270,7 +270,7 @@ async def seed_rich_odop_demo(session: AsyncSession) -> dict[str, int]:
         ),
         CraftDesign(
             design_id=14,
-            craft_name="Organza Kora Zari Border Banarasi Saree",
+            craft_name="Kora Organza Floral Zari Banarasi Saree",
             district="Varanasi",
             description="Crisp un-degummed kora silk organza saree framed with temple borders and delicate metallic zari pallu bands.",
             cultural_story=(
@@ -281,6 +281,38 @@ async def seed_rich_odop_demo(session: AsyncSession) -> dict[str, int]:
                 {
                     "title": "ODOP Uttar Pradesh - Varanasi Banarasi Silk Saree",
                     "url": "https://odopup.in/en/product/banarasi-saree",
+                }
+            ],
+        ),
+        CraftDesign(
+            design_id=27,
+            craft_name="Khaddi Georgette Zari Banarasi Saree",
+            district="Varanasi",
+            description="Fluid handwoven khaddi georgette saree featuring twisted silk weft ripples accented with silver- and gold-toned zari bands.",
+            cultural_story=(
+                "Tightly twisted silk crepe yarns give khaddi georgette Banarasi sarees a light, breathable drape prized across "
+                "Varanasi ateliers for hand-dyed and zari-bordered festive weaves."
+            ),
+            source_references=[
+                {
+                    "title": "ODOP Uttar Pradesh - Varanasi Banarasi Silk Saree",
+                    "url": "https://odopup.in/en/product/banarasi-saree",
+                }
+            ],
+        ),
+        CraftDesign(
+            design_id=32,
+            craft_name="Kannauj Attar",
+            district="Kannauj",
+            description="Small-batch botanical perfume distilled over wood fires in copper deg stills and condensed into aged sandalwood base oil.",
+            cultural_story=(
+                "Perfumers in Kannauj preserve the traditional hydro-distillation deg-bhapka method, capturing seasonal rose and "
+                "monsoon earth aromatics without synthetic solvents."
+            ),
+            source_references=[
+                {
+                    "title": "ODOP Uttar Pradesh - Kannauj Perfume",
+                    "url": "https://odopup.in/en/product/perfume",
                 }
             ],
         ),
@@ -592,6 +624,21 @@ async def seed_rich_odop_demo(session: AsyncSession) -> dict[str, int]:
             reviewer_id=settings.demo_admin_email,
             review_reason="Synthetic demo seller credentials reviewed",
         ),
+        Artisan(
+            artisan_id=11,
+            public_id="11111111-1111-4111-8111-111111111111",
+            name="Ittr Gharana Kannauj",
+            email="ittr.gharana.demo@example.com",
+            password_hash=demo_hash,
+            district="Kannauj",
+            craft="Kannauj Attar",
+            personal_story="Hereditary Kannauj perfumery collective running copper deg-bhapka stills for seasonal floral and clay distillations.",
+            credential_summary="Synthetic demo Kannauj perfumery guild credential",
+            verification_status=SellerVerificationStatus.APPROVED,
+            reviewed_at=now,
+            reviewer_id=settings.demo_admin_email,
+            review_reason="Synthetic demo seller credentials reviewed",
+        ),
     ]
 
     for artisan in extended_artisans:
@@ -645,9 +692,15 @@ async def seed_rich_odop_demo(session: AsyncSession) -> dict[str, int]:
         # Design 13: Tanchoi Zari Brocade Banarasi Saree (2 comparable offers)
         _offer(108, 1, 13, "Tanchoi Zari Brocade Banarasi Saree", "Fine Satin-Weave Tanchoi Silk", 5400, 4, False, "Not yet reviewed"),
         _offer(109, 2, 13, "Tanchoi Zari Brocade Banarasi Saree", "Silk Tanchoi with Resham Accent", 5900, 3, True, "Demo weave provenance photos reviewed"),
-        # Design 14: Organza Kora Zari Border Banarasi Saree (2 comparable offers)
-        _offer(110, 2, 14, "Organza Kora Zari Border Banarasi Saree", "Un-degummed Kora Silk Organza", 4600, 5, True, "Demo kora weave documentation reviewed"),
-        _offer(111, 1, 14, "Organza Kora Zari Border Banarasi Saree", "Sheer Kora Silk & Zari Temple Border", 4200, 6, False, "Not yet reviewed"),
+        # Design 14: Kora Organza Floral Zari Banarasi Saree (2 comparable offers)
+        _offer(110, 2, 14, "Kora Organza Floral Zari Banarasi Saree", "Un-degummed Kora Silk Organza", 4600, 5, True, "Demo kora weave documentation reviewed"),
+        _offer(111, 1, 14, "Kora Organza Floral Zari Banarasi Saree", "Sheer Kora Silk & Zari Temple Border", 4200, 6, False, "Not yet reviewed"),
+        # Design 27: Khaddi Georgette Zari Banarasi Saree (2 comparable offers)
+        _offer(133, 1, 27, "Khaddi Georgette Zari Banarasi Saree", "Twisted Khaddi Silk Georgette & Silver-Gold Zari", 6400, 4, True, "Demo khaddi warp twist and zari loom inspection reviewed"),
+        _offer(134, 2, 27, "Khaddi Georgette Zari Banarasi Saree", "Handloom Khaddi Georgette with Zari Pallu", 6950, 2, False, "Not yet reviewed"),
+        # Design 32: Kannauj Attar (2 comparable offers)
+        _offer(203, 1, 32, "Kannauj Mitti & Rose Deg-Bhapka Attar", "Damask Rose Distillate in Sandalwood Base", 1650, 8, True, "Demo copper deg distillation batch log reviewed"),
+        _offer(135, 11, 32, "Kannauj Traditional Ruh Gulab Attar", "Hand-Distilled Rose Attar in Aged Mysore Sandalwood Oil", 2100, 5, False, "Not yet reviewed"),
         # Design 15: Lucknow Chikankari — Shadow-Work Mulmul Kurta (2 comparable offers)
         _offer(112, 4, 15, "Shadow-Work Mulmul Kurta", "Hand-Spun Cotton Mulmul", 1850, 7, True, "Demo stitch sample documentation reviewed"),
         _offer(113, 5, 15, "Shadow-Work Mulmul Kurta", "Fine Ivory Voile Cotton", 2150, 4, False, "Not yet reviewed"),
@@ -698,14 +751,175 @@ async def seed_rich_odop_demo(session: AsyncSession) -> dict[str, int]:
     }
 
 
-async def _run_rich_seed_cli() -> None:
+async def seed_buy_sell_demo(session: AsyncSession) -> dict[str, int]:
+    """
+    Idempotently seed the focused 7-offer local buy/sell verification dataset
+    across Banarasi Saree, Bhadohi Carpet, Kannauj Attar, and Moradabad Brassware.
+
+    Preserves existing records, UUIDs, decremented stock counts, and consumer orders
+    on re-runs without creating duplicates.
+    """
+    await seed_demo_data(session)
+
+    now = utc_now()
+
+    buy_sell_designs = [
+        CraftDesign(
+            design_id=31,
+            craft_name="Bhadohi Carpet",
+            district="Bhadohi",
+            description=(
+                "Hand-knotted wool carpet featuring traditional Persian-inspired medallion "
+                "motifs woven on vertical looms in Bhadohi."
+            ),
+            cultural_story=(
+                "Bhadohi's vertical-loom carpet clusters weave dense hand-knotted wool and "
+                "silk-accented pile following charted naksha talim patterns."
+            ),
+            source_references=[
+                {
+                    "title": "ODOP Uttar Pradesh - Bhadohi Carpets (Durrie)",
+                    "url": "https://odopup.in/en/product/carpet",
+                }
+            ],
+        ),
+        CraftDesign(
+            design_id=32,
+            craft_name="Kannauj Attar",
+            district="Kannauj",
+            description=(
+                "Small-batch botanical perfume distilled over wood fires in copper deg stills "
+                "and condensed into aged sandalwood base oil."
+            ),
+            cultural_story=(
+                "Perfumers in Kannauj preserve the traditional hydro-distillation deg-bhapka "
+                "method, capturing seasonal rose and monsoon earth aromatics without synthetic solvents."
+            ),
+            source_references=[
+                {
+                    "title": "ODOP Uttar Pradesh - Kannauj Perfume",
+                    "url": "https://odopup.in/en/product/perfume",
+                }
+            ],
+        ),
+        CraftDesign(
+            design_id=33,
+            craft_name="Moradabad Brassware",
+            district="Moradabad",
+            description=(
+                "Spun and hand-chiselled brass ceremonial urn engraved with freehand nakshi "
+                "floral scrollwork from Moradabad workshops."
+            ),
+            cultural_story=(
+                "Metalworkers along the Ramganga river shape heavy-gauge brass castings and "
+                "sheets before chiselling intricate botanical patterns directly into the surface."
+            ),
+            source_references=[
+                {
+                    "title": "ODOP Uttar Pradesh - Moradabad Metal Craft",
+                    "url": "https://odopup.in/en/product/metal-craft",
+                }
+            ],
+        ),
+    ]
+
+    for design in buy_sell_designs:
+        await _ensure_record(session, CraftDesign, design.design_id, design)
+
+    await session.flush()
+
+    buy_sell_offers = [
+        ProductOffer(
+            offer_id=201,
+            artisan_id=1,
+            design_id=31,
+            title="Bhadohi Hand-Knotted Medallion Carpet",
+            material="Hand-Carded Wool on Cotton Warp",
+            price_inr=14500,
+            stock=3,
+            image_url=None,
+            evidence_summary="Synthetic demo loom knot ledger and wool carding photos reviewed",
+            product_evidence_status=ProductEvidenceStatus.REVIEWED,
+            public_provenance_id="demo-201",
+            reviewed_at=now,
+            reviewer_id=settings.demo_admin_email,
+            review_reason="Synthetic demo evidence reviewed (not government certification)",
+        ),
+        ProductOffer(
+            offer_id=202,
+            artisan_id=2,
+            design_id=31,
+            title="Bhadohi Combed Wool & Silk Border Carpet",
+            material="Combed Wool & Mulberry Silk Accent",
+            price_inr=16200,
+            stock=0,
+            image_url=None,
+            evidence_summary="Not yet reviewed",
+            product_evidence_status=ProductEvidenceStatus.PENDING,
+            public_provenance_id="demo-202",
+        ),
+        ProductOffer(
+            offer_id=203,
+            artisan_id=1,
+            design_id=32,
+            title="Kannauj Mitti & Rose Deg-Bhapka Attar",
+            material="Damask Rose Distillate in Sandalwood Base",
+            price_inr=1650,
+            stock=8,
+            image_url=None,
+            evidence_summary="Synthetic demo copper deg distillation batch log reviewed",
+            product_evidence_status=ProductEvidenceStatus.REVIEWED,
+            public_provenance_id="demo-203",
+            reviewed_at=now,
+            reviewer_id=settings.demo_admin_email,
+            review_reason="Synthetic demo evidence reviewed (not government certification)",
+        ),
+        ProductOffer(
+            offer_id=204,
+            artisan_id=2,
+            design_id=33,
+            title="Moradabad Nakshi Hand-Engraved Brass Urn",
+            material="Heavy-Gauge Spun & Chiselled Brass",
+            price_inr=3200,
+            stock=6,
+            image_url=None,
+            evidence_summary="Not yet reviewed",
+            product_evidence_status=ProductEvidenceStatus.PENDING,
+            public_provenance_id="demo-204",
+        ),
+    ]
+
+    for offer in buy_sell_offers:
+        await _ensure_record(session, ProductOffer, offer.offer_id, offer)
+
+    await session.commit()
+
+    design_count = (await session.exec(select(func.count(CraftDesign.design_id)))).one()
+    artisan_count = (await session.exec(select(func.count(Artisan.artisan_id)))).one()
+    offer_count = (await session.exec(select(func.count(ProductOffer.offer_id)))).one()
+    consumer_count = (await session.exec(select(func.count(Consumer.consumer_id)))).one()
+    return {
+        "designs": int(design_count),
+        "artisans": int(artisan_count),
+        "offers": int(offer_count),
+        "consumers": int(consumer_count),
+    }
+
+
+async def _run_seed_cli(use_rich: bool = False) -> None:
     from app.database import async_session_factory, init_db
 
     await init_db()
     async with async_session_factory() as session:
-        summary = await seed_rich_odop_demo(session)
-    print(f"Seeded rich ODOP demo catalog: {summary}")
+        if use_rich:
+            summary = await seed_rich_odop_demo(session)
+            print(f"Seeded rich ODOP demo catalog: {summary}")
+        else:
+            summary = await seed_buy_sell_demo(session)
+            print(f"Seeded 7-offer local buy/sell demo dataset: {summary}")
 
 
 if __name__ == "__main__":
-    asyncio.run(_run_rich_seed_cli())
+    import sys
+
+    asyncio.run(_run_seed_cli(use_rich="--rich" in sys.argv[1:]))

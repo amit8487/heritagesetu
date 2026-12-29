@@ -2,6 +2,7 @@
   min-height: 100svh;
   display: flex;
   flex-direction: column;
+  overflow-x: clip;
 }
 
 .header {
@@ -11,6 +12,25 @@
   background-color: var(--hs-color-surface);
   border-bottom: var(--hs-border-hairline);
   box-shadow: var(--hs-shadow-sm);
+  transform: translateY(0);
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms ease;
+  will-change: transform;
+}
+
+.headerScrolled {
+  box-shadow: 0 4px 16px rgba(28, 25, 23, 0.06);
+}
+
+.headerHidden {
+  transform: translateY(-100%);
+  box-shadow: none;
+}
+
+.headerHidden:focus-within {
+  transform: translateY(0);
+  box-shadow: 0 4px 16px rgba(28, 25, 23, 0.06);
 }
 
 .accentBar {
@@ -35,7 +55,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--hs-space-4);
+  gap: var(--hs-space-3);
   min-height: 3.75rem;
   padding-block: var(--hs-space-2);
 }
@@ -44,23 +64,140 @@
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
-  gap: var(--hs-space-3);
+  gap: var(--hs-space-2);
   font-family: var(--hs-font-serif);
   font-weight: 700;
-  font-size: var(--hs-text-xl);
+  font-size: 1.25rem;
   color: var(--hs-color-charcoal);
   text-decoration: none;
   flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .brand:hover {
   color: var(--hs-color-terracotta);
 }
 
+.brandMark,
+.footerMark {
+  display: block;
+  height: auto;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.brandMark {
+  width: 2.75rem;
+}
+
+.footerMark {
+  width: 2rem;
+}
+
+/* ==========================================================================
+   Global Navbar Catalog Search
+   ========================================================================== */
+
+.searchForm {
+  display: flex;
+  align-items: center;
+  flex: 1 1 13rem;
+  max-width: 19rem;
+  min-width: 10.5rem;
+  min-height: 2.625rem;
+  background-color: var(--hs-color-ivory);
+  border: 1px solid var(--hs-border-color);
+  border-radius: var(--hs-radius-md);
+  overflow: hidden;
+  transition:
+    border-color var(--hs-transition-fast) var(--hs-ease-standard),
+    box-shadow var(--hs-transition-fast) var(--hs-ease-standard);
+}
+
+.searchForm:hover {
+  border-color: var(--hs-color-gold);
+}
+
+.searchForm:focus-within {
+  border-color: var(--hs-color-terracotta);
+  box-shadow: 0 0 0 3px rgba(125, 53, 40, 0.14);
+}
+
+.searchInput {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 2.625rem;
+  padding: 0 var(--hs-space-2) 0 var(--hs-space-3);
+  border: none;
+  background: transparent;
+  color: var(--hs-color-charcoal);
+  font-family: var(--hs-font-sans);
+  font-size: var(--hs-text-sm);
+  line-height: 1.3;
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+}
+
+.searchInput::placeholder {
+  color: var(--hs-color-muted);
+  opacity: 0.9;
+}
+
+.searchInput::-webkit-search-decoration,
+.searchInput::-webkit-search-cancel-button,
+.searchInput::-webkit-search-results-button,
+.searchInput::-webkit-search-results-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.searchClearButton,
+.searchSubmitButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 2.5rem;
+  min-height: 2.625rem;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition:
+    color var(--hs-transition-fast) var(--hs-ease-standard),
+    background-color var(--hs-transition-fast) var(--hs-ease-standard);
+}
+
+.searchClearButton {
+  color: var(--hs-color-muted);
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.searchClearButton:hover {
+  color: var(--hs-color-terracotta);
+  background-color: var(--hs-color-surface-alt);
+}
+
+.searchSubmitButton {
+  color: var(--hs-color-charcoal);
+  border-left: 1px solid rgba(223, 214, 198, 0.75);
+}
+
+.searchSubmitButton:hover {
+  color: var(--hs-color-terracotta);
+  background-color: var(--hs-color-gold-soft);
+}
+
+/* ==========================================================================
+   Desktop Primary Navigation
+   ========================================================================== */
+
 .desktopNav {
   display: flex;
   align-items: center;
-  gap: var(--hs-space-6);
+  gap: clamp(0.75rem, 1.25vw, 1.25rem);
+  flex-shrink: 0;
 }
 
 .navLink {
@@ -70,6 +207,7 @@
   border-bottom: 2px solid transparent;
   font-size: var(--hs-text-sm);
   font-weight: 600;
+  white-space: nowrap;
   transition:
     color var(--hs-transition-fast) var(--hs-ease-standard),
     border-color var(--hs-transition-fast) var(--hs-ease-standard);
@@ -86,7 +224,7 @@
 
 .logoutNavButton {
   min-height: 2.5rem;
-  padding: var(--hs-space-2) var(--hs-space-3);
+  padding: 0 var(--hs-space-3);
   border: var(--hs-border-hairline);
   border-radius: var(--hs-radius-md);
   background-color: var(--hs-color-surface);
@@ -94,6 +232,7 @@
   font-family: var(--hs-font-sans);
   font-size: var(--hs-text-sm);
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
   transition:
     background-color var(--hs-transition-fast) var(--hs-ease-standard),
@@ -105,21 +244,9 @@
   border-color: var(--hs-color-gold);
 }
 
-.mobileLogoutButton {
-  margin-top: var(--hs-space-2);
-  min-height: 2.75rem;
-  text-align: left;
-  width: 100%;
-  padding: var(--hs-space-3);
-  border: var(--hs-border-hairline);
-  border-radius: var(--hs-radius-md);
-  background-color: var(--hs-color-surface-alt);
-  color: var(--hs-color-terracotta);
-  font-family: var(--hs-font-sans);
-  font-size: var(--hs-text-md);
-  font-weight: 600;
-  cursor: pointer;
-}
+/* ==========================================================================
+   Mobile Menu Button & Navigation Drawer (<= 1024px)
+   ========================================================================== */
 
 .menuButton {
   display: none;
@@ -135,6 +262,7 @@
   font-family: var(--hs-font-sans);
   font-size: var(--hs-text-sm);
   font-weight: 600;
+  flex-shrink: 0;
   cursor: pointer;
   transition:
     background-color var(--hs-transition-fast) var(--hs-ease-standard),
@@ -148,7 +276,7 @@
 
 .mobileDrawer {
   display: none;
-  max-height: calc(100svh - 4rem);
+  max-height: calc(100svh - 7rem);
   overflow-y: auto;
   border-top: var(--hs-border-hairline);
   background-color: var(--hs-color-surface);
@@ -158,7 +286,7 @@
 .mobileNav {
   display: flex;
   flex-direction: column;
-  gap: var(--hs-space-1);
+  gap: var(--hs-space-2);
 }
 
 .mobileLink {
@@ -184,34 +312,30 @@
   color: var(--hs-color-terracotta);
 }
 
-.mobileSecondaryLinks {
-  margin-top: var(--hs-space-3);
-  padding-top: var(--hs-space-3);
-  border-top: var(--hs-border-hairline);
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--hs-space-3);
-  font-size: var(--hs-text-sm);
-}
-
-.mobileSecondaryLinks a {
-  display: inline-flex;
-  align-items: center;
+.mobileLogoutButton {
+  margin-top: var(--hs-space-1);
   min-height: 2.75rem;
-  color: var(--hs-color-muted);
-  text-decoration: none;
-  font-weight: 500;
-}
-
-.mobileSecondaryLinks a:hover {
+  text-align: center;
+  width: 100%;
+  padding: var(--hs-space-3);
+  border: var(--hs-border-hairline);
+  border-radius: var(--hs-radius-md);
+  background-color: var(--hs-color-surface-alt);
   color: var(--hs-color-terracotta);
-  text-decoration: underline;
+  font-family: var(--hs-font-sans);
+  font-size: var(--hs-text-md);
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .main {
   flex: 1;
   padding-block: var(--hs-space-8);
 }
+
+/* ==========================================================================
+   Minimal Dignified Public Footer
+   ========================================================================== */
 
 .footer {
   border-top: var(--hs-border-hairline);
@@ -223,60 +347,117 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--hs-space-4);
+  gap: var(--hs-space-3) var(--hs-space-6);
   padding-block: var(--hs-space-5);
   font-size: var(--hs-text-sm);
   color: var(--hs-color-muted);
 }
 
-.footerNote {
-  margin: 0;
-}
-
-.footerLinks {
+.footerIdentity {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--hs-space-3) var(--hs-space-5);
+  gap: var(--hs-space-2);
 }
 
-.footerLinks a {
-  color: var(--hs-color-muted);
-  text-decoration: none;
-  font-weight: 500;
+.footerBrand {
+  font-family: var(--hs-font-serif);
+  font-weight: 700;
+  font-size: var(--hs-text-md);
+  color: var(--hs-color-charcoal);
 }
 
-.footerLinks a:hover {
-  color: var(--hs-color-terracotta);
-  text-decoration: underline;
+.footerDivider {
+  color: var(--hs-color-gold);
 }
 
-@media (max-width: 768px) {
-  .desktopNav {
-    display: none;
+.footerNote,
+.footerCopyright {
+  margin: 0;
+  line-height: var(--hs-leading-normal);
+}
+
+.footerCopyright {
+  font-size: var(--hs-text-xs);
+}
+
+/* ==========================================================================
+   Responsive Breakpoints
+   ========================================================================== */
+
+@media (max-width: 1024px) {
+  .headerInner {
+    flex-wrap: wrap;
+    row-gap: var(--hs-space-2);
+    padding-block: var(--hs-space-2);
+  }
+
+  .brand {
+    order: 1;
   }
 
   .menuButton {
     display: inline-flex;
+    order: 2;
+  }
+
+  .searchForm {
+    order: 3;
+    flex: 1 0 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 2.75rem;
+  }
+
+  .searchInput {
+    min-height: 2.75rem;
+    font-size: var(--hs-text-md);
+  }
+
+  .searchClearButton,
+  .searchSubmitButton {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  .desktopNav {
+    display: none;
   }
 
   .mobileDrawerOpen {
     display: block;
   }
+}
 
+@media (max-width: 768px) {
   .main {
     padding-block: var(--hs-space-5);
   }
 
-  .footerLinks a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
+  .footerInner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--hs-space-2);
+  }
+
+  .footerDivider {
+    display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .brand > span {
+    display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .header,
+  .searchForm,
+  .searchClearButton,
+  .searchSubmitButton,
   .navLink,
+  .logoutNavButton,
   .menuButton,
   .mobileLink {
     transition: none;

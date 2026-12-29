@@ -80,6 +80,20 @@
   margin-bottom: var(--hs-space-6);
 }
 
+.brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-bottom: var(--hs-space-4);
+}
+
+.brand img {
+  display: block;
+  width: 3.5rem;
+  height: auto;
+  object-fit: contain;
+}
+
 .formTitle {
   margin: 0 0 var(--hs-space-2);
   font-family: var(--hs-font-serif);

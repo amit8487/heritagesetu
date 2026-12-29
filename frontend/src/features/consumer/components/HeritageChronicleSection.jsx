@@ -17,8 +17,7 @@ import styles from './HeritageChronicleSection.module.css'
 const HERITAGE_CHAPTERS = [
   {
     id: 'kashi-zari',
-    chapterBadge: 'Chapter I',
-    region: 'Varanasi',
+    region: 'VARANASI',
     title: 'Kashi & The Zari Loom',
     description:
       'Along the narrow lanes of Varanasi, handloom weavers interlace silk warp and antique-gold zari threads through patterns refined across generations. On HeritageSetu, visitors browse by traditional craft design first and compare offers from individual weavers directly.',
@@ -32,8 +31,7 @@ const HERITAGE_CHAPTERS = [
   },
   {
     id: 'awadhi-chikankari',
-    chapterBadge: 'Chapter II',
-    region: 'Lucknow',
+    region: 'LUCKNOW',
     title: 'Awadhi Grace & Shadow Work',
     description:
       "In Lucknow's craft quarters, delicate hand-stitched chikankari transforms fine muslin through disciplined needlework and understated tonal relief. HeritageSetu pairs regional craft context with live catalog records so every cultural tradition is grounded before you explore.",
@@ -41,15 +39,14 @@ const HERITAGE_CHAPTERS = [
     linkTo: '/guide',
     image: storyCraftImg,
     imageAlt:
-      'Hand-embroidered ivory Lucknow chikankari muslin cloth with delicate floral shadow-work stitching beside engraved Moradabad brass vessels',
-    caption: 'Lucknowi chikankari embroidery & atelier study',
+      'Hand-embroidered ivory Lucknow chikankari floral muslin beside engraved brass vessels and earthenware in natural workshop light',
+    caption: 'Lucknowi chikankari muslin & regional atelier study',
     archVariant: 'inset',
     cropFocus: 'chikankari',
   },
   {
     id: 'brass-clay-timber',
-    chapterBadge: 'Chapter III',
-    region: 'Moradabad · Khurja · Saharanpur',
+    region: 'MORADABAD · KHURJA · SAHARANPUR',
     title: 'Brass, Clay & Carved Timber',
     description:
       'From engraved brassware and glazed wheel-thrown pottery to hand-carved botanical timber blocks, Uttar Pradesh sustains distinct guild disciplines across clusters. HeritageSetu keeps seller verification separate from individual product evidence so provenance stays transparent rather than assumed.',
@@ -133,6 +130,7 @@ function ChronicleChapterRow({ chapter, index }) {
               .filter(Boolean)
               .join(' ')}
             loading="lazy"
+            decoding="async"
           />
         </div>
         <figcaption className={styles.chapterCaption}>
@@ -142,10 +140,6 @@ function ChronicleChapterRow({ chapter, index }) {
 
       <div className={styles.chapterBody}>
         <p className={styles.chapterMeta}>
-          <span className={styles.chapterBadge}>{chapter.chapterBadge}</span>
-          <span className={styles.chapterMetaDot} aria-hidden="true">
-            ·
-          </span>
           <span className={styles.chapterRegion}>{chapter.region}</span>
         </p>
         <h3 className={styles.chapterTitle}>{chapter.title}</h3>

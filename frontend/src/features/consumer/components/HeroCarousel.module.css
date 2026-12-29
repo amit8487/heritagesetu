@@ -1,0 +1,287 @@
+.heroCarousel {
+  position: relative;
+  border-radius: var(--hs-radius-lg);
+  overflow: hidden;
+  border: 1px solid rgba(187, 150, 85, 0.45);
+  background-color: var(--hs-color-charcoal);
+  box-shadow: var(--hs-shadow-md);
+}
+
+.slidesTrack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+}
+
+.slide {
+  grid-column: 1;
+  grid-row: 1;
+  position: relative;
+  min-height: clamp(27rem, 58svh, 36.5rem);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 420ms var(--hs-ease-standard),
+    visibility 0s linear 420ms;
+}
+
+.slideActive {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  z-index: 2;
+  transition:
+    opacity 420ms var(--hs-ease-standard),
+    visibility 0s linear 0s;
+}
+
+.slideInactive {
+  z-index: 1;
+}
+
+.heroImage,
+.heroSvgArtwork {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.heroScrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    95deg,
+    rgba(25, 19, 16, 0.93) 0%,
+    rgba(25, 19, 16, 0.8) 48%,
+    rgba(25, 19, 16, 0.28) 100%
+  );
+}
+
+.heroContent {
+  position: relative;
+  z-index: 2;
+  width: min(41rem, 100%);
+  padding: clamp(2.5rem, 5vw, 3.75rem) clamp(1.75rem, 5vw, 4rem)
+    clamp(5rem, 7vw, 5.75rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: var(--hs-space-3);
+}
+
+.heroEyebrow {
+  margin: 0;
+  font-size: var(--hs-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--hs-color-gold-soft);
+}
+
+.heroTitle {
+  margin: 0;
+  font-family: var(--hs-font-serif);
+  font-size: clamp(1.85rem, 3.5vw, 3rem);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--hs-color-on-dark);
+  overflow-wrap: anywhere;
+}
+
+.heroLead {
+  margin: 0;
+  font-size: clamp(0.95rem, 1.3vw, 1.05rem);
+  line-height: var(--hs-leading-relaxed);
+  color: rgba(255, 253, 248, 0.91);
+  max-width: 35rem;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hs-space-3);
+  margin-top: var(--hs-space-2);
+}
+
+.heroSecondaryCta {
+  background-color: rgba(25, 19, 16, 0.56);
+  border-color: rgba(246, 238, 220, 0.72);
+  color: var(--hs-color-on-dark);
+}
+
+.heroSecondaryCta:hover:not(:disabled) {
+  background-color: rgba(255, 253, 248, 0.14);
+  border-color: var(--hs-color-gold-soft);
+  color: var(--hs-color-on-dark);
+}
+
+/* ==========================================================================
+   Accessible Carousel Controls Bar
+   ========================================================================== */
+
+.controlsBar {
+  position: absolute;
+  right: clamp(1rem, 3vw, 2rem);
+  bottom: clamp(0.75rem, 2.2vw, 1.25rem);
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--hs-radius-pill);
+  background-color: rgba(25, 19, 16, 0.76);
+  border: 1px solid rgba(246, 238, 220, 0.24);
+  backdrop-filter: blur(6px);
+}
+
+.arrowBtn,
+.pauseBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding-inline: 0.6rem;
+  border: none;
+  border-radius: var(--hs-radius-pill);
+  background: transparent;
+  color: var(--hs-color-on-dark);
+  font-family: var(--hs-font-sans);
+  font-size: var(--hs-text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--hs-transition-fast) var(--hs-ease-standard);
+}
+
+.pauseBtn {
+  font-size: var(--hs-text-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding-inline: 0.75rem;
+}
+
+.arrowBtn:hover,
+.pauseBtn:hover {
+  background-color: rgba(255, 253, 248, 0.16);
+}
+
+.arrowBtn:focus-visible,
+.pauseBtn:focus-visible,
+.dotButton:focus-visible {
+  outline: 2px solid var(--hs-color-gold-soft);
+  outline-offset: -2px;
+}
+
+.dotsGroup {
+  display: inline-flex;
+  align-items: center;
+}
+
+.dotButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border: none;
+  border-radius: var(--hs-radius-pill);
+  background: transparent;
+  cursor: pointer;
+}
+
+.dotVisual {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--hs-radius-pill);
+  background-color: rgba(255, 253, 248, 0.45);
+  transition:
+    width 220ms var(--hs-ease-standard),
+    background-color 220ms var(--hs-ease-standard);
+}
+
+.dotVisualActive {
+  width: 1.35rem;
+  background-color: var(--hs-color-gold);
+}
+
+/* ==========================================================================
+   Responsive Adjustments
+   ========================================================================== */
+
+@media (max-width: 768px) {
+  .slide {
+    min-height: 30rem;
+    align-items: center;
+  }
+
+  .heroContent {
+    padding: 2.25rem 1.25rem 5.25rem;
+  }
+
+  .heroScrim {
+    background: linear-gradient(
+      to top,
+      rgba(25, 19, 16, 0.94) 0%,
+      rgba(25, 19, 16, 0.84) 60%,
+      rgba(25, 19, 16, 0.48) 100%
+    );
+  }
+
+  .heroActions {
+    width: 100%;
+  }
+
+  .heroActions > * {
+    width: 100%;
+  }
+
+  .controlsBar {
+    left: 50%;
+    right: auto;
+    bottom: 0.75rem;
+    transform: translateX(-50%);
+    max-width: calc(100% - 1.5rem);
+    padding: 0.15rem 0.35rem;
+    gap: 0.1rem;
+  }
+
+  .dotButton {
+    min-width: 2rem;
+    min-height: 2.75rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .slide {
+    min-height: 31rem;
+  }
+
+  .heroContent {
+    padding: 2rem 1rem 5.25rem;
+  }
+
+  .arrowBtn,
+  .pauseBtn {
+    min-width: 2.5rem;
+    padding-inline: 0.45rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide,
+  .slideActive,
+  .arrowBtn,
+  .pauseBtn,
+  .dotVisual {
+    transition: none;
+  }
+}

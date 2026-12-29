@@ -47,6 +47,8 @@
 .breadcrumbCurrent {
   color: var(--hs-color-charcoal);
   font-weight: 600;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 /* ==========================================================================
@@ -246,6 +248,56 @@
   border: var(--hs-border-hairline);
   border-left: 3px solid var(--hs-color-terracotta);
   border-radius: 0 var(--hs-radius-md) var(--hs-radius-md) 0;
+}
+
+.availabilitySummary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--hs-space-3);
+  padding: var(--hs-space-3) var(--hs-space-4);
+  background-color: var(--hs-color-surface);
+  border: 1px solid rgba(187, 150, 85, 0.65);
+  border-radius: var(--hs-radius-md);
+  box-shadow: var(--hs-shadow-sm);
+}
+
+.availabilityMetrics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--hs-space-2) var(--hs-space-3);
+}
+
+.availabilityCount {
+  font-size: var(--hs-text-sm);
+  font-weight: 600;
+  color: var(--hs-color-forest);
+}
+
+.availabilityPrice {
+  font-family: var(--hs-font-serif);
+  font-size: var(--hs-text-md);
+  font-weight: 700;
+  color: var(--hs-color-terracotta);
+}
+
+.compareJumpLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: var(--hs-text-sm);
+  font-weight: 600;
+  color: var(--hs-color-terracotta);
+  text-decoration: underline;
+  text-decoration-color: var(--hs-color-gold);
+  text-underline-offset: 0.25em;
+}
+
+.compareJumpLink:hover {
+  color: var(--hs-color-terracotta-hover);
+  text-decoration-color: var(--hs-color-terracotta);
 }
 
 .designFirstCopy {

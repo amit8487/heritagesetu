@@ -70,7 +70,10 @@ export function LoginPage() {
   const abortControllerRef = useRef(null)
 
   useEffect(() => {
+    const previousTitle = document.title
+    document.title = 'Sign In — HeritageSetu'
     return () => {
+      document.title = previousTitle
       abortControllerRef.current?.abort()
     }
   }, [])

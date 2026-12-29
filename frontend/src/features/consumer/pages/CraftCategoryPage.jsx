@@ -15,6 +15,16 @@ import { findCategoryBySlug } from '../utils/craftSlug.js'
 import { getEditorialCraftContextMedia } from '../utils/editorialMedia.js'
 import styles from './CraftCategoryPage.module.css'
 
+const SPECIALIZED_DOCUMENTARY_SLUGS = new Set([
+  'banarasi-saree',
+  'bhadohi-carpet',
+  'kannauj-attar',
+  'lucknow-chikankari',
+  'moradabad-brassware',
+  'khurja-pottery',
+  'saharanpur-wood-carving',
+])
+
 function CategoryHeroSkeleton() {
   return (
     <div
@@ -235,11 +245,17 @@ function CraftCategoryContent({ craftSlug }) {
     categoryMeta.slug,
     categoryMeta.districts,
   )
-  const fallbackHeroMedia = getEditorialCraftContextMedia(
-    categoryMeta.representativeDesign,
-    0,
+  const matchedCategoryMedia = getEditorialCraftContextMedia(
+    {
+      craft_category: categoryMeta.craft,
+      craft_name: categoryMeta.craft,
+      district: categoryMeta.districts?.[0] || '',
+    },
+    { mode: 'category' },
   )
-  const heroMedia = documentary.heroMedia || fallbackHeroMedia
+  const heroMedia = SPECIALIZED_DOCUMENTARY_SLUGS.has(categoryMeta.slug)
+    ? documentary.heroMedia
+    : matchedCategoryMedia
   const eyebrowText = [
     categoryMeta.districtLabel,
     'Living Craft Documentary',
@@ -298,6 +314,7 @@ function CraftCategoryContent({ craftSlug }) {
                 src={heroMedia.src}
                 alt={heroMedia.alt}
                 className={styles.heroImage}
+                decoding="async"
                 style={
                   heroMedia.objectPosition
                     ? { objectPosition: heroMedia.objectPosition }
@@ -332,8 +349,9 @@ function CraftCategoryContent({ craftSlug }) {
               Explore {categoryMeta.craft} Designs
             </h2>
             <p className={styles.listingsSub}>
-              Select a specific design to inspect details, see how many artisans
-              offer it, and compare listings.
+              Each card represents a distinct traditional craft design—select a
+              design to inspect cultural context and compare multiple artisans
+              offering that exact design.
             </p>
           </div>
 
@@ -406,14 +424,13 @@ function CraftCategoryContent({ craftSlug }) {
           />
         ) : (
           <div className={styles.listingsGrid}>
-            {filteredDesigns.map((design, index) => (
+            {filteredDesigns.map((design) => (
               <CraftDesignCard
                 key={design.design_id}
                 design={design}
-                index={index}
                 variant="grid"
                 headingAs="h3"
-                ctaLabel="View Details"
+                ctaLabel="Compare Artisans & View Details"
               />
             ))}
           </div>
