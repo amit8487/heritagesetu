@@ -1,0 +1,438 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hs-space-6);
+}
+
+/* ==========================================================================
+   Breadcrumb Navigation
+   ========================================================================== */
+
+.breadcrumbNav {
+  padding-bottom: var(--hs-space-2);
+  border-bottom: 1px solid rgba(187, 150, 85, 0.35);
+}
+
+.breadcrumbList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--hs-space-1) var(--hs-space-2);
+  font-size: var(--hs-text-sm);
+}
+
+.breadcrumbLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--hs-color-terracotta);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: rgba(187, 150, 85, 0.65);
+  text-underline-offset: 0.25em;
+}
+
+.breadcrumbLink:hover {
+  color: var(--hs-color-terracotta-hover);
+  text-decoration-color: var(--hs-color-terracotta);
+}
+
+.breadcrumbSep {
+  color: var(--hs-color-gold);
+}
+
+.breadcrumbCurrent {
+  color: var(--hs-color-charcoal);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   2-Column Editorial Craft Design Overview
+   ========================================================================== */
+
+.overviewSection {
+  display: block;
+}
+
+.overviewGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: clamp(1.75rem, 4vw, 3.25rem);
+  align-items: start;
+}
+
+.visualFigure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--hs-color-surface);
+  border: var(--hs-border-hairline);
+  border-radius: var(--hs-radius-lg);
+  overflow: hidden;
+  box-shadow:
+    inset 0 2px 0 var(--hs-color-gold),
+    var(--hs-shadow-sm);
+}
+
+.visualFrame {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background-color: var(--hs-color-surface-alt);
+  overflow: hidden;
+}
+
+.visualImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.visualBadge {
+  position: absolute;
+  left: var(--hs-space-3);
+  bottom: var(--hs-space-3);
+  padding: 0.3rem var(--hs-space-3);
+  border-radius: var(--hs-radius-sm);
+  background-color: rgba(41, 35, 31, 0.84);
+  color: var(--hs-color-on-dark);
+  font-size: var(--hs-text-xs);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.visualCaption {
+  padding: var(--hs-space-3) var(--hs-space-4);
+  font-size: var(--hs-text-xs);
+  line-height: var(--hs-leading-normal);
+  color: var(--hs-color-muted);
+  background-color: var(--hs-color-surface-alt);
+  border-top: var(--hs-border-hairline);
+}
+
+.detailColumn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hs-space-4);
+}
+
+.eyebrowRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--hs-space-2);
+}
+
+.districtEyebrow {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  padding: 0.25rem var(--hs-space-3);
+  border-radius: var(--hs-radius-pill);
+  background-color: var(--hs-color-gold-soft);
+  border: 1px solid rgba(187, 150, 85, 0.45);
+  font-size: var(--hs-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--hs-color-forest);
+}
+
+.categoryPillLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.25rem var(--hs-space-3);
+  border-radius: var(--hs-radius-pill);
+  background-color: var(--hs-color-surface);
+  border: 1px solid rgba(125, 53, 40, 0.35);
+  font-size: var(--hs-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--hs-color-terracotta);
+  text-decoration: none;
+  transition:
+    background-color var(--hs-transition-fast) var(--hs-ease-standard),
+    border-color var(--hs-transition-fast) var(--hs-ease-standard);
+}
+
+.categoryPillLink:hover {
+  background-color: var(--hs-color-surface-alt);
+  border-color: var(--hs-color-terracotta);
+}
+
+.categoryPillLink:focus-visible {
+  outline: 2px solid var(--hs-color-gold);
+  outline-offset: 2px;
+}
+
+.designTitle {
+  margin: 0;
+  font-family: var(--hs-font-serif);
+  font-size: clamp(1.85rem, 3.4vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--hs-color-charcoal);
+}
+
+.designDescription {
+  margin: 0;
+  font-size: var(--hs-text-md);
+  line-height: var(--hs-leading-relaxed);
+  color: var(--hs-color-charcoal);
+}
+
+.culturalBlock,
+.sourcesBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hs-space-2);
+  padding-top: var(--hs-space-3);
+  border-top: var(--hs-border-hairline);
+}
+
+.subHeading {
+  margin: 0;
+  font-family: var(--hs-font-serif);
+  font-size: var(--hs-text-md);
+  font-weight: 600;
+  color: var(--hs-color-charcoal);
+}
+
+.culturalStory {
+  margin: 0;
+  font-size: var(--hs-text-sm);
+  line-height: var(--hs-leading-relaxed);
+  color: var(--hs-color-muted);
+}
+
+.sourcesList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--hs-space-2);
+}
+
+.sourceLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--hs-space-1);
+  min-height: 2.75rem;
+  font-size: var(--hs-text-sm);
+  font-weight: 600;
+  color: var(--hs-color-forest);
+  text-decoration: underline;
+  text-decoration-color: var(--hs-color-gold);
+  text-underline-offset: 0.25em;
+}
+
+.sourceLink:hover {
+  color: var(--hs-color-terracotta);
+}
+
+.designFirstNote {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--hs-space-2);
+  padding: var(--hs-space-4);
+  background-color: var(--hs-color-surface-alt);
+  border: var(--hs-border-hairline);
+  border-left: 3px solid var(--hs-color-terracotta);
+  border-radius: 0 var(--hs-radius-md) var(--hs-radius-md) 0;
+}
+
+.designFirstCopy {
+  margin: 0;
+  font-size: var(--hs-text-sm);
+  line-height: var(--hs-leading-normal);
+  color: var(--hs-color-muted);
+}
+
+.guideLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: var(--hs-text-sm);
+  font-weight: 600;
+  color: var(--hs-color-terracotta);
+  text-decoration: underline;
+  text-decoration-color: var(--hs-color-gold);
+  text-underline-offset: 0.28em;
+}
+
+.guideLink:hover {
+  color: var(--hs-color-terracotta-hover);
+  text-decoration-color: var(--hs-color-terracotta);
+}
+
+/* ==========================================================================
+   Sibling Craft Designs Section
+   ========================================================================== */
+
+.siblingsSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hs-space-5);
+  padding-top: var(--hs-space-6);
+  border-top: 1px solid rgba(187, 150, 85, 0.45);
+}
+
+.siblingsHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--hs-space-3) var(--hs-space-6);
+}
+
+.siblingsEyebrow {
+  margin: 0 0 var(--hs-space-1);
+  font-size: var(--hs-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--hs-color-gold-ink);
+}
+
+.siblingsTitle {
+  margin: 0;
+  font-family: var(--hs-font-serif);
+  font-size: clamp(1.35rem, 2.3vw, 1.8rem);
+  line-height: var(--hs-leading-tight);
+  color: var(--hs-color-charcoal);
+}
+
+.siblingsAllLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: var(--hs-text-sm);
+  font-weight: 600;
+  color: var(--hs-color-terracotta);
+  text-decoration: underline;
+  text-decoration-color: var(--hs-color-gold);
+  text-underline-offset: 0.28em;
+}
+
+.siblingsAllLink:hover {
+  color: var(--hs-color-terracotta-hover);
+  text-decoration-color: var(--hs-color-terracotta);
+}
+
+.siblingsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--hs-space-5);
+}
+
+/* ==========================================================================
+   Skeleton Loader
+   ========================================================================== */
+
+.skeletonBreadcrumb,
+.skeletonMedia,
+.skeletonShort,
+.skeletonTitle,
+.skeletonLine,
+.skeletonBlock {
+  border-radius: var(--hs-radius-md);
+  background: linear-gradient(
+    90deg,
+    var(--hs-color-surface-alt) 25%,
+    #ebe2d1 50%,
+    var(--hs-color-surface-alt) 75%
+  );
+  background-size: 200% 100%;
+  animation: hs-detail-shimmer 1.5s infinite linear;
+}
+
+.skeletonBreadcrumb {
+  height: 1.5rem;
+  width: 16rem;
+}
+
+.skeletonMedia {
+  aspect-ratio: 4 / 3;
+  width: 100%;
+  border-radius: var(--hs-radius-lg);
+}
+
+.skeletonContent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--hs-space-3);
+}
+
+.skeletonShort {
+  height: 1.25rem;
+  width: 11rem;
+}
+
+.skeletonTitle {
+  height: 2.5rem;
+  width: 72%;
+}
+
+.skeletonLine {
+  height: 1rem;
+  width: 100%;
+}
+
+.skeletonBlock {
+  height: 6.5rem;
+  width: 100%;
+  margin-top: var(--hs-space-2);
+}
+
+@keyframes hs-detail-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* ==========================================================================
+   Responsive Breakpoints
+   ========================================================================== */
+
+@media (max-width: 1024px) {
+  .siblingsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .overviewGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .siblingsGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .categoryPillLink {
+    transition: none;
+  }
+
+  .skeletonBreadcrumb,
+  .skeletonMedia,
+  .skeletonShort,
+  .skeletonTitle,
+  .skeletonLine,
+  .skeletonBlock {
+    animation: none;
+  }
+}
