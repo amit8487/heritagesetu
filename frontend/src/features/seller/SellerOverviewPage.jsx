@@ -159,22 +159,21 @@ export function SellerOverviewPage() {
           </CardFooter>
         </Card>
 
-        <Card as="section" accent="gold">
+        <Card as="section" accent="forest" interactive>
           <CardHeader
             title="Orders"
             subtitle="Workshop fulfillment"
-            action={<StatusBadge kind="info" status="info" label="In Progress" />}
+            action={<StatusBadge kind="info" status="approved" label="Live" />}
           />
           <CardBody>
             <p className={styles.moduleSummary}>
-              Unavailable during the current development phase. Once enabled, incoming
-              line items for your craft offers will appear here without exposing buyer
-              personal details.
+              View customer order line items placed for your craft offers without
+              exposing buyer personal details.
             </p>
           </CardBody>
           <CardFooter>
-            <Button as={Link} to="/seller/orders" variant="outline" size="sm">
-              View Module Scope
+            <Button as={Link} to="/seller/orders" variant="secondary" size="sm">
+              Open Orders
             </Button>
           </CardFooter>
         </Card>

@@ -10,6 +10,12 @@ export const OFFER_STATUS_FILTERS = [
   { value: 'rejected', label: 'Rejected' },
 ]
 
+export const ORDER_STATUS_FILTERS = [
+  { value: '', label: 'All' },
+  { value: 'placed', label: 'Placed' },
+  { value: 'cancelled', label: 'Cancelled' },
+]
+
 /**
  * Normalize the payload from GET /seller/me or PATCH /seller/me into safe display-ready values
  * without fabricating unreturned fields.
@@ -200,4 +206,48 @@ export async function fetchCatalogDesigns({ signal } = {}) {
     district: typeof item.district === 'string' ? item.district : '',
     description: typeof item.description === 'string' ? item.description : '',
   }))
+}
+
+export function normalizeSellerOrderItem(raw) {
+  if (!raw || typeof raw !== 'object') {
+    return null
+  }
+
+  const rawStatus =
+    typeof raw.order_status === 'string'
+      ? raw.order_status.trim().toLowerCase()
+      : 'placed'
+
+  return {
+    itemId: Number(raw.item_id),
+    orderId: Number(raw.order_id),
+    offerId: Number(raw.offer_id),
+    offerTitle:
+      typeof raw.offer_title === 'string' && raw.offer_title.trim()
+        ? raw.offer_title.trim()
+        : `Offer #${raw.offer_id}`,
+    quantity: Number(raw.quantity),
+    unitPriceInr: Number(raw.unit_price_inr),
+    lineTotalInr: Number(raw.line_total_inr),
+    orderStatus: rawStatus === 'cancelled' ? 'cancelled' : 'placed',
+    createdAt:
+      typeof raw.created_at === 'string' && raw.created_at.trim()
+        ? raw.created_at
+        : null,
+  }
+}
+
+export async function fetchSellerOrders({ signal } = {}) {
+  const payload = await apiClient.get('/seller/orders', { signal })
+  const items = Array.isArray(payload?.items)
+    ? payload.items.map(normalizeSellerOrderItem).filter(Boolean)
+    : []
+
+  return {
+    artisanPublicId:
+      typeof payload?.artisan_public_id === 'string'
+        ? payload.artisan_public_id
+        : '',
+    items,
+  }
 }
