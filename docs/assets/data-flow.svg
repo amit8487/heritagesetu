@@ -1,103 +1,186 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 520" width="100%" role="img" aria-labelledby="flow-title flow-desc">
-  <title id="flow-title">HeritageSetu End-to-End Demo &amp; Verification Data Flow</title>
-  <desc id="flow-desc">Animated sequence showing seller registration, admin seller approval separate from product evidence review, offer publishing, consumer order placement, artisan order isolation, QR provenance lookup, and re-verification reset on material updates.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 720" width="100%" role="img" aria-labelledby="flow-title flow-desc">
+  <title id="flow-title">HeritageSetu Application Data &amp; Verification Flows</title>
+  <desc id="flow-desc">Three swimlanes showing: (A) HTTP request validation, atomic order placement, and seller-scoped order lines without consumer PII; (B) Seller onboarding, independent seller approval, product evidence review, seller-submitted craft designs, and re-verification reset rules; and (C) Public QR provenance generation and live availability resolution.</desc>
 
   <defs>
     <style>
-      .bg { fill: #0b1120; }
-      .step-box { fill: #152238; stroke: #334155; stroke-width: 1.5; rx: 12; }
-      .step-amber { fill: #1f1b18; stroke: #f59e0b; stroke-width: 1.6; rx: 12; }
-      .step-emerald { fill: #0d2322; stroke: #10b981; stroke-width: 1.6; rx: 12; }
-      .step-cyan { fill: #0e2230; stroke: #06b6d4; stroke-width: 1.6; rx: 12; }
-      .banner { fill: #172033; stroke: #475569; stroke-width: 1.2; rx: 10; }
-      .title { font: 700 22px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #f8fafc; }
-      .subtitle { font: 500 13px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #94a3b8; }
-      .num { font: 700 11px ui-monospace, Consolas, monospace; fill: #38bdf8; }
-      .h3 { font: 700 13px system-ui, sans-serif; fill: #f1f5f9; }
-      .mono { font: 400 11px ui-monospace, Consolas, monospace; fill: #cbd5e1; }
-      .muted { font: 400 11px system-ui, sans-serif; fill: #94a3b8; }
-      .arrow-path { fill: none; stroke: #38bdf8; stroke-width: 2.2; stroke-dasharray: 7 5; animation: dash 2.2s linear infinite; }
-      .arrow-warn { fill: none; stroke: #f59e0b; stroke-width: 2; stroke-dasharray: 6 5; animation: dash 2.5s linear infinite; }
-      @keyframes dash { to { stroke-dashoffset: -24; } }
+      .canvas { fill: #F8F3E8; stroke: #BB9655; stroke-width: 2; }
+      .lane { fill: #FFFDF8; stroke: #DFD6C6; stroke-width: 1.5; }
+      .step { fill: #F8F3E8; stroke: #C5B49A; stroke-width: 1.3; }
+      .step-forest { fill: #E7F0EC; stroke: #8FB0A1; stroke-width: 1.4; }
+      .step-gold { fill: #F6EEDC; stroke: #BB9655; stroke-width: 1.4; }
+      .step-terra { fill: #F9E8E5; stroke: #C97A6E; stroke-width: 1.4; }
+      .hdr-title { font: 700 22px Georgia, 'Times New Roman', serif; fill: #29231F; }
+      .hdr-sub { font: 500 12.5px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #5C534A; }
+      .lane-tag { font: 700 11.5px system-ui, sans-serif; letter-spacing: 0.7px; }
+      .step-num { font: 700 10.5px ui-monospace, Consolas, monospace; fill: #7D3528; }
+      .step-title { font: 700 12.5px system-ui, sans-serif; fill: #29231F; }
+      .mono { font: 500 10.5px ui-monospace, Consolas, monospace; fill: #234638; }
+      .body { font: 400 11px system-ui, sans-serif; fill: #4E4234; }
+      .wire-f { fill: none; stroke: #234638; stroke-width: 2; stroke-dasharray: 6 4; }
+      .wire-t { fill: none; stroke: #7D3528; stroke-width: 2; stroke-dasharray: 6 4; }
+      .wire-g { fill: none; stroke: #5B4115; stroke-width: 2; stroke-dasharray: 6 4; }
     </style>
-    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    <marker id="arr-f" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#234638"/>
     </marker>
-    <marker id="arr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+    <marker id="arr-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7D3528"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#5B4115"/>
     </marker>
   </defs>
 
-  <rect width="1120" height="520" class="bg"/>
-  <text x="36" y="42" class="title">End-to-End Demo &amp; Provenance Data Flow</text>
-  <text x="36" y="64" class="subtitle">Seller onboarding, independent product evidence review, atomic ordering, and QR provenance consistency</text>
+  <rect x="1" y="1" width="1178" height="718" rx="16" class="canvas"/>
 
-  <!-- Row 1: Steps 1 -> 2 -> 3 -->
-  <rect x="36" y="96" width="310" height="122" class="step-box"/>
-  <text x="54" y="122" class="num">STEP 1 · SELLER REGISTER</text>
-  <text x="54" y="144" class="h3">POST /auth/register/seller</text>
-  <text x="54" y="166" class="mono">verification_status = "pending"</text>
-  <text x="54" y="186" class="mono">public_id = UUID4</text>
-  <text x="54" y="204" class="muted">Cannot publish offers yet (403)</text>
+  <!-- Header -->
+  <text x="32" y="42" class="hdr-title">HeritageSetu — Application Data &amp; Verification Flows</text>
+  <text x="32" y="64" class="hdr-sub">Request lifecycle, atomic buyer-to-seller ordering, independent seller/product/design reviews, and live QR provenance</text>
+  <line x1="32" y1="80" x2="1148" y2="80" stroke="#DFD6C6" stroke-width="1.5"/>
 
-  <path d="M 346 157 L 398 157" class="arrow-path" marker-end="url(#arr-b)"/>
-  <circle r="4" fill="#38bdf8"><animateMotion dur="1.8s" repeatCount="indefinite" path="M 346 157 L 398 157"/></circle>
+  <!-- SWIMLANE A: REQUEST & ORDER FLOW -->
+  <rect x="28" y="96" width="1124" height="186" rx="12" class="lane"/>
+  <rect x="28" y="96" width="8" height="186" rx="4" fill="#234638"/>
+  <text x="50" y="120" class="lane-tag" fill="#234638">LANE A · REQUEST LIFECYCLE &amp; ATOMIC ORDER FLOW (BUYER → SQLITE → SELLER)</text>
 
-  <rect x="404" y="96" width="310" height="122" class="step-amber"/>
-  <text x="422" y="122" class="num" fill="#fbbf24">STEP 2 · ADMIN SELLER VERIFY</text>
-  <text x="422" y="144" class="h3">PATCH /admin/sellers/{uuid}/verify</text>
-  <text x="422" y="166" class="mono">status = "approved" | "rejected"</text>
-  <text x="422" y="186" class="mono">reviewer_id + UTC reviewed_at</text>
-  <text x="422" y="204" class="muted" fill="#fcd34d">Does NOT auto-verify product offers</text>
+  <rect x="50" y="134" width="234" height="130" rx="8" class="step"/>
+  <text x="64" y="154" class="step-num">A1 · CONSUMER UI</text>
+  <text x="64" y="173" class="step-title">Compare &amp; Submit Order</text>
+  <text x="64" y="192" class="mono">POST /orders (Bearer JWT)</text>
+  <text x="64" y="210" class="body">Compare offers under Design #10</text>
+  <text x="64" y="227" class="body">Payload: items[{ offer_id, qty }]</text>
+  <text x="64" y="244" class="body">No client price trusted</text>
 
-  <path d="M 714 157 L 766 157" class="arrow-path" marker-end="url(#arr-b)"/>
-  <circle r="4" fill="#38bdf8"><animateMotion dur="1.8s" begin="0.4s" repeatCount="indefinite" path="M 714 157 L 766 157"/></circle>
+  <path d="M 284 199 L 326 199" class="wire-f" marker-end="url(#arr-f)">
+    <animate attributeName="stroke-dashoffset" from="0" to="-20" dur="1.8s" repeatCount="indefinite"/>
+  </path>
 
-  <rect x="772" y="96" width="312" height="122" class="step-emerald"/>
-  <text x="790" y="122" class="num" fill="#34d399">STEP 3 · PUBLISH OFFER</text>
-  <text x="790" y="144" class="h3">POST /seller/offers</text>
-  <text x="790" y="166" class="mono">product_evidence_status = "pending"</text>
-  <text x="790" y="186" class="mono">public_provenance_id = "offer-..."</text>
-  <text x="790" y="204" class="muted">Optional admin review: /admin/offers/pending</text>
+  <rect x="332" y="134" width="246" height="130" rx="8" class="step"/>
+  <text x="346" y="154" class="step-num">A2 · FASTAPI AUTH &amp; GUARD</text>
+  <text x="346" y="173" class="step-title">JWT, Role &amp; Availability Check</text>
+  <text x="346" y="192" class="mono">get_current_consumer()</text>
+  <text x="346" y="210" class="body">Pydantic OrderCreateRequest check</text>
+  <text x="346" y="227" class="body">Verifies seller approved, is_listed,</text>
+  <text x="346" y="244" class="body">and design.review_status == approved</text>
 
-  <!-- Connector Step 3 -> Step 4 -->
-  <path d="M 928 218 L 928 262 L 191 262 L 191 290" class="arrow-path" marker-end="url(#arr-b)"/>
-  <circle r="4.5" fill="#38bdf8">
-    <animateMotion dur="3.4s" repeatCount="indefinite" path="M 928 218 L 928 262 L 191 262 L 191 290"/>
+  <path d="M 578 199 L 620 199" class="wire-f" marker-end="url(#arr-f)">
+    <animate attributeName="stroke-dashoffset" from="0" to="-20" dur="1.8s" repeatCount="indefinite"/>
+  </path>
+
+  <rect x="626" y="134" width="246" height="130" rx="8" class="step-forest"/>
+  <text x="640" y="154" class="step-num">A3 · SQLITE TRANSACTION</text>
+  <text x="640" y="173" class="step-title">Atomic Stock &amp; Price Snapshot</text>
+  <text x="640" y="192" class="mono">UPDATE stock=stock-qty</text>
+  <text x="640" y="210" class="body">WHERE stock &gt;= qty (else HTTP 409)</text>
+  <text x="640" y="227" class="body">Derives total_inr in SQL; inserts</text>
+  <text x="640" y="244" class="body">Order + OrderItem → 201 JSON</text>
+
+  <path d="M 872 199 L 914 199" class="wire-f" marker-end="url(#arr-f)">
+    <animate attributeName="stroke-dashoffset" from="0" to="-20" dur="1.8s" repeatCount="indefinite"/>
+  </path>
+
+  <rect x="920" y="134" width="214" height="130" rx="8" class="step-gold"/>
+  <text x="934" y="154" class="step-num">A4 · SELLER ISOLATION</text>
+  <text x="934" y="173" class="step-title">Seller Views Line Items</text>
+  <text x="934" y="192" class="mono">GET /seller/orders</text>
+  <text x="934" y="210" class="body">Scoped to JWT artisan_id</text>
+  <text x="934" y="227" class="body">Shows qty, unit &amp; line INR</text>
+  <text x="934" y="244" class="body">Zero consumer PII exposed</text>
+
+  <circle r="4.5" fill="#234638">
+    <animateMotion dur="3.6s" repeatCount="indefinite" path="M 284 199 L 914 199"/>
   </circle>
 
-  <!-- Row 2: Steps 4 -> 5 -> 6 -->
-  <rect x="36" y="296" width="310" height="122" class="step-cyan"/>
-  <text x="54" y="322" class="num" fill="#22d3ee">STEP 4 · COMPARE &amp; ORDER</text>
-  <text x="54" y="344" class="h3">GET /designs/10/offers → POST /orders</text>
-  <text x="54" y="366" class="mono">Offer 101: ₹2000 (pending)</text>
-  <text x="54" y="386" class="mono">Offer 102: ₹2400 (demo-reviewed)</text>
-  <text x="54" y="404" class="muted">Atomic SQL stock decrement &amp; total</text>
+  <!-- SWIMLANE B: INDEPENDENT VERIFICATION & RE-VERIFICATION -->
+  <rect x="28" y="298" width="1124" height="222" rx="12" class="lane"/>
+  <rect x="28" y="298" width="8" height="222" rx="4" fill="#7D3528"/>
+  <text x="50" y="322" class="lane-tag" fill="#7D3528">LANE B · SELLER APPROVAL ≠ PRODUCT EVIDENCE ≠ DESIGN APPROVAL</text>
 
-  <path d="M 346 357 L 398 357" class="arrow-path" marker-end="url(#arr-b)"/>
-  <circle r="4" fill="#38bdf8"><animateMotion dur="1.8s" begin="0.8s" repeatCount="indefinite" path="M 346 357 L 398 357"/></circle>
+  <rect x="50" y="336" width="234" height="114" rx="8" class="step"/>
+  <text x="64" y="356" class="step-num">B1 · SELLER REGISTER</text>
+  <text x="64" y="375" class="step-title">Artisan Onboarding</text>
+  <text x="64" y="394" class="mono">POST /auth/register/seller</text>
+  <text x="64" y="412" class="body">Starts verification_status=pending</text>
+  <text x="64" y="429" class="body">Profile open; listings locked (403)</text>
 
-  <rect x="404" y="296" width="310" height="122" class="step-emerald"/>
-  <text x="422" y="322" class="num" fill="#34d399">STEP 5 · ARTISAN SEES ORDER</text>
-  <text x="422" y="344" class="h3">GET /seller/orders</text>
-  <text x="422" y="366" class="mono">Scoped to artisan_id from JWT</text>
-  <text x="422" y="386" class="mono">offer_id, qty, unit_price_inr</text>
-  <text x="422" y="404" class="muted">Zero consumer PII exposed</text>
+  <path d="M 284 393 L 326 393" class="wire-t" marker-end="url(#arr-t)">
+    <animate attributeName="stroke-dashoffset" from="0" to="-20" dur="1.8s" repeatCount="indefinite"/>
+  </path>
 
-  <path d="M 714 357 L 766 357" class="arrow-path" marker-end="url(#arr-b)"/>
-  <circle r="4" fill="#38bdf8"><animateMotion dur="1.8s" begin="1.2s" repeatCount="indefinite" path="M 714 357 L 766 357"/></circle>
+  <rect x="332" y="336" width="246" height="114" rx="8" class="step-gold"/>
+  <text x="346" y="356" class="step-num">B2 · ADMIN SELLER VERIFY</text>
+  <text x="346" y="375" class="step-title">Verify Workshop Identity</text>
+  <text x="346" y="394" class="mono">PATCH /admin/sellers/{uuid}/verify</text>
+  <text x="346" y="412" class="body">Sets approved/rejected + reviewer_id</text>
+  <text x="346" y="429" class="body">Never auto-verifies product offers</text>
 
-  <rect x="772" y="296" width="312" height="122" class="step-amber"/>
-  <text x="790" y="322" class="num" fill="#fbbf24">STEP 6 · QR PROVENANCE</text>
-  <text x="790" y="344" class="h3">GET /verify/{public_id} &amp; /qr</text>
-  <text x="790" y="366" class="mono">Matches offer 101 artisan &amp; status</text>
-  <text x="790" y="386" class="mono">is_purchasable + status_notice</text>
-  <text x="790" y="404" class="muted">QR alone does not certify authenticity</text>
+  <path d="M 578 393 L 620 393" class="wire-t" marker-end="url(#arr-t)">
+    <animate attributeName="stroke-dashoffset" from="0" to="-20" dur="1.8s" repeatCount="indefinite"/>
+  </path>
 
-  <!-- Guardrail Banner -->
-  <rect x="36" y="442" width="1048" height="54" class="banner"/>
-  <path d="M 56 469 L 96 469" class="arrow-warn" marker-end="url(#arr-a)"/>
-  <text x="112" y="465" class="h3" fill="#fbbf24">Re-verification Guardrail:</text>
-  <text x="312" y="465" class="muted" fill="#e2e8f0">Editing material, evidence, title, image, or seller credentials resets status to pending &amp; clears review metadata.</text>
-  <text x="112" y="483" class="mono" fill="#94a3b8">Price/stock-only updates and personal_story edits preserve prior approval/review state.</text>
+  <rect x="626" y="336" width="246" height="114" rx="8" class="step"/>
+  <text x="640" y="356" class="step-num">B3 · PUBLISH OFFER / DESIGN</text>
+  <text x="640" y="375" class="step-title">Approved Seller Creates Listing</text>
+  <text x="640" y="394" class="mono">POST /seller/offers | /products/new</text>
+  <text x="640" y="412" class="body">New offer evidence starts pending</text>
+  <text x="640" y="429" class="body">New design review starts pending</text>
+
+  <path d="M 872 393 L 914 393" class="wire-t" marker-end="url(#arr-t)">
+    <animate attributeName="stroke-dashoffset" from="0" to="-20" dur="1.8s" repeatCount="indefinite"/>
+  </path>
+
+  <rect x="920" y="336" width="214" height="114" rx="8" class="step-forest"/>
+  <text x="934" y="356" class="step-num">B4 · ADMIN EVIDENCE QUEUE</text>
+  <text x="934" y="375" class="step-title">Independent Evidence Review</text>
+  <text x="934" y="394" class="mono">PATCH /admin/offers/{id}/verify</text>
+  <text x="934" y="412" class="body">reviewed → "demo-reviewed"</text>
+  <text x="934" y="429" class="body">Separate /admin/designs/* queue</text>
+
+  <circle r="4.5" fill="#7D3528">
+    <animateMotion dur="3.8s" begin="0.4s" repeatCount="indefinite" path="M 284 393 L 914 393"/>
+  </circle>
+
+  <!-- Re-verification Guardrail Banner inside Lane B -->
+  <rect x="50" y="460" width="1084" height="48" rx="8" class="step-terra"/>
+  <text x="66" y="480" class="body"><tspan font-weight="700" fill="#6E2419">Re-verification Guardrails:</tspan> Proof-bearing edits (title, material, image_url, evidence_summary, gallery upload/delete) or seller identity edits</text>
+  <text x="66" y="497" class="body">(name, district, craft, credential_summary) reset status to <tspan font-weight="700">pending</tspan>. Price, stock, is_listed &amp; personal_story preserve prior review state.</text>
+
+  <!-- SWIMLANE C: QR PROVENANCE -->
+  <rect x="28" y="536" width="1124" height="162" rx="12" class="lane"/>
+  <rect x="28" y="536" width="8" height="162" rx="4" fill="#BB9655"/>
+  <text x="50" y="560" class="lane-tag" fill="#5B4115">LANE C · PUBLIC QR PROVENANCE &amp; LIVE AVAILABILITY RESOLUTION</text>
+
+  <rect x="50" y="574" width="318" height="108" rx="8" class="step"/>
+  <text x="64" y="594" class="step-num">C1 · SCAN OR REQUEST</text>
+  <text x="64" y="613" class="step-title">Provenance Endpoint &amp; QR Image</text>
+  <text x="64" y="632" class="mono">GET /verify/{public_id} · /verify/{id}/qr</text>
+  <text x="64" y="650" class="body">Segno renders PNG pointing to trusted</text>
+  <text x="64" y="667" class="body">{PUBLIC_BASE_URL}/verify/{public_id}</text>
+
+  <path d="M 368 628 L 418 628" class="wire-g" marker-end="url(#arr-g)">
+    <animate attributeName="stroke-dashoffset" from="0" to="-20" dur="1.8s" repeatCount="indefinite"/>
+  </path>
+
+  <rect x="424" y="574" width="332" height="108" rx="8" class="step-gold"/>
+  <text x="438" y="594" class="step-num">C2 · LIVE SQL STATE JOIN</text>
+  <text x="438" y="613" class="step-title">Join Offer + Artisan + CraftDesign</text>
+  <text x="438" y="632" class="mono">availability_status resolution:</text>
+  <text x="438" y="650" class="body">available | out_of_stock | unavailable_delisted</text>
+  <text x="438" y="667" class="body">seller_pending | revoked_seller_rejected</text>
+
+  <path d="M 756 628 L 806 628" class="wire-g" marker-end="url(#arr-g)">
+    <animate attributeName="stroke-dashoffset" from="0" to="-20" dur="1.8s" repeatCount="indefinite"/>
+  </path>
+
+  <rect x="812" y="574" width="322" height="108" rx="8" class="step"/>
+  <text x="826" y="594" class="step-num">C3 · TRANSPARENCY NOTICE</text>
+  <text x="826" y="613" class="step-title">Public Dossier (/verify/:publicId)</text>
+  <text x="826" y="632" class="body">Shows seller_status &amp; evidence_label separately</text>
+  <text x="826" y="650" class="body">Explicit notice: QR alone does not certify</text>
+  <text x="826" y="667" class="body">physical authenticity (is_demo = true)</text>
+
+  <circle r="4.5" fill="#5B4115">
+    <animateMotion dur="3.2s" begin="0.8s" repeatCount="indefinite" path="M 368 628 L 806 628"/>
+  </circle>
 </svg>
