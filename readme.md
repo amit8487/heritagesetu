@@ -71,9 +71,9 @@ Instead of burying regional makers under opaque reseller listings, one shared cr
 
 | Resource | Link / Status |
 | :-- | :-- |
-| **Live website** | <!-- TODO: Replace with deployed frontend URL (e.g., Vercel) before Unstop submission --> `TODO: Add deployed Live Demo URL` |
-| **Admin portal login** | Route: `/admin/login` · Local: [http://localhost:5173/admin/login](http://localhost:5173/admin/login) <!-- TODO: Replace with clickable <live-frontend-url>/admin/login once deployed --> |
-| **Demo video** | <!-- TODO: Replace with recorded demo walkthrough URL before Unstop submission --> `TODO: Add Demo Video URL` |
+| **Live website** | <!-- TODO: Replace with deployed frontend URL (e.g., Vercel) before Unstop submission --> https://heritagesetu.vercel.app/ |
+| **Admin portal login** | https://heritagesetu.vercel.app/admin/login  <!-- TODO: Replace with clickable <live-frontend-url>/admin/login once deployed --> |
+| **Seller portal login** | https://heritagesetu.vercel.app/seller/login |
 | **GitHub repository** | https://github.com/amit8487/heritagesetu |
 
 ### Public synthetic demo accounts
