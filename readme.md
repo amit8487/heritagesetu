@@ -71,8 +71,8 @@ Instead of burying regional makers under opaque reseller listings, one shared cr
 
 | Resource | Link / Status |
 | :-- | :-- |
-| **Live website** | <!-- TODO: Replace with deployed frontend URL (e.g., Vercel) before Unstop submission --> https://heritagesetu.vercel.app/ |
-| **Admin portal login** | https://heritagesetu.vercel.app/admin/login  <!-- TODO: Replace with clickable <live-frontend-url>/admin/login once deployed --> |
+| **Live website** | https://heritagesetu.vercel.app/ |
+| **Admin portal login** | https://heritagesetu.vercel.app/admin/login *(local: [http://localhost:5173/admin/login](http://localhost:5173/admin/login))* |
 | **Seller portal login** | https://heritagesetu.vercel.app/seller/login |
 | **GitHub repository** | https://github.com/amit8487/heritagesetu |
 
@@ -151,7 +151,7 @@ Works with both the baseline 7-offer seed (`uv run python -m app.seed`) and the 
 
 <br />
 
-1. Go to `/admin/login` (local: [http://localhost:5173/admin/login](http://localhost:5173/admin/login)) and sign in with the separately supplied demo-admin credentials, or the `DEMO_ADMIN_EMAIL` / `DEMO_ADMIN_PASSWORD` from your local `.env`.
+1. Go to `/admin/login` (live: https://heritagesetu.vercel.app/admin/login · local: [http://localhost:5173/admin/login](http://localhost:5173/admin/login)) and sign in with the separately supplied demo-admin credentials, or the `DEMO_ADMIN_EMAIL` / `DEMO_ADMIN_PASSWORD` from your local `.env`.
 2. **Dashboard (`/admin`):** check the live counts on **Verification Overview** for the three independent queues: **Seller Verification**, **Product Evidence** and **Pending Designs**.
 3. **Approve a pending seller (`/admin/sellers`):** open **Seller Queue**, select **Kashi Loom Collective** (seeded as `pending`), review its UUID4 `public_id` and credential summary, enter a **Reviewer Note / Decision Reason**, then **Approve Seller** → **Confirm Approval** (`PATCH /admin/sellers/{seller_public_id}/verify`).
    *Expected:* the seller becomes `approved` and unlocks listing tools, while its offer (`#103`) stays `pending` until reviewed on its own.
@@ -479,7 +479,11 @@ npm --prefix frontend run build
 ```
 
 > [!NOTE]
-> **Planned cloud topology (not yet deployed):** FastAPI + a persistent SQLite/uploads/ChromaDB volume on **AWS EC2 / EBS**, with the **React/Vite frontend on Vercel** (`PUBLIC_BASE_URL` and `CORS_ALLOWED_ORIGINS` pointed at the Vercel origin).
+> **Live deployment architecture:**
+> - **Frontend:** React + Vite SPA hosted on **Vercel** (`https://heritagesetu.vercel.app/`) with automatic deployment enabled from GitHub `main` and SPA deep-link rewrites (`frontend/vercel.json`).
+> - **Backend & storage:** FastAPI running on **AWS EC2** under **systemd**, backed by **encrypted EBS** storage for SQLite (`heritagesetu.db`), local media (`uploads/`), and the ChromaDB vector store (`rag_index/`).
+> - **Edge & TLS:** **Nginx** reverse proxy serving **HTTPS** with automatic **Certbot** certificate renewal and basic Nginx rate limiting on the Cultural Guide endpoint (`/guide/ask`).
+> - **Deployment status:** Frontend CI/CD from `main` is active; **backend CI/CD is still planned (not implemented)**.
 
 ---
 
@@ -500,7 +504,7 @@ npm --prefix frontend run build
   - `CURATED_PASSAGES` currently embeds 4 authoritative Varanasi/UP ODOP/GI documents. Out-of-scope queries with zero matching chunks and zero SQL offer matches return an explicit `"Insufficient evidence..."` message instead of guessing.
   - When `ENABLE_EXTERNAL_EMBEDDINGS=false`, ChromaDB is missing, or `corpus_hash` / `embedding_dim` mismatches, retrieval switches to `lexical_fallback` (TF-IDF over chunked passages).
   - When `ENABLE_EXTERNAL_LLM=false` or `ADAPTION_ENABLED=false` (or the Adaption call fails), `generation.py` sets `used_fallback=true` and returns a deterministic grounded summary from SQL offers + retrieved passages.
-- **No API rate limiting:** request throttling isn't implemented at the FastAPI layer yet.
+- **Rate limiting scope:** basic **Nginx rate limiting** is configured at the reverse proxy for the Cultural Guide endpoint (`/guide/ask`); application-layer throttling inside FastAPI and broader endpoint-wide limits are not yet implemented.
 
 ### Future roadmap *(planned, not implemented)*
 
@@ -512,7 +516,7 @@ npm --prefix frontend run build
 
 - [ ] **AR/VR virtual temple & ghat experiences:** immersive exploration of Varanasi ghats and UP heritage temples, narrated histories rooted in verified sources, contextual discovery of nearby district crafts and artisans, virtual workshop visits, and 3D/AR product previews.
 - [ ] **AI-assisted authenticity review:** automated craft/weave photo and evidence triage, anomaly detection across listing claims, and human-reviewed decision support for admins (never autonomous certification).
-- [ ] **Production deployment & commerce scale:** FastAPI on AWS EC2/EBS + React frontend on Vercel, managed cloud object storage for media, real payment & international logistics gateways, API rate limiting, and an expanded district-wide RAG corpus.
+- [ ] **Backend CI/CD, object storage & commerce scale:** automated backend CI/CD pipeline (frontend auto-deploy from GitHub `main` is live), managed cloud object storage for media, real payment & international logistics gateways, broader API-wide rate limiting beyond Nginx `/guide/ask` protection, and an expanded district-wide RAG corpus.
 
 ---
 
