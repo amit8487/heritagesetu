@@ -1,136 +1,179 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="100%" role="img" aria-labelledby="rag-title rag-desc">
-  <title id="rag-title">HeritageSetu Semantic RAG &amp; Grounded Generation Workflow</title>
-  <desc id="rag-desc">Diagram separating offline ChromaDB corpus indexing with Google embeddings from per-request POST /guide/ask flow including conversation memory rewrite, semantic retrieval, authoritative SQL offer facts, Adaption Qwen generation, and lexical/offline fallbacks.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 650" width="100%" role="img" aria-labelledby="rag-title rag-desc">
+  <title id="rag-title">HeritageSetu Cultural Guide RAG Architecture</title>
+  <desc id="rag-desc">Diagram separating the offline ChromaDB ingestion pipeline (curated HTTPS cultural passages, recursive text splitting, Google Gemini embeddings, ChromaDB vector collection) from the online POST /guide/ask pipeline (SQLite conversation memory, coreference query rewrite, semantic ChromaDB search, live SQLite offer retrieval, Adaption Qwen generation, and explicit lexical/extractive fallbacks).</desc>
 
   <defs>
     <style>
-      .bg { fill: #0b1120; }
-      .zone-index { fill: #14192e; stroke: #6366f1; stroke-width: 1.6; stroke-dasharray: 6 4; rx: 14; }
-      .zone-live { fill: #12182b; stroke: #8b5cf6; stroke-width: 1.8; rx: 14; }
-      .node { fill: #1b243b; stroke: #475569; stroke-width: 1.3; rx: 10; }
-      .node-sql { fill: #0f2430; stroke: #06b6d4; stroke-width: 1.4; rx: 10; }
-      .node-fb { fill: #261b18; stroke: #f59e0b; stroke-width: 1.4; stroke-dasharray: 5 4; rx: 10; }
-      .title { font: 700 22px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #f8fafc; }
-      .subtitle { font: 500 13px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #94a3b8; }
-      .sec { font: 700 12px system-ui, sans-serif; letter-spacing: 0.7px; }
-      .h3 { font: 700 13px system-ui, sans-serif; fill: #f8fafc; }
-      .mono { font: 400 11px ui-monospace, Consolas, monospace; fill: #cbd5e1; }
-      .muted { font: 400 11px system-ui, sans-serif; fill: #94a3b8; }
-      .wire-v { fill: none; stroke: #a78bfa; stroke-width: 2; stroke-dasharray: 6 5; animation: dash 2.2s linear infinite; }
-      .wire-c { fill: none; stroke: #22d3ee; stroke-width: 2; stroke-dasharray: 6 5; animation: dash 2.2s linear infinite; }
-      .wire-f { fill: none; stroke: #f59e0b; stroke-width: 1.8; stroke-dasharray: 5 4; }
-      @keyframes dash { to { stroke-dashoffset: -22; } }
+      .canvas { fill: #F8F3E8; stroke: #BB9655; stroke-width: 2; }
+      .lane-off { fill: #FFFDF8; stroke: #234638; stroke-width: 1.7; stroke-dasharray: 6 4; }
+      .lane-on { fill: #FFFDF8; stroke: #7D3528; stroke-width: 1.7; }
+      .node { fill: #F8F3E8; stroke: #DFD6C6; stroke-width: 1.3; }
+      .node-chroma { fill: #E7F0EC; stroke: #234638; stroke-width: 1.6; }
+      .node-sql { fill: #F6EEDC; stroke: #BB9655; stroke-width: 1.6; }
+      .node-fb { fill: #F9E8E5; stroke: #C97A6E; stroke-width: 1.5; stroke-dasharray: 5 4; }
+      .hdr-title { font: 700 22px Georgia, 'Times New Roman', serif; fill: #29231F; }
+      .hdr-sub { font: 500 12.5px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #5C534A; }
+      .lane-title { font: 700 11.5px system-ui, sans-serif; letter-spacing: 0.7px; }
+      .h3 { font: 700 12.5px system-ui, sans-serif; fill: #29231F; }
+      .mono { font: 500 10.6px ui-monospace, Consolas, monospace; fill: #234638; }
+      .mono-terra { font: 500 10.6px ui-monospace, Consolas, monospace; fill: #7D3528; }
+      .body { font: 400 11px system-ui, sans-serif; fill: #4E4234; }
+      .wire-v { fill: none; stroke: #234638; stroke-width: 2; stroke-dasharray: 6 4; }
+      .wire-t { fill: none; stroke: #7D3528; stroke-width: 2; stroke-dasharray: 6 4; }
+      .wire-g { fill: none; stroke: #5B4115; stroke-width: 2; stroke-dasharray: 6 4; }
+      .wire-fb { fill: none; stroke: #7D3528; stroke-width: 1.6; stroke-dasharray: 4 4; }
     </style>
-    <marker id="m-v" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa"/>
-    </marker>
-    <marker id="m-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#22d3ee"/>
-    </marker>
     <marker id="m-f" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#234638"/>
+    </marker>
+    <marker id="m-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7D3528"/>
+    </marker>
+    <marker id="m-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#5B4115"/>
     </marker>
   </defs>
 
-  <rect width="1120" height="560" class="bg"/>
-  <text x="36" y="42" class="title">Cultural RAG Guide — Indexing vs. Per-Request Pipeline</text>
-  <text x="36" y="64" class="subtitle">ChromaDB semantic retrieval + Google embeddings + SQL offer truth + Adaption Qwen + conversation memory</text>
+  <rect x="1" y="1" width="1178" height="648" rx="16" class="canvas"/>
 
-  <!-- Top Band: Initial Offline Indexing -->
-  <rect x="36" y="88" width="1048" height="114" class="zone-index"/>
-  <text x="54" y="112" class="sec" fill="#a5b4fc">PHASE A · INITIAL CORPUS INDEXING (CLI: uv run python -m app.rag.reindex)</text>
+  <!-- Header -->
+  <text x="32" y="42" class="hdr-title">Cultural Guide RAG Architecture — Ingestion vs. Online Query</text>
+  <text x="32" y="64" class="hdr-sub">Strict separation of ChromaDB vector knowledge base from SQLite transactional offer &amp; conversation storage</text>
+  <line x1="32" y1="80" x2="1148" y2="80" stroke="#DFD6C6" stroke-width="1.5"/>
 
-  <rect x="54" y="126" width="224" height="60" class="node"/>
-  <text x="70" y="150" class="h3">Curated ODOP Corpus</text>
-  <text x="70" y="170" class="mono">Craft &amp; GI reference docs</text>
+  <!-- LANE 1: OFFLINE INGESTION -->
+  <rect x="28" y="96" width="1124" height="128" rx="12" class="lane-off"/>
+  <text x="48" y="118" class="lane-title" fill="#234638">OFFLINE INGESTION LANE · CLI: uv run python -m app.rag.reindex (Requires ENABLE_EXTERNAL_EMBEDDINGS=true)</text>
 
-  <path d="M 278 156 L 316 156" class="wire-v" marker-end="url(#m-v)"/>
+  <rect x="48" y="132" width="236" height="76" rx="8" class="node"/>
+  <text x="62" y="153" class="h3">1. Curated ODOP Passages</text>
+  <text x="62" y="171" class="mono">CURATED_PASSAGES (4 docs)</text>
+  <text x="62" y="189" class="body">GI #99, Varanasi NIC, ODOP UP</text>
 
-  <rect x="322" y="126" width="224" height="60" class="node"/>
-  <text x="338" y="150" class="h3">Chunk &amp; Metadata Split</text>
-  <text x="338" y="170" class="mono">size=450 · overlap=60</text>
+  <path d="M 284 170 L 324 170" class="wire-v" marker-end="url(#m-f)">
+    <animate attributeName="stroke-dashoffset" from="0" to="-20" dur="1.8s" repeatCount="indefinite"/>
+  </path>
 
-  <path d="M 546 156 L 584 156" class="wire-v" marker-end="url(#m-v)"/>
+  <rect x="330" y="132" width="236" height="76" rx="8" class="node"/>
+  <text x="344" y="153" class="h3">2. Deterministic Chunking</text>
+  <text x="344" y="171" class="mono">RecursiveCharacterTextSplitter</text>
+  <text x="344" y="189" class="body">size=450, overlap=60, corpus_hash</text>
 
-  <rect x="590" y="126" width="234" height="60" class="node"/>
-  <text x="606" y="150" class="h3">Google Embedding API</text>
-  <text x="606" y="170" class="mono">gemini-embedding-001</text>
+  <path d="M 566 170 L 606 170" class="wire-v" marker-end="url(#m-f)">
+    <animate attributeName="stroke-dashoffset" from="0" to="-20" dur="1.8s" repeatCount="indefinite"/>
+  </path>
 
-  <path d="M 824 156 L 862 156" class="wire-v" marker-end="url(#m-v)"/>
+  <rect x="612" y="132" width="244" height="76" rx="8" class="node"/>
+  <text x="626" y="153" class="h3">3. Document Embeddings</text>
+  <text x="626" y="171" class="mono">Google gemini-embedding-001</text>
+  <text x="626" y="189" class="body">RETRIEVAL_DOCUMENT / OpenAI</text>
 
-  <rect x="868" y="126" width="198" height="60" class="node"/>
-  <text x="884" y="150" class="h3">ChromaDB Collection</text>
-  <text x="884" y="170" class="mono">heritagesetu_culture</text>
+  <path d="M 856 170 L 896 170" class="wire-v" marker-end="url(#m-f)">
+    <animate attributeName="stroke-dashoffset" from="0" to="-20" dur="1.8s" repeatCount="indefinite"/>
+  </path>
 
-  <circle r="4" fill="#a78bfa">
-    <animateMotion dur="4s" repeatCount="indefinite" path="M 278 156 L 862 156"/>
+  <rect x="902" y="132" width="230" height="76" rx="8" class="node-chroma"/>
+  <text x="916" y="153" class="h3">4. ChromaDB Vector Store</text>
+  <text x="916" y="171" class="mono">./rag_index · cosine HNSW</text>
+  <text x="916" y="189" class="body">heritagesetu_culture + dim checks</text>
+
+  <circle r="4" fill="#234638">
+    <animateMotion dur="4s" repeatCount="indefinite" path="M 284 170 L 896 170"/>
   </circle>
 
-  <!-- Bottom Band: Per-Request Retrieval & Generation -->
-  <rect x="36" y="220" width="1048" height="314" class="zone-live"/>
-  <text x="54" y="246" class="sec" fill="#c4b5fd">PHASE B · PER-REQUEST PIPELINE (POST /guide/ask)</text>
+  <!-- LANE 2: ONLINE QUERY PIPELINE -->
+  <rect x="28" y="242" width="1124" height="384" rx="12" class="lane-on"/>
+  <text x="48" y="266" class="lane-title" fill="#7D3528">ONLINE QUERY LANE · POST /guide/ask (app/api/router/guide.py → app/rag/generation.py)</text>
 
-  <!-- Step 1: Question -->
-  <rect x="54" y="268" width="176" height="86" class="node"/>
-  <text x="70" y="294" class="h3">1. Incoming Query</text>
-  <text x="70" y="314" class="mono">question, offer_ids</text>
-  <text x="70" y="332" class="mono">conversation_id</text>
+  <!-- Step 1: Query -->
+  <rect x="48" y="284" width="176" height="106" rx="8" class="node"/>
+  <text x="62" y="305" class="h3">1. User Query</text>
+  <text x="62" y="324" class="mono-terra">question (≤1000)</text>
+  <text x="62" y="341" class="mono-terra">conversation_id?</text>
+  <text x="62" y="358" class="mono-terra">offer_ids / max_price</text>
+  <text x="62" y="376" class="body">Optional JWT principal</text>
 
-  <path d="M 230 311 L 260 311" class="wire-v" marker-end="url(#m-v)"/>
+  <path d="M 224 337 L 256 337" class="wire-t" marker-end="url(#m-t)">
+    <animate attributeName="stroke-dashoffset" from="0" to="-20" dur="1.8s" repeatCount="indefinite"/>
+  </path>
 
-  <!-- Step 2: Memory & Rewrite -->
-  <rect x="266" y="268" width="200" height="86" class="node"/>
-  <text x="282" y="294" class="h3">2. Memory Context</text>
-  <text x="282" y="314" class="mono">GuideConversation</text>
-  <text x="282" y="332" class="mono">Rewrite follow-up query</text>
+  <!-- Step 2: Conversation Memory & Rewrite -->
+  <rect x="262" y="284" width="212" height="106" rx="8" class="node-sql"/>
+  <text x="276" y="305" class="h3">2. SQLite Memory &amp; Rewrite</text>
+  <text x="276" y="324" class="mono">guide_conversations / messages</text>
+  <text x="276" y="341" class="body">Owner-bound (≤8 turns + summary)</text>
+  <text x="276" y="358" class="body">Rewrite: Qwen or deterministic</text>
+  <text x="276" y="376" class="body">Asks clarification if ambiguous</text>
 
-  <!-- Branch A: Semantic Embedding -> Chroma -->
-  <path d="M 466 296 L 508 296" class="wire-v" marker-end="url(#m-v)"/>
-  <rect x="514" y="260" width="194" height="72" class="node"/>
-  <text x="530" y="284" class="h3">3a. Query Embedding</text>
-  <text x="530" y="304" class="mono">Google RETRIEVAL_QUERY</text>
-  <text x="530" y="320" class="muted">Cosine search in ChromaDB</text>
+  <!-- Split to 3a (Vector) and 3b (SQL) -->
+  <path d="M 474 316 L 516 316" class="wire-v" marker-end="url(#m-f)">
+    <animate attributeName="stroke-dashoffset" from="0" to="-20" dur="1.8s" repeatCount="indefinite"/>
+  </path>
 
-  <!-- Branch B: SQL Facts -->
-  <path d="M 466 334 L 490 334 L 490 384 L 508 384" class="wire-c" marker-end="url(#m-c)"/>
-  <rect x="514" y="348" width="194" height="72" class="node-sql"/>
-  <text x="530" y="372" class="h3" fill="#22d3ee">3b. Authoritative SQL</text>
-  <text x="530" y="392" class="mono">Exact prices &amp; stock</text>
-  <text x="530" y="408" class="mono">Seller &amp; evidence status</text>
+  <path d="M 474 360 L 495 360 L 495 426 L 516 426" class="wire-g" marker-end="url(#m-g)">
+    <animate attributeName="stroke-dashoffset" from="0" to="-20" dur="1.8s" repeatCount="indefinite"/>
+  </path>
+
+  <!-- 3a: ChromaDB Semantic Search -->
+  <rect x="522" y="278" width="218" height="86" rx="8" class="node-chroma"/>
+  <text x="536" y="299" class="h3">3a. Vector Retrieval (ChromaDB)</text>
+  <text x="536" y="317" class="mono">RETRIEVAL_QUERY → cosine top-K</text>
+  <text x="536" y="334" class="body">min_similarity=0.35, top_k=4</text>
+  <text x="536" y="351" class="body">URL deduplication on chunks</text>
+
+  <!-- 3b: Authoritative SQL Offer Query -->
+  <rect x="522" y="380" width="218" height="92" rx="8" class="node-sql"/>
+  <text x="536" y="401" class="h3">3b. Authoritative SQLite Facts</text>
+  <text x="536" y="419" class="mono">product_offers ⋈ artisans</text>
+  <text x="536" y="436" class="body">Approved sellers only; live INR</text>
+  <text x="536" y="453" class="body">price, stock &amp; evidence status</text>
+
+  <!-- Merge to Step 4: Generation -->
+  <path d="M 740 321 L 780 352" class="wire-v" marker-end="url(#m-f)">
+    <animate attributeName="stroke-dashoffset" from="0" to="-20" dur="1.8s" repeatCount="indefinite"/>
+  </path>
+  <path d="M 740 426 L 780 392" class="wire-g" marker-end="url(#m-g)">
+    <animate attributeName="stroke-dashoffset" from="0" to="-20" dur="1.8s" repeatCount="indefinite"/>
+  </path>
 
   <!-- Step 4: Generation -->
-  <path d="M 708 296 L 748 320" class="wire-v" marker-end="url(#m-v)"/>
-  <path d="M 708 384 L 748 352" class="wire-c" marker-end="url(#m-c)"/>
+  <rect x="786" y="298" width="176" height="148" rx="8" class="node"/>
+  <text x="800" y="319" class="h3">4. Grounded Synthesis</text>
+  <text x="800" y="338" class="mono-terra">Adaption AsyncClient</text>
+  <text x="800" y="355" class="mono-terra">qwen4-35b-a3b (temp=0)</text>
+  <text x="800" y="375" class="body">Context = SQL + chunks</text>
+  <text x="800" y="392" class="body">History = intent only</text>
+  <text x="800" y="409" class="body">Never equates GI with</text>
+  <text x="800" y="426" class="body">item authenticity</text>
 
-  <rect x="754" y="274" width="166" height="122" class="node"/>
-  <text x="770" y="300" class="h3">4. Grounded LLM</text>
-  <text x="770" y="320" class="mono">Adaption Qwen</text>
-  <text x="770" y="338" class="mono">qwen4-35b-a3b</text>
-  <text x="770" y="358" class="muted">No GI-to-genuine</text>
-  <text x="770" y="374" class="muted">inference allowed</text>
+  <path d="M 962 372 L 994 372" class="wire-t" marker-end="url(#m-t)">
+    <animate attributeName="stroke-dashoffset" from="0" to="-20" dur="1.8s" repeatCount="indefinite"/>
+  </path>
 
-  <!-- Step 5: Response & Memory Save -->
-  <path d="M 920 335 L 948 335" class="wire-v" marker-end="url(#m-v)"/>
-  <rect x="954" y="274" width="114" height="122" class="node"/>
-  <text x="966" y="300" class="h3">5. Reply</text>
-  <text x="966" y="320" class="mono">answer</text>
-  <text x="966" y="338" class="mono">sources[]</text>
-  <text x="966" y="356" class="mono">matched[]</text>
-  <text x="966" y="374" class="mono">save turn</text>
+  <!-- Step 5: Response & Save -->
+  <rect x="1000" y="298" width="132" height="148" rx="8" class="node"/>
+  <text x="1012" y="319" class="h3">5. Reply &amp; Save</text>
+  <text x="1012" y="340" class="mono">answer</text>
+  <text x="1012" y="357" class="mono">sources[]</text>
+  <text x="1012" y="374" class="mono">matched_offers[]</text>
+  <text x="1012" y="391" class="mono">retrieval_mode</text>
+  <text x="1012" y="408" class="mono">disclaimer</text>
+  <text x="1012" y="428" class="body">Save turn → SQLite</text>
 
-  <!-- Animated live request dot -->
-  <circle r="4" fill="#a78bfa">
-    <animateMotion dur="3.6s" repeatCount="indefinite" path="M 230 311 L 466 296 L 708 296 L 754 320 L 954 335"/>
+  <circle r="4" fill="#234638">
+    <animateMotion dur="3.4s" repeatCount="indefinite" path="M 474 316 L 740 321 L 786 352 L 994 372"/>
   </circle>
-  <circle r="4" fill="#22d3ee">
-    <animateMotion dur="3.6s" begin="1s" repeatCount="indefinite" path="M 466 334 L 490 384 L 708 384 L 754 352 L 954 335"/>
+  <circle r="4" fill="#5B4115">
+    <animateMotion dur="3.4s" begin="1.1s" repeatCount="indefinite" path="M 474 360 L 495 360 L 495 426 L 740 426 L 786 392 L 994 372"/>
   </circle>
 
-  <!-- Honest Fallback Box -->
-  <rect x="54" y="440" width="1014" height="72" class="node-fb"/>
-  <path d="M 610 332 L 610 434" class="wire-f" marker-end="url(#m-f)"/>
-  <path d="M 837 396 L 837 434" class="wire-f" marker-end="url(#m-f)"/>
-  <text x="72" y="466" class="h3" fill="#fbbf24">Honest Fallback Behavior (No Silent Hallucination)</text>
-  <text x="72" y="486" class="mono" fill="#fde68a">Embedding API disabled/offline → retrieval_mode = "lexical_fallback" (TF-IDF keyword chunks) | Out-of-scope → states insufficient evidence</text>
-  <text x="72" y="502" class="mono" fill="#cbd5e1">External LLM disabled/error → used_fallback = true, deterministic grounded summary from SQL + retrieved sources + GI disclaimer</text>
+  <!-- Bottom Fallback & Limits Box -->
+  <rect x="48" y="494" width="1084" height="114" rx="10" class="node-fb"/>
+  <path d="M 631 364 L 631 488" class="wire-fb" marker-end="url(#m-t)"/>
+  <path d="M 874 446 L 874 488" class="wire-fb" marker-end="url(#m-t)"/>
+  <text x="66" y="518" class="h3" fill="#6E2419">Implemented Fallback Behavior &amp; Evidence Boundaries (Reported Honestly in Response Metadata)</text>
+  <text x="66" y="540" class="body">• <tspan font-weight="700">Vector Fallback:</tspan> If embeddings disabled, ChromaDB missing, or corpus_hash/dim stale → <tspan class="mono-terra">retrieval_mode = "lexical_fallback"</tspan> (in-memory TF-IDF over curated chunks).</text>
+  <text x="66" y="560" class="body">• <tspan font-weight="700">LLM Fallback:</tspan> If <tspan class="mono-terra">ENABLE_EXTERNAL_LLM</tspan>/<tspan class="mono-terra">ADAPTION_ENABLED</tspan> is false or API fails → <tspan class="mono-terra">used_fallback = true</tspan>, deterministic extractive summary from SQL + top 2 chunks.</text>
+  <text x="66" y="580" class="body">• <tspan font-weight="700">Evidence Guard:</tspan> Out-of-scope queries with no chunks &amp; no SQL matches return <tspan class="mono-terra">"Insufficient evidence..."</tspan> — never fabricates prices or authenticity guarantees.</text>
+  <text x="66" y="598" class="mono">ChromaDB = cultural corpus vectors only | SQLite = live marketplace prices, stock, verification statuses &amp; conversation memory</text>
 </svg>

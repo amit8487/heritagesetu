@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 440" width="100%" role="img" aria-labelledby="road-title road-desc">
+  <title id="road-title">HeritageSetu Future Roadmap — Planned Capabilities (Not Implemented)</title>
+  <desc id="road-desc">Clearly labeled future roadmap diagram depicting unimplemented planned extensions: AR/VR Virtual Temple and Ghat Experiences, AI-Assisted Authenticity Verification with human admin review, and Production Cloud Hosting (AWS EC2/EBS, Vercel, managed storage, payments, and logistics).</desc>
+
+  <defs>
+    <style>
+      .canvas { fill: #F8F3E8; stroke: #BB9655; stroke-width: 2; stroke-dasharray: 8 5; }
+      .banner { fill: #F9E8E5; stroke: #C97A6E; stroke-width: 1.5; }
+      .pillar { fill: #FFFDF8; stroke: #BB9655; stroke-width: 1.6; stroke-dasharray: 6 4; }
+      .item { fill: #F6EEDC; stroke: #DFD6C6; stroke-width: 1.1; }
+      .hdr-title { font: 700 21px Georgia, 'Times New Roman', serif; fill: #29231F; }
+      .hdr-sub { font: 500 12.5px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #5C534A; }
+      .pill { fill: #7D3528; }
+      .pill-txt { font: 700 10.5px system-ui, sans-serif; fill: #FFFDF8; letter-spacing: 0.7px; }
+      .p-title { font: 700 14px system-ui, sans-serif; fill: #29231F; }
+      .p-sub { font: 700 11px ui-monospace, Consolas, monospace; fill: #7D3528; }
+      .body { font: 400 11.5px system-ui, sans-serif; fill: #4E4234; }
+      .wire { fill: none; stroke: #BB9655; stroke-width: 1.8; stroke-dasharray: 5 5; }
+    </style>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#BB9655"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="1178" height="438" rx="16" class="canvas"/>
+
+  <text x="32" y="40" class="hdr-title">Future Roadmap — Planned Extensions</text>
+  <text x="32" y="62" class="hdr-sub">Capabilities aligned with the ODOP + Cultural Heritage problem statement that are NOT part of the current prototype</text>
+
+  <rect x="880" y="22" width="270" height="28" rx="14" class="pill"/>
+  <text x="1015" y="40" text-anchor="middle" class="pill-txt">PLANNED · NOT IMPLEMENTED</text>
+
+  <rect x="32" y="76" width="1116" height="34" rx="8" class="banner"/>
+  <text x="48" y="97" class="body"><tspan font-weight="700" fill="#6E2419">Transparency Notice:</tspan> None of the modules below exist in the current codebase. Implemented features are shown separately in the System Architecture and Data Flow diagrams.</text>
+
+  <!-- Pillar 1: AR/VR Virtual Temple & Ghat Experiences -->
+  <rect x="32" y="128" width="356" height="284" rx="12" class="pillar"/>
+  <text x="52" y="156" class="p-sub">PLANNED · ROADMAP TRACK 1</text>
+  <text x="52" y="178" class="p-title">AR/VR Temple &amp; Ghat Experiences</text>
+
+  <rect x="50" y="194" width="320" height="62" rx="8" class="item"/>
+  <text x="64" y="215" class="body"><tspan font-weight="700">Virtual Varanasi &amp; Heritage Walkthroughs</tspan></text>
+  <text x="64" y="233" class="body">Immersive temple &amp; ghat walks with narrated</text>
+  <text x="64" y="248" class="body">cultural histories grounded in verified sources.</text>
+
+  <rect x="50" y="266" width="320" height="62" rx="8" class="item"/>
+  <text x="64" y="287" class="body"><tspan font-weight="700">Contextual Local Artisan Discovery</tspan></text>
+  <text x="64" y="305" class="body">Link heritage districts &amp; virtual workshops</text>
+  <text x="64" y="320" class="body">directly to verified regional artisan offers.</text>
+
+  <rect x="50" y="338" width="320" height="56" rx="8" class="item"/>
+  <text x="64" y="359" class="body"><tspan font-weight="700">3D Product Previews &amp; AR Placement</tspan></text>
+  <text x="64" y="377" class="body">Inspect brassware, carpets &amp; weaves in-room.</text>
+
+  <!-- Pillar 2: AI-Assisted Authenticity Verification -->
+  <rect x="412" y="128" width="356" height="284" rx="12" class="pillar"/>
+  <text x="432" y="156" class="p-sub">PLANNED · ROADMAP TRACK 2</text>
+  <text x="432" y="178" class="p-title">AI-Assisted Authenticity Review</text>
+
+  <rect x="430" y="194" width="320" height="62" rx="8" class="item"/>
+  <text x="444" y="215" class="body"><tspan font-weight="700">Evidence &amp; Craft Image Analysis</tspan></text>
+  <text x="444" y="233" class="body">Assist reviewers by checking weave close-ups,</text>
+  <text x="444" y="248" class="body">workshop logs, and craft-cluster metadata.</text>
+
+  <rect x="430" y="266" width="320" height="62" rx="8" class="item"/>
+  <text x="444" y="287" class="body"><tspan font-weight="700">Anomaly &amp; Inconsistency Detection</tspan></text>
+  <text x="444" y="305" class="body">Flag mismatched material claims, stock spikes,</text>
+  <text x="444" y="320" class="body">or recycled listing photos for audit.</text>
+
+  <rect x="430" y="338" width="320" height="56" rx="8" class="item"/>
+  <text x="444" y="359" class="body"><tspan font-weight="700">Human-Reviewed Decision Support</tspan></text>
+  <text x="444" y="377" class="body">Advisory triage only — never auto-certifies.</text>
+
+  <!-- Pillar 3: Production Deployment & Commerce Scale -->
+  <rect x="792" y="128" width="356" height="284" rx="12" class="pillar"/>
+  <text x="812" y="156" class="p-sub">PLANNED · INFRASTRUCTURE &amp; SCALE</text>
+  <text x="812" y="178" class="p-title">Cloud Deployment &amp; Global Commerce</text>
+
+  <rect x="810" y="194" width="320" height="62" rx="8" class="item"/>
+  <text x="824" y="215" class="body"><tspan font-weight="700">Planned Hosting Topology</tspan></text>
+  <text x="824" y="233" class="body">React/Vite frontend on Vercel + FastAPI backend</text>
+  <text x="824" y="248" class="body">and persistent storage on AWS EC2 / EBS.</text>
+
+  <rect x="810" y="266" width="320" height="62" rx="8" class="item"/>
+  <text x="824" y="287" class="body"><tspan font-weight="700">Payments, Logistics &amp; Object Storage</tspan></text>
+  <text x="824" y="305" class="body">Real payment gateway, international fulfillment,</text>
+  <text x="824" y="320" class="body">and external object storage for artisan media.</text>
+
+  <rect x="810" y="338" width="320" height="56" rx="8" class="item"/>
+  <text x="824" y="359" class="body"><tspan font-weight="700">Security Hardening</tspan></text>
+  <text x="824" y="377" class="body">API rate limiting &amp; expanded multi-craft RAG.</text>
+
+  <!-- Gentle linking arcs between pillars -->
+  <path d="M 388 270 L 410 270" class="wire" marker-end="url(#arr-g)">
+    <animate attributeName="stroke-dashoffset" from="0" to="-20" dur="2.2s" repeatCount="indefinite"/>
+  </path>
+  <path d="M 768 270 L 790 270" class="wire" marker-end="url(#arr-g)">
+    <animate attributeName="stroke-dashoffset" from="0" to="-20" dur="2.2s" repeatCount="indefinite"/>
+  </path>
+</svg>
